@@ -4,6 +4,8 @@
  * (listening / connection / stream). Replaces the flat "小标题 + 裸标签值行"
  * status block in the old settings page (design mockup: .hero).
  */
+import { t } from '../common/I18n';
+
 @Component
 export struct StatusHero {
   @Prop connected: boolean = false;
@@ -29,7 +31,7 @@ export struct StatusHero {
             .fontSize(16)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.od_text_1'))
-          Text('扩展显示器接收端')
+          Text(t($r('app.string.subtitle_receiver')))
             .fontSize(12)
             .fontColor($r('app.color.od_text_3'))
             .margin({ top: 2 })
@@ -58,11 +60,11 @@ export struct StatusHero {
           .height(8)
           .fill(this.connected ? $r('app.color.od_icon_teal') : $r('app.color.od_status_fg'))
           .margin({ right: 8 })
-        Text(this.connected ? '已连接' : '等待电脑连接')
+        Text(this.connected ? t($r('app.string.connected')) : t($r('app.string.waiting_for_computer')))
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.od_text_1'))
-        Text(this.connected ? '已连接' : '待连接')
+        Text(this.connected ? t($r('app.string.connected')) : t($r('app.string.pending_connection')))
           .fontSize(11)
           .fontColor($r('app.color.od_status_fg'))
           .backgroundColor($r('app.color.od_status_bg'))
@@ -74,9 +76,9 @@ export struct StatusHero {
       .padding({ left: 16, right: 16, top: 12, bottom: 12 })
 
       Row() {
-        this.Metric('监听', this.listening ? '端口 9000' : '未监听')
-        this.Metric('连接', this.connected ? '已连接' : '未连接')
-        this.Metric('画面', this.streamText)
+        this.Metric(t($r('app.string.listening')), this.listening ? t($r('app.string.port_9000')) : t($r('app.string.not_listening')))
+        this.Metric(t($r('app.string.connection')), this.connected ? t($r('app.string.connected')) : t($r('app.string.disconnected')))
+        this.Metric(t($r('app.string.display')), this.streamText)
       }
       .width('100%')
       .padding({ left: 16, right: 16, bottom: 16 })

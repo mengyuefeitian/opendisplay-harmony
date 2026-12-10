@@ -1,4 +1,5 @@
 import { InfoRow } from './InfoRow';
+import { t } from '../common/I18n';
 import { ActionButton } from './ActionButton';
 
 /**
@@ -80,9 +81,9 @@ export struct DebugConsole {
   build() {
     Column() {
       Row() {
-        Text('调试控制台').fontSize(17).fontWeight(FontWeight.Medium).fontColor(TEXT)
+        Text(t($r('app.string.debug_console'))).fontSize(17).fontWeight(FontWeight.Medium).fontColor(TEXT)
         Blank()
-        Text('关闭')
+        Text(t($r('app.string.close')))
           .fontSize(15)
           .fontColor(ACCENT)
           .padding({ left: 12, right: 4, top: 8, bottom: 8 })
@@ -93,36 +94,36 @@ export struct DebugConsole {
 
       Scroll() {
         Column() {
-          this.Section('① 能力与广播')
-          InfoRow({ label: 'HEVC 解码器', labelWidth: 110,
-            value: this.hevcSupported ? '存在' : '未探测 / 不存在' })
-          InfoRow({ label: '服务名', labelWidth: 110,
+          this.Section(t($r('app.string.debug_sec_caps')))
+          InfoRow({ label: t($r('app.string.hevc_decoder')), labelWidth: 110,
+            value: this.hevcSupported ? t($r('app.string.present')) : t($r('app.string.not_probed_absent')) })
+          InfoRow({ label: t($r('app.string.service_name')), labelWidth: 110,
             value: this.serviceName.length > 0 ? this.serviceName : '-' })
           InfoRow({ label: 'mDNS', labelWidth: 110,
-            value: this.registered ? '广播中' : '未广播' })
+            value: this.registered ? t($r('app.string.broadcasting')) : t($r('app.string.not_broadcasting')) })
           InfoRow({ label: 'surface', labelWidth: 110,
-            value: this.surfaceReady ? '就绪' : '未就绪' })
+            value: this.surfaceReady ? t($r('app.string.ready')) : t($r('app.string.not_ready')) })
           Row({ space: 8 }) {
-            ActionButton({ label: '探测 HEVC', primary: false,
+            ActionButton({ label: t($r('app.string.probe_hevc')), primary: false,
               action: () => this.onProbeHevc() })
-            ActionButton({ label: '重新注册', primary: false,
+            ActionButton({ label: t($r('app.string.reregister')), primary: false,
               action: () => this.onRegister() })
-            ActionButton({ label: '注销', primary: false,
+            ActionButton({ label: t($r('app.string.unregister')), primary: false,
               action: () => this.onUnregister() })
           }
           .width('100%')
           .margin({ top: 6 })
 
-          this.Section('② 本地回放（不经过网络）')
-          InfoRow({ label: '测试码流', labelWidth: 110, value: 'hevc_1052x2288.h265' })
-          InfoRow({ label: '已拆 AU', labelWidth: 110, value: `${this.streamAus}` })
-          InfoRow({ label: '状态', labelWidth: 110,
-            value: this.replaying ? '回放中' : '空闲' })
+          this.Section(t($r('app.string.debug_sec_replay')))
+          InfoRow({ label: t($r('app.string.test_stream')), labelWidth: 110, value: 'hevc_1052x2288.h265' })
+          InfoRow({ label: t($r('app.string.aus_split')), labelWidth: 110, value: `${this.streamAus}` })
+          InfoRow({ label: t($r('app.string.status')), labelWidth: 110,
+            value: this.replaying ? t($r('app.string.replaying')) : t($r('app.string.idle_state')) })
           Row({ space: 8 }) {
-            ActionButton({ label: '加载码流', primary: false,
+            ActionButton({ label: t($r('app.string.load_stream')), primary: false,
               action: () => this.onLoadStream() })
             ActionButton({
-              label: this.replaying ? '停止回放' : '开始回放',
+              label: this.replaying ? t($r('app.string.stop_replay')) : t($r('app.string.start_replay')),
               primary: true,
               action: () => {
                 if (this.replaying) {
@@ -135,46 +136,43 @@ export struct DebugConsole {
           }
           .width('100%')
           .margin({ top: 6 })
-          this.Hint('回放会先断开会话并接管 surface：用来单独验证解码/上屏，' +
-            '把「画面不动」和「网络不通」分开。停止后自动回到等待连接。')
+          this.Hint(t($r('app.string.debug_replay_hint')))
 
-          this.Section('③ 会话动作')
+          this.Section(t($r('app.string.debug_sec_actions')))
           Row({ space: 8 }) {
-            ActionButton({ label: '重发 hello', primary: false,
+            ActionButton({ label: t($r('app.string.resend_hello')), primary: false,
               action: () => this.onResendHello() })
-            ActionButton({ label: '请求关键帧', primary: false,
+            ActionButton({ label: t($r('app.string.request_keyframe')), primary: false,
               action: () => this.onKeyframe() })
           }
           .width('100%')
           .margin({ top: 6 })
           Row({ space: 8 }) {
-            ActionButton({ label: '发 closing', primary: false,
+            ActionButton({ label: t($r('app.string.send_closing')), primary: false,
               action: () => this.onSendClosing() })
-            ActionButton({ label: '重启会话', primary: false,
+            ActionButton({ label: t($r('app.string.restart_session')), primary: false,
               action: () => this.onRestartSession() })
           }
           .width('100%')
           .margin({ top: 8 })
 
-          this.Section('④ 原始计数')
-          InfoRow({ label: '帧 收/视频/控制', labelWidth: 110,
+          this.Section(t($r('app.string.debug_sec_counters')))
+          InfoRow({ label: t($r('app.string.frames_recv_video_ctrl')), labelWidth: 110,
             value: `${this.framesReceived} / ${this.videoFrames} / ${this.controlFrames}` })
-          InfoRow({ label: '光标 消息/速率', labelWidth: 110,
-            value: `${this.cursorMsgs} 条 · ${this.cursorRate}/s` })
-          InfoRow({ label: '光标 最大间隔', labelWidth: 110,
+          InfoRow({ label: t($r('app.string.cursor_msgs_rate')), labelWidth: 110,
+            value: t($r('app.string.cursor_msgs_summary'), this.cursorMsgs, this.cursorRate) })
+          InfoRow({ label: t($r('app.string.cursor_max_gap')), labelWidth: 110,
             value: `${this.cursorGapMs} ms` })
-          InfoRow({ label: '光标 序号/丢弃', labelWidth: 110,
+          InfoRow({ label: t($r('app.string.cursor_seq_drop')), labelWidth: 110,
             value: `${this.cursorSeq} / ${this.cursorDropped}` })
-          InfoRow({ label: 'sprite', labelWidth: 110, value: `收到 ${this.spriteCount} 个` })
-          InfoRow({ label: '解码 推入/渲染', labelWidth: 110,
+          InfoRow({ label: 'sprite', labelWidth: 110, value: t($r('app.string.received_n'), this.spriteCount) })
+          InfoRow({ label: t($r('app.string.decode_push_render')), labelWidth: 110,
             value: `${this.decodePushed} / ${this.decodeRendered}` })
-          InfoRow({ label: '解码 错误/平均', labelWidth: 110,
+          InfoRow({ label: t($r('app.string.decode_err_avg')), labelWidth: 110,
             value: `${this.decodeErrors} / ${this.decodeAvgMs} ms` })
-          this.Hint('判读：速率 ≥80/s 仍然一顿一顿 → 瓶颈在本机渲染；' +
-            '速率 <30/s 或「最大间隔」远超 35ms → 瓶颈在 WiFi/UDP。' +
-            '「丢弃」持续增长说明序号倒序，属于乱序而非丢帧。')
+          this.Hint(t($r('app.string.debug_reading_hint')))
 
-          this.Section('最近一条')
+          this.Section(t($r('app.string.debug_latest')))
           Text(this.note.length > 0 ? this.note : '-')
             .fontSize(11)
             .fontColor(TEXT_FAINT)

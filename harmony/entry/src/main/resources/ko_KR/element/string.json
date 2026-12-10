@@ -1,0 +1,832 @@
+{
+  "string": [
+    {
+      "name": "about",
+      "value": "정보"
+    },
+    {
+      "name": "about_footer",
+      "value": "GPL-3.0 · peetzweg/opendisplay 프로토콜 구현"
+    },
+    {
+      "name": "absent",
+      "value": "없음"
+    },
+    {
+      "name": "actions",
+      "value": "작업"
+    },
+    {
+      "name": "and_n_more",
+      "value": "외 %s대"
+    },
+    {
+      "name": "aus_split",
+      "value": "분할된 AU"
+    },
+    {
+      "name": "broadcasting",
+      "value": "브로드캐스트 중"
+    },
+    {
+      "name": "capture_to_arrival",
+      "value": "캡처→도착"
+    },
+    {
+      "name": "clear",
+      "value": "지우기"
+    },
+    {
+      "name": "cleared",
+      "value": "지움"
+    },
+    {
+      "name": "clock_offset",
+      "value": "클럭 오프셋"
+    },
+    {
+      "name": "close",
+      "value": "닫기"
+    },
+    {
+      "name": "codec_callback",
+      "value": "코덱 콜백"
+    },
+    {
+      "name": "connect_and_help",
+      "value": "연결 및 도움말"
+    },
+    {
+      "name": "connect_footer",
+      "value": "Wi-Fi 모드에는 '로컬 네트워크' 권한이 필요합니다. USB 모드는 필요 없습니다."
+    },
+    {
+      "name": "connected",
+      "value": "연결됨"
+    },
+    {
+      "name": "connection",
+      "value": "연결"
+    },
+    {
+      "name": "connection_log",
+      "value": "연결 로그"
+    },
+    {
+      "name": "connection_log_sub",
+      "value": "세션, 재시작, 디코드 오류"
+    },
+    {
+      "name": "copied",
+      "value": "복사됨"
+    },
+    {
+      "name": "copy",
+      "value": "복사"
+    },
+    {
+      "name": "copy_failed",
+      "value": "복사 실패"
+    },
+    {
+      "name": "cursor_input",
+      "value": "커서 및 입력"
+    },
+    {
+      "name": "cursor_max_gap",
+      "value": "커서 최대 간격"
+    },
+    {
+      "name": "cursor_msgs_rate",
+      "value": "커서 메시지/속도"
+    },
+    {
+      "name": "cursor_msgs_summary",
+      "value": "%s건 · %s/s"
+    },
+    {
+      "name": "cursor_no_sprite",
+      "value": "스프라이트 수신 없음"
+    },
+    {
+      "name": "cursor_seq_drop",
+      "value": "커서 시퀀스/드롭"
+    },
+    {
+      "name": "debug",
+      "value": "디버그"
+    },
+    {
+      "name": "debug_console",
+      "value": "디버그 콘솔"
+    },
+    {
+      "name": "debug_hevc_state",
+      "value": "HEVC 디코더: %s"
+    },
+    {
+      "name": "debug_latest",
+      "value": "최근 항목"
+    },
+    {
+      "name": "debug_reading_hint",
+      "value": "판독: 80/s 이상인데도 끊기면 → 병목은 기기 렌더링. 30/s 미만이거나 '최대 간격'이 35ms를 크게 넘으면 → 병목은 Wi-Fi/UDP. '드롭'이 계속 늘면 시퀀스 역순, 즉 순서 뒤바뀜이며 프레임 유실은 아닙니다."
+    },
+    {
+      "name": "debug_replay_hint",
+      "value": "재생은 먼저 세션을 끊고 서피스를 넘겨받습니다. 디코드와 화면 표시만 따로 확인해 '화면이 멈춤'과 '네트워크 불통'을 구분할 수 있습니다. 중지하면 연결 대기로 돌아갑니다。"
+    },
+    {
+      "name": "debug_sec_actions",
+      "value": "③ 세션 동작"
+    },
+    {
+      "name": "debug_sec_caps",
+      "value": "① 기능 및 브로드캐스트"
+    },
+    {
+      "name": "debug_sec_counters",
+      "value": "④ 원시 카운터"
+    },
+    {
+      "name": "debug_sec_replay",
+      "value": "② 로컬 재생(네트워크 미사용)"
+    },
+    {
+      "name": "debug_sub",
+      "value": "기능 / 재생 / 카운터"
+    },
+    {
+      "name": "decode_err_avg",
+      "value": "디코드 오류/평균"
+    },
+    {
+      "name": "decode_push_render",
+      "value": "디코드 입력/렌더"
+    },
+    {
+      "name": "decoder",
+      "value": "디코더"
+    },
+    {
+      "name": "decoding",
+      "value": "디코드"
+    },
+    {
+      "name": "default_name",
+      "value": "기본값"
+    },
+    {
+      "name": "detailed_metrics",
+      "value": "상세 지표"
+    },
+    {
+      "name": "detailed_metrics_sub",
+      "value": "구간별 지연, 지오메트리, 커서 통계"
+    },
+    {
+      "name": "device",
+      "value": "기기"
+    },
+    {
+      "name": "device_footer",
+      "value": "기기 이름은 컴퓨터의 기기 목록에 표시됩니다. 변경하면 다시 브로드캐스트합니다."
+    },
+    {
+      "name": "device_id",
+      "value": "기기 ID"
+    },
+    {
+      "name": "device_name",
+      "value": "기기 이름"
+    },
+    {
+      "name": "diag_cap_age",
+      "value": "%s ms (평균 %s)"
+    },
+    {
+      "name": "diag_frame_age_value",
+      "value": "%s ms (마지막 프레임 이후)"
+    },
+    {
+      "name": "diag_frames",
+      "value": "영상 %s / 제어 %s"
+    },
+    {
+      "name": "diag_max_suffix",
+      "value": " (max %s)"
+    },
+    {
+      "name": "diag_ratio_value",
+      "value": "스트림 %s"
+    },
+    {
+      "name": "diagnostics",
+      "value": "진단"
+    },
+    {
+      "name": "diagnostics_footer",
+      "value": "로그는 연결 이벤트만 기록하며 화면 내용은 포함하지 않고 기기 밖으로 나가지 않습니다."
+    },
+    {
+      "name": "disconnected",
+      "value": "연결 안 됨"
+    },
+    {
+      "name": "display",
+      "value": "화면"
+    },
+    {
+      "name": "done",
+      "value": "완료"
+    },
+    {
+      "name": "encode_network",
+      "value": "인코딩 / 네트워크"
+    },
+    {
+      "name": "entryability_desc",
+      "value": "OpenDisplay"
+    },
+    {
+      "name": "entryability_label",
+      "value": "OpenDisplay"
+    },
+    {
+      "name": "errors",
+      "value": "오류"
+    },
+    {
+      "name": "exited_display_hint",
+      "value": "표시를 종료했습니다. '표시 재개'를 누르면 다시 연결을 받습니다."
+    },
+    {
+      "name": "failure",
+      "value": "실패"
+    },
+    {
+      "name": "feed_render",
+      "value": "공급 / 렌더"
+    },
+    {
+      "name": "frame_age",
+      "value": "프레임 경과"
+    },
+    {
+      "name": "frames",
+      "value": "프레임"
+    },
+    {
+      "name": "frames_recv_video_ctrl",
+      "value": "프레임 수신/영상/제어"
+    },
+    {
+      "name": "geometry_accuracy",
+      "value": "지오메트리 / 정확도"
+    },
+    {
+      "name": "get_desktop_app",
+      "value": "컴퓨터용 앱 받기"
+    },
+    {
+      "name": "github_repo",
+      "value": "GitHub 저장소"
+    },
+    {
+      "name": "got_it",
+      "value": "확인"
+    },
+    {
+      "name": "help_rotate_body",
+      "value": "기기를 원하는 방향으로 돌리면 가로 또는 세로 보조 디스플레이가 됩니다. 화면 탭은 왼쪽 클릭, 드래그는 포인터 이동, 두 손가락 스크롤은 마우스 휠과 같습니다."
+    },
+    {
+      "name": "help_usb_body",
+      "value": "케이블로 기기를 Mac에 연결하고 Mac에서 OpenDisplay를 엽니다. 연결하면 자동으로 케이블을 통해 연결되며 지연이 가장 낮습니다. USB 모드에는 '로컬 네트워크' 권한이 필요 없습니다."
+    },
+    {
+      "name": "help_wifi_body",
+      "value": "기기와 Mac이 같은 네트워크에 있는지 확인한 뒤 컴퓨터의 OpenDisplay Wi-Fi 기기 목록에서 이 기기를 선택하세요. 처음 사용할 때는 '로컬 네트워크' 권한을 허용해야 합니다."
+    },
+    {
+      "name": "hevc_decoder",
+      "value": "HEVC 디코더"
+    },
+    {
+      "name": "hud_codec_callback",
+      "value": "코덱 콜백 %s ms (max %s)"
+    },
+    {
+      "name": "hud_frame_age",
+      "value": "프레임 경과 %s ms   cap→도착 %s ms"
+    },
+    {
+      "name": "idle_hint_keep_open",
+      "value": "이 화면을 켜 두면 영상이 자동으로 표시됩니다"
+    },
+    {
+      "name": "idle_hint_touch",
+      "value": "터치스크린을 컴퓨터의 트랙패드로 사용할 수 있습니다"
+    },
+    {
+      "name": "idle_hint_wired",
+      "value": "케이블로 연결하거나 컴퓨터의 OpenDisplay에서 이 기기를 선택하세요"
+    },
+    {
+      "name": "idle_state",
+      "value": "대기 중"
+    },
+    {
+      "name": "last_connection",
+      "value": "마지막 연결"
+    },
+    {
+      "name": "latency",
+      "value": "지연"
+    },
+    {
+      "name": "latency_breakdown",
+      "value": "지연 구간"
+    },
+    {
+      "name": "listening",
+      "value": "수신 대기"
+    },
+    {
+      "name": "load_stream",
+      "value": "스트림 불러오기"
+    },
+    {
+      "name": "local_replay",
+      "value": "로컬 재생"
+    },
+    {
+      "name": "log_app_launch",
+      "value": "OpenDisplay 시작"
+    },
+    {
+      "name": "log_autostart_mdns",
+      "value": "자동 시작: mDNS %s"
+    },
+    {
+      "name": "log_back_event",
+      "value": "뒤로 이벤트: %s"
+    },
+    {
+      "name": "log_back_to_foreground",
+      "value": "포그라운드로 복귀"
+    },
+    {
+      "name": "log_connected_to",
+      "value": "%s에 연결됨"
+    },
+    {
+      "name": "log_decoder_init_failed",
+      "value": "디코더 초기화 실패 rc=%s"
+    },
+    {
+      "name": "log_decoder_start_failed",
+      "value": "디코더 시작 실패 rc=%s"
+    },
+    {
+      "name": "log_device_name_changed",
+      "value": "기기 이름을 %s(으)로 변경, 다시 브로드캐스트 %s"
+    },
+    {
+      "name": "log_device_name_reset",
+      "value": "기기 이름을 기본값으로 되돌리고 다시 브로드캐스트했습니다"
+    },
+    {
+      "name": "log_device_name_save_failed",
+      "value": "기기 이름은 저장했지만 다시 브로드캐스트 실패: %s"
+    },
+    {
+      "name": "log_device_name_set",
+      "value": "기기 이름을 %s(으)로 설정하고 다시 브로드캐스트했습니다"
+    },
+    {
+      "name": "log_disconnected",
+      "value": "연결 끊김"
+    },
+    {
+      "name": "log_first_frame",
+      "value": "첫 프레임 도착, 디코더 시작 %s×%s"
+    },
+    {
+      "name": "log_init_failed",
+      "value": "초기화 실패 rc=%s"
+    },
+    {
+      "name": "log_listening_9000",
+      "value": "9000에서 수신 대기: %s"
+    },
+    {
+      "name": "log_load_stream_failed",
+      "value": "스트림 불러오기 실패: %s"
+    },
+    {
+      "name": "log_mdns_fail",
+      "value": "%s 등록 실패 %s"
+    },
+    {
+      "name": "log_mdns_ok",
+      "value": "%s 등록 성공"
+    },
+    {
+      "name": "log_mdns_register",
+      "value": "mDNS 등록: %s"
+    },
+    {
+      "name": "log_mdns_unregister",
+      "value": "mDNS 등록 해제: %s"
+    },
+    {
+      "name": "log_no_frame_keyframe",
+      "value": "5초 동안 새 프레임이 없어 키프레임을 자동 요청했습니다"
+    },
+    {
+      "name": "log_open_connection_log",
+      "value": "연결 로그 열기"
+    },
+    {
+      "name": "log_open_debug",
+      "value": "디버그 콘솔 열기"
+    },
+    {
+      "name": "log_open_metrics",
+      "value": "상세 지표 열기"
+    },
+    {
+      "name": "log_open_settings",
+      "value": "설정 열기"
+    },
+    {
+      "name": "log_page_destroy",
+      "value": "페이지 종료. 송신측에 세션 종료를 알렸습니다"
+    },
+    {
+      "name": "log_page_hide",
+      "value": "페이지 숨김. 세션을 일시 중단했습니다"
+    },
+    {
+      "name": "log_perf_overlay",
+      "value": "성능 오버레이 %s"
+    },
+    {
+      "name": "log_replay_stopped",
+      "value": "재생 중지됨"
+    },
+    {
+      "name": "log_replaying_aus",
+      "value": "%s개 액세스 유닛 재생 중"
+    },
+    {
+      "name": "log_requested_keyframe",
+      "value": "키프레임 요청됨"
+    },
+    {
+      "name": "log_resent_hello",
+      "value": "hello 재전송됨"
+    },
+    {
+      "name": "log_resume_broadcast",
+      "value": "브로드캐스트와 수신 대기 재개"
+    },
+    {
+      "name": "log_sent_closing",
+      "value": "closing 전송됨"
+    },
+    {
+      "name": "log_session_restarted",
+      "value": "세션 재시작됨"
+    },
+    {
+      "name": "log_sprite_decode_failed",
+      "value": "스프라이트 디코드 실패 code=%s"
+    },
+    {
+      "name": "log_start_display",
+      "value": "%s×%s @%sfps 표시 시작, 상대 %s"
+    },
+    {
+      "name": "log_start_failed",
+      "value": "시작 실패 rc=%s"
+    },
+    {
+      "name": "log_stop_listening",
+      "value": "수신 대기와 디코드 중지"
+    },
+    {
+      "name": "log_stream_ended",
+      "value": "화면 종료"
+    },
+    {
+      "name": "log_stream_parsed",
+      "value": "스트림 %s 바이트, %s개 액세스 유닛으로 분할"
+    },
+    {
+      "name": "log_stream_resize",
+      "value": "스트림 크기 %s×%s → %s×%s, 디코더 재구성"
+    },
+    {
+      "name": "log_stream_resize_event",
+      "value": "스트림 크기 변경 %s×%s → %s×%s, 디코더 재구성"
+    },
+    {
+      "name": "log_surface_not_ready",
+      "value": "XComponent 서피스가 준비되지 않았습니다"
+    },
+    {
+      "name": "log_surface_not_ready_short",
+      "value": "서피스가 준비되지 않았습니다"
+    },
+    {
+      "name": "log_user_exited",
+      "value": "사용자가 표시를 종료. 브로드캐스트 해제됨"
+    },
+    {
+      "name": "logs_in_memory",
+      "value": "로그는 메모리에 보관되며 앱을 종료하면 지워집니다."
+    },
+    {
+      "name": "mdns_not_registered",
+      "value": "아직 등록 안 됨"
+    },
+    {
+      "name": "module_desc",
+      "value": "OpenDisplay HarmonyOS POC"
+    },
+    {
+      "name": "name",
+      "value": "이름"
+    },
+    {
+      "name": "no_logs_yet",
+      "value": "아직 로그가 없습니다."
+    },
+    {
+      "name": "not_broadcasting",
+      "value": "브로드캐스트 안 함"
+    },
+    {
+      "name": "not_listening",
+      "value": "수신 대기 안 함"
+    },
+    {
+      "name": "not_probed_absent",
+      "value": "미탐지 / 없음"
+    },
+    {
+      "name": "not_ready",
+      "value": "준비 안 됨"
+    },
+    {
+      "name": "not_reported",
+      "value": "보고 안 됨"
+    },
+    {
+      "name": "output",
+      "value": "출력"
+    },
+    {
+      "name": "page_not_found",
+      "value": "페이지를 찾을 수 없음"
+    },
+    {
+      "name": "paused",
+      "value": "일시중지됨"
+    },
+    {
+      "name": "paused_broadcast",
+      "value": "브로드캐스트 일시중지됨"
+    },
+    {
+      "name": "peer",
+      "value": "상대"
+    },
+    {
+      "name": "pending_connection",
+      "value": "연결 대기"
+    },
+    {
+      "name": "perf_overlay",
+      "value": "성능 오버레이"
+    },
+    {
+      "name": "perf_overlay_sub",
+      "value": "FPS, 비트레이트, 디코드 시간, 지연 표시"
+    },
+    {
+      "name": "port_9000",
+      "value": "포트 9000"
+    },
+    {
+      "name": "position",
+      "value": "위치"
+    },
+    {
+      "name": "present",
+      "value": "있음"
+    },
+    {
+      "name": "probe_hevc",
+      "value": "HEVC 탐지"
+    },
+    {
+      "name": "probe_not_probed",
+      "value": "아직 탐지 안 됨"
+    },
+    {
+      "name": "push_render",
+      "value": "입력/렌더"
+    },
+    {
+      "name": "ratio",
+      "value": "비율"
+    },
+    {
+      "name": "ready",
+      "value": "준비됨"
+    },
+    {
+      "name": "rebroadcast",
+      "value": "다시 브로드캐스트"
+    },
+    {
+      "name": "received_n",
+      "value": "%s개 수신"
+    },
+    {
+      "name": "received_n_index",
+      "value": "%s개 수신"
+    },
+    {
+      "name": "registering_service",
+      "value": "서비스 등록 중"
+    },
+    {
+      "name": "replaying",
+      "value": "재생 중"
+    },
+    {
+      "name": "reported",
+      "value": "보고됨"
+    },
+    {
+      "name": "request_keyframe",
+      "value": "키프레임 요청"
+    },
+    {
+      "name": "reregister",
+      "value": "재등록"
+    },
+    {
+      "name": "resend_hello",
+      "value": "hello 재전송"
+    },
+    {
+      "name": "restart_session",
+      "value": "세션 재시작"
+    },
+    {
+      "name": "resume_display",
+      "value": "표시 재개"
+    },
+    {
+      "name": "resumed_broadcast",
+      "value": "브로드캐스트 재개됨, 컴퓨터 연결 대기 중"
+    },
+    {
+      "name": "rotate_sub",
+      "value": "세로 보조 디스플레이로 회전. 탭, 드래그, 두 손가락 스크롤"
+    },
+    {
+      "name": "rotate_touch",
+      "value": "회전 및 터치"
+    },
+    {
+      "name": "save",
+      "value": "저장"
+    },
+    {
+      "name": "send_closing",
+      "value": "closing 전송"
+    },
+    {
+      "name": "service_discovery",
+      "value": "서비스 검색"
+    },
+    {
+      "name": "service_name",
+      "value": "서비스 이름"
+    },
+    {
+      "name": "settings",
+      "value": "설정"
+    },
+    {
+      "name": "settings_and_help",
+      "value": "설정 및 도움말"
+    },
+    {
+      "name": "sprite_hotspot",
+      "value": "스프라이트 핫스팟"
+    },
+    {
+      "name": "sprite_size",
+      "value": "스프라이트 크기"
+    },
+    {
+      "name": "stamp_frames",
+      "value": "스탬프 프레임"
+    },
+    {
+      "name": "start_replay",
+      "value": "재생 시작"
+    },
+    {
+      "name": "starting",
+      "value": "시작 중"
+    },
+    {
+      "name": "state_off",
+      "value": "꺼짐"
+    },
+    {
+      "name": "state_on",
+      "value": "켜짐"
+    },
+    {
+      "name": "status",
+      "value": "상태"
+    },
+    {
+      "name": "stop_replay",
+      "value": "재생 중지"
+    },
+    {
+      "name": "stream_display_box",
+      "value": "스트림 / 표시 영역"
+    },
+    {
+      "name": "subtitle_receiver",
+      "value": "확장 디스플레이 수신기"
+    },
+    {
+      "name": "success",
+      "value": "성공"
+    },
+    {
+      "name": "tagline",
+      "value": "이 화면을 컴퓨터의 보조 디스플레이로"
+    },
+    {
+      "name": "test_stream",
+      "value": "테스트 스트림"
+    },
+    {
+      "name": "touch_scroll",
+      "value": "터치/스크롤"
+    },
+    {
+      "name": "type",
+      "value": "유형"
+    },
+    {
+      "name": "unbound",
+      "value": "바인딩 안 됨"
+    },
+    {
+      "name": "unregister",
+      "value": "등록 해제"
+    },
+    {
+      "name": "upstream_project",
+      "value": "업스트림 프로젝트"
+    },
+    {
+      "name": "usb_connection",
+      "value": "USB 연결"
+    },
+    {
+      "name": "usb_sub",
+      "value": "케이블을 연결하고 컴퓨터에서 앱을 여세요"
+    },
+    {
+      "name": "version",
+      "value": "버전"
+    },
+    {
+      "name": "waiting_for_computer",
+      "value": "컴퓨터 연결 대기 중"
+    },
+    {
+      "name": "wifi_connection",
+      "value": "Wi-Fi 연결"
+    },
+    {
+      "name": "wifi_sub",
+      "value": "같은 네트워크에서 컴퓨터에서 이 기기를 선택하세요"
+    }
+  ]
+}

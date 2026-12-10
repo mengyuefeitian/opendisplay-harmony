@@ -1,4 +1,5 @@
 import { common, Want } from '@kit.AbilityKit';
+import { t } from '../common/I18n';
 import { window } from '@kit.ArkUI';
 import { display } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
@@ -100,9 +101,9 @@ class TimerGestureScheduler implements GestureScheduler {
 struct Index {
   @State private surfaceId: string = '';
   @State private hevcSupported: boolean = false;
-  @State private probeNote: string = '尚未探测';
+  @State private probeNote: string = '';
   @State private mdnsState: MdnsProbeState = {
-    registered: false, serviceType: '-', serviceName: '-', message: '尚未注册'
+    registered: false, serviceType: '-', serviceName: '-', message: ''
   };
   @State private streamFrames: number = 0;
   @State private sessionState: ReceiverState = {
@@ -164,7 +165,7 @@ struct Index {
   // it lives in an @Observed object so a pointer sample re-renders only the
   // overlay's Image, not this page (see view/CursorView.ets).
   @State private cursorTrack: CursorTrack = new CursorTrack();
-  @State private cursorNote: string = '未收到 sprite';
+  @State private cursorNote: string = '';
   @State private stats: DecoderStats = {
     width: 0, height: 0, framesPushed: 0, framesRendered: 0, decodeErrors: 0,
     avgMs: 0, minMs: 0, p95Ms: 0, maxMs: 0,
@@ -228,7 +229,12 @@ struct Index {
   private spriteAy: number = 0;
 
   aboutToAppear(): void {
-    EventLog.append('app', 'OpenDisplay 启动');
+    // Resolved here rather than in the field initialisers: those run before the
+    // ability context exists, so getStringSync would have nothing to read from.
+    this.probeNote = t($r('app.string.probe_not_probed'));
+    this.cursorNote = t($r('app.string.cursor_no_sprite'));
+    this.mdnsState.message = t($r('app.string.mdns_not_registered'));
+    EventLog.append('app', t($r('app.string.log_app_launch')));
     this.allowRotation();
     this.loadRecentHosts();
     // P4: restore the same keys the official iOS/Android receivers use.
@@ -256,7 +262,7 @@ struct Index {
     // P1: retract BEFORE the connection dies. `closing` tells the Mac to end
     // the session for good instead of redialing (PROTOCOL.md 6.1).
     this.gestures.cancel();
-    EventLog.append('closing', '页面销毁，通知发送端结束会话');
+    EventLog.append('closing', t($r('app.string.log_page_destroy')));
     this.session.sendClosing();
     // Let the `closing` frame flush before the socket closes. stop() is async
     // and aboutToDisappear() cannot await it; without this delay the Mac sees
@@ -276,7 +282,7 @@ struct Index {
    */
   onPageHide(): void {
     this.gestures.cancel();
-    EventLog.append('sleeping', '页面隐藏，会话挂起等待唤醒');
+    EventLog.append('sleeping', t($r('app.string.log_page_hide')));
     this.session.sendSleeping();
     this.cursorTrack.visible = false;
   }
@@ -284,7 +290,7 @@ struct Index {
   /** Wake: clear any stale press. Re-hello is driven by the sender's redial. */
   onPageShow(): void {
     this.gestures.cancel();
-    EventLog.append('wake', '回到前台');
+    EventLog.append('wake', t($r('app.string.log_back_to_foreground')));
   }
 
   // ---------- path B navigation ----------
@@ -321,14 +327,14 @@ struct Index {
   }
 
   private openSettings(): void {
-    EventLog.append('nav', '打开设置');
+    EventLog.append('nav', t($r('app.string.log_open_settings')));
     this.pushDestination(DEST_SETTINGS);
   }
 
   private openLog(): void {
     this.logText = EventLog.read();
     this.logNote = '';
-    EventLog.append('nav', '打开连接日志');
+    EventLog.append('nav', t($r('app.string.log_open_connection_log')));
     this.pushDestination(DEST_LOG);
     // The official log opens at the newest line. NavDestination mounts on
     // push, so wait one layout pass for the Scroller to attach.
@@ -342,12 +348,12 @@ struct Index {
   }
 
   private openMetrics(): void {
-    EventLog.append('nav', '打开详细指标');
+    EventLog.append('nav', t($r('app.string.log_open_metrics')));
     this.pushDestination(DEST_METRICS);
   }
 
   private openDebug(): void {
-    EventLog.append('nav', '打开调试控制台');
+    EventLog.append('nav', t($r('app.string.log_open_debug')));
     this.pushDestination(DEST_DEBUG);
   }
 
@@ -359,7 +365,7 @@ struct Index {
     promptAction.showDialog({
       title: title,
       message: message,
-      buttons: [{ text: '知道了', color: '#0A59F7' }]
+      buttons: [{ text: t($r('app.string.got_it')), color: '#0A59F7' }]
     }).catch(() => {
       // Dialog is best-effort; a second tap still works if this one is lost.
     });
@@ -387,7 +393,7 @@ struct Index {
         // Fail loud instead of a silent blank page: if a route name ever
         // drifts, show it so it can be read on-device.
         Column() {
-          Text('页面未找到').fontSize(18).fontColor($r('app.color.od_text_1'))
+          Text(t($r('app.string.page_not_found'))).fontSize(18).fontColor($r('app.color.od_text_1'))
           Text(`route: ${name}`).fontSize(12).fontColor($r('app.color.od_text_3'))
             .margin({ top: 8 })
         }
@@ -407,7 +413,7 @@ struct Index {
     // Default behavior is to pop one destination (return false). Log it so a
     // real-device session can prove the system back event reached this page.
     .onBackPressed(() => {
-      EventLog.append('nav', `返回事件: ${name}`);
+      EventLog.append('nav', t($r('app.string.log_back_event'), name));
       return false;
     })
   }
@@ -418,16 +424,16 @@ struct Index {
       const data: pasteboard.PasteData = pasteboard.createData(
         pasteboard.MIMETYPE_TEXT_PLAIN, this.logText.length > 0 ? this.logText : ' ');
       await pasteboard.getSystemPasteboard().setData(data);
-      this.logNote = '已复制';
+      this.logNote = t($r('app.string.copied'));
     } catch (error) {
-      this.logNote = '复制失败';
+      this.logNote = t($r('app.string.copy_failed'));
     }
   }
 
   private clearLog(): void {
     EventLog.clear();
     this.logText = '';
-    this.logNote = '已清空';
+    this.logNote = t($r('app.string.cleared'));
   }
 
   // ---------- window ----------
@@ -519,7 +525,7 @@ struct Index {
    */
   private ensureDecoder(): boolean {
     if (this.surfaceId.length === 0) {
-      this.probeNote = 'XComponent surface 尚未就绪';
+      this.probeNote = t($r('app.string.log_surface_not_ready'));
       return false;
     }
     const panel = display.getDefaultDisplaySync();
@@ -529,7 +535,7 @@ struct Index {
       ? this.sessionState.streamHeight : panel.height;
     const rc: number = this.decoder.init(this.surfaceId, w, h);
     if (rc !== 0) {
-      this.probeNote = `解码器初始化失败 rc=${rc}`;
+      this.probeNote = t($r('app.string.log_decoder_init_failed'), rc);
       return false;
     }
     this.decoderW = w;
@@ -551,8 +557,8 @@ struct Index {
     this.decoder.stop();
     this.decoder.reset();
     this.decodeStarted = false;
-    this.probeNote = `流尺寸 ${this.decoderW}×${this.decoderH} → ${w}×${h}，重建解码器`;
-    EventLog.append('decoder', `流尺寸变化 ${this.decoderW}×${this.decoderH} → ${w}×${h}，重建解码器`);
+    this.probeNote = t($r('app.string.log_stream_resize'), this.decoderW, this.decoderH, w, h);
+    EventLog.append('decoder', t($r('app.string.log_stream_resize_event'), this.decoderW, this.decoderH, w, h));
   }
 
   private refreshStats(): void {
@@ -561,7 +567,7 @@ struct Index {
     if (this.sessionState.connected !== this.lastConnectedForLog) {
       this.lastConnectedForLog = this.sessionState.connected;
       EventLog.append('connect', this.sessionState.connected
-        ? `已连接 ${this.sessionState.peer}` : '连接断开');
+        ? t($r('app.string.log_connected_to'), this.sessionState.peer) : t($r('app.string.log_disconnected')));
     }
     this.rebuildDecoderIfNeeded();
     const live: boolean = this.sessionState.connected && this.sessionState.streamWidth > 0;
@@ -579,9 +585,9 @@ struct Index {
   }
 
   private enterStreaming(): void {
-    EventLog.append('stream', `开始显示 ${this.sessionState.streamWidth}×` +
-      `${this.sessionState.streamHeight} @${this.sessionState.streamFps}fps ` +
-      `对端 ${this.sessionState.peer}`);
+    EventLog.append('stream', t($r('app.string.log_start_display'),
+      this.sessionState.streamWidth, this.sessionState.streamHeight,
+      this.sessionState.streamFps, this.sessionState.peer));
     this.streaming = true;
     this.paused = false;
     this.hudDim = false;
@@ -596,7 +602,7 @@ struct Index {
 
   private leaveStreaming(): void {
     if (!this.streaming) return;
-    EventLog.append('stream', '画面结束');
+    EventLog.append('stream', t($r('app.string.log_stream_ended')));
     this.streaming = false;
     this.cursorTrack.visible = false;
     if (this.hudTimer >= 0) {
@@ -623,7 +629,7 @@ struct Index {
       this.cursorNote = `sprite ${info.size.width}x${info.size.height}`;
     } catch (error) {
       const err = error as BusinessError;
-      this.cursorNote = `sprite 解码失败 code=${err.code}`;
+      this.cursorNote = t($r('app.string.log_sprite_decode_failed'), err.code);
       hilog.error(0x4f44, 'ODSprite', 'decode failed code=%{public}d', err.code);
     }
   }
@@ -666,15 +672,16 @@ struct Index {
     this.autoStarted = true;
     const context = getContext(this) as common.UIAbilityContext;
     this.mdnsState = await this.mdns.register(context, this.settings.deviceName);
-    EventLog.append('mdns', `注册 ${this.mdnsState.serviceName} ` +
-      `${this.mdnsState.registered ? '成功' : '失败 ' + this.mdnsState.message}`);
+    EventLog.append('mdns', this.mdnsState.registered
+      ? t($r('app.string.log_mdns_ok'), this.mdnsState.serviceName)
+      : t($r('app.string.log_mdns_fail'), this.mdnsState.serviceName, this.mdnsState.message));
     await this.startSession();
-    this.probeNote = `自动启动: mDNS ${this.mdnsState.registered ? 'OK' : 'FAIL'}`;
+    this.probeNote = t($r('app.string.log_autostart_mdns'), this.mdnsState.registered ? 'OK' : 'FAIL');
   }
 
   private async startSession(): Promise<void> {
     if (this.surfaceId.length === 0) {
-      this.probeNote = 'XComponent surface 尚未就绪';
+      this.probeNote = t($r('app.string.log_surface_not_ready'));
       return;
     }
     const context = getContext(this) as common.UIAbilityContext;
@@ -705,8 +712,8 @@ struct Index {
           this.decoder.pushFrame(frame);
           const started: number = this.decoder.start();
           this.probeNote = started === 0
-            ? `首帧到达，解码器已启动 ${this.decoderW}×${this.decoderH}`
-            : `解码器启动失败 rc=${started}`;
+            ? t($r('app.string.log_first_frame'), this.decoderW, this.decoderH)
+            : t($r('app.string.log_decoder_start_failed'), started);
           return;
         }
         this.decoder.pushFrame(frame);
@@ -716,7 +723,7 @@ struct Index {
         this.onCursorPosition(x, y, visible);
       });
     this.probeNote = this.sessionState.lastMessage;
-    EventLog.append('session', `监听 9000：${this.sessionState.lastMessage}`);
+    EventLog.append('session', t($r('app.string.log_listening_9000'), this.sessionState.lastMessage));
     if (this.statsTimer < 0) {
       // 250ms rebuilt the whole page four times a second (both @State
       // sessionState and @State stats are assigned in refreshStats), which
@@ -727,7 +734,7 @@ struct Index {
   }
 
   private async stopSession(): Promise<void> {
-    EventLog.append('session', '停止监听与解码');
+    EventLog.append('session', t($r('app.string.log_stop_listening')));
     // P1: every session teardown releases a posted press before the socket
     // goes away, so the Mac never keeps isDown=true after a restart/exit.
     this.gestures.cancel();
@@ -758,11 +765,11 @@ struct Index {
     this.mdns.unregister();
     this.mdnsState = {
       registered: false, serviceType: '_opensidecar._tcp',
-      serviceName: this.mdnsState.serviceName, message: '已暂停广播'
+      serviceName: this.mdnsState.serviceName, message: t($r('app.string.paused_broadcast'))
     };
     this.cursorTrack.visible = false;
-    this.probeNote = '已退出显示，点击「继续显示」重新接受连接';
-    EventLog.append('session', '用户退出显示，广播已注销');
+    this.probeNote = t($r('app.string.exited_display_hint'));
+    EventLog.append('session', t($r('app.string.log_user_exited')));
   }
 
   private async resume(): Promise<void> {
@@ -770,21 +777,22 @@ struct Index {
     const context = getContext(this) as common.UIAbilityContext;
     this.mdnsState = await this.mdns.register(context, this.settings.deviceName);
     await this.startSession();
-    this.probeNote = '已恢复广播，等待电脑连接';
-    EventLog.append('session', '恢复广播与监听');
+    this.probeNote = t($r('app.string.resumed_broadcast'));
+    EventLog.append('session', t($r('app.string.log_resume_broadcast')));
   }
 
   // ---------- debug console (POC 探针) ----------
 
   private debugProbeHevc(): void {
     this.hevcSupported = this.decoder.probeHevcSupport();
-    this.debugNote = `HEVC 解码器: ${this.hevcSupported ? '存在' : '不存在'}`;
+    this.debugNote = t($r('app.string.debug_hevc_state'),
+      this.hevcSupported ? t($r('app.string.present')) : t($r('app.string.absent')));
   }
 
   private async debugRegister(): Promise<void> {
     const context = getContext(this) as common.UIAbilityContext;
     this.mdnsState = await this.mdns.register(context, this.settings.deviceName);
-    this.debugNote = `mDNS 注册: ${this.mdnsState.message}`;
+    this.debugNote = t($r('app.string.log_mdns_register'), this.mdnsState.message);
   }
 
   private async debugUnregister(): Promise<void> {
@@ -795,7 +803,7 @@ struct Index {
       serviceName: this.mdnsState.serviceName,
       message: note
     };
-    this.debugNote = `mDNS 注销: ${note}`;
+    this.debugNote = t($r('app.string.log_mdns_unregister'), note);
   }
 
   /** Parse the bundled Annex B sample into access units (no decode). */
@@ -804,10 +812,10 @@ struct Index {
       const context = getContext(this) as common.UIAbilityContext;
       const bytes: Uint8Array = context.resourceManager.getRawFileContentSync(STREAM_FILE);
       this.streamAus = this.decoder.loadStream(bytes);
-      this.debugNote = `码流 ${bytes.length} 字节，拆出 ${this.streamAus} 个访问单元`;
+      this.debugNote = t($r('app.string.log_stream_parsed'), bytes.length, this.streamAus);
     } catch (error) {
       const err = error as Error;
-      this.debugNote = `加载码流失败: ${err.message}`;
+      this.debugNote = t($r('app.string.log_load_stream_failed'), err.message);
     }
   }
 
@@ -823,13 +831,13 @@ struct Index {
   private async startReplay(): Promise<void> {
     if (this.replaying) return;
     if (this.surfaceId.length === 0) {
-      this.debugNote = 'surface 尚未就绪';
+      this.debugNote = t($r('app.string.log_surface_not_ready_short'));
       return;
     }
     await this.stopSession();
     const rc: number = this.decoder.init(this.surfaceId, STREAM_WIDTH, STREAM_HEIGHT);
     if (rc !== 0) {
-      this.debugNote = `init 失败 rc=${rc}`;
+      this.debugNote = t($r('app.string.log_init_failed'), rc);
       return;
     }
     try {
@@ -838,13 +846,13 @@ struct Index {
       this.streamAus = this.decoder.loadStream(bytes);
     } catch (error) {
       const err = error as Error;
-      this.debugNote = `加载码流失败: ${err.message}`;
+      this.debugNote = t($r('app.string.log_load_stream_failed'), err.message);
       this.decoder.reset();
       return;
     }
     const started: number = this.decoder.start();
     if (started !== 0) {
-      this.debugNote = `start 失败 rc=${started}`;
+      this.debugNote = t($r('app.string.log_start_failed'), started);
       this.decoder.reset();
       return;
     }
@@ -856,7 +864,7 @@ struct Index {
       this.hudTimer = -1;
       this.hudDim = true;
     }, 4000);
-    this.debugNote = `回放中：${this.streamAus} 个访问单元`;
+    this.debugNote = t($r('app.string.log_replaying_aus'), this.streamAus);
     this.startStatsTimer();
   }
 
@@ -867,7 +875,7 @@ struct Index {
     this.decoder.reset();
     this.stopStatsTimer();
     this.stats = this.decoder.getStats();
-    this.debugNote = '回放已停止';
+    this.debugNote = t($r('app.string.log_replay_stopped'));
     if (!this.paused) {
       await this.startSession();
     }
@@ -880,7 +888,7 @@ struct Index {
       await this.stopSession();
       await this.startSession();
     }
-    this.debugNote = '会话已重启';
+    this.debugNote = t($r('app.string.log_session_restarted'));
   }
 
   private startStatsTimer(): void {
@@ -923,7 +931,7 @@ struct Index {
     // a decoder that lost its reference chain recovers by itself.
     if (inDelta === 0 && !this.replaying) {
       this.session.sendKeyframeRequest();
-      this.debugNote = '5s 无新帧，已自动请求关键帧';
+      this.debugNote = t($r('app.string.log_no_frame_keyframe'));
     }
   }
 
@@ -980,11 +988,12 @@ struct Index {
     this.mdnsState = await this.mdns.register(context, name);
     this.probeNote = this.mdnsState.registered
       ? (name.length > 0
-        ? `设备名已设为 ${name}，已重新广播`
-        : '设备名已恢复默认，已重新广播')
-      : `设备名已保存，但重新广播失败：${this.mdnsState.message}`;
-    EventLog.append('settings', `设备名改为 ${name.length > 0 ? name : '默认'}，` +
-      `重新广播 ${this.mdnsState.registered ? '成功' : '失败'}`);
+        ? t($r('app.string.log_device_name_set'), name)
+        : t($r('app.string.log_device_name_reset')))
+      : t($r('app.string.log_device_name_save_failed'), this.mdnsState.message);
+    EventLog.append('settings', t($r('app.string.log_device_name_changed'),
+      name.length > 0 ? name : t($r('app.string.default_name')),
+      this.mdnsState.registered ? t($r('app.string.success')) : t($r('app.string.failure'))));
   }
 
   private setAnalytics(on: boolean): void {
@@ -992,7 +1001,8 @@ struct Index {
     this.settings.showAnalytics = on;
     const context = getContext(this) as common.UIAbilityContext;
     AppPrefs.save(context, this.settings);
-    EventLog.append('settings', `性能叠层 ${on ? '开启' : '关闭'}`);
+    EventLog.append('settings', t($r('app.string.log_perf_overlay'),
+      on ? t($r('app.string.state_on')) : t($r('app.string.state_off'))));
   }
 
   /** About links. ACTION_VIEW_DATA = 'ohos.want.action.viewData' is confirmed
@@ -1218,7 +1228,7 @@ struct Index {
         .width(6).height(6).borderRadius(3)
         .backgroundColor('#3BC98A')
         .margin({ right: 7 })
-      Text(this.replaying ? '本地回放'
+      Text(this.replaying ? t($r('app.string.local_replay'))
         : `${this.sessionState.streamWidth}×${this.sessionState.streamHeight}`)
         .fontSize(11)
         .fontColor('#D8D8E2')
@@ -1257,7 +1267,7 @@ struct Index {
         .fontSize(10)
         .fontColor('#D8D8E2')
         .margin({ top: 2 })
-      Text(`画面年龄 ${this.frameAgeMs()} ms   cap→到达 ${this.sessionState.capAgeAvgMs.toFixed(0)} ms`)
+      Text(t($r('app.string.hud_frame_age'), this.frameAgeMs(), this.sessionState.capAgeAvgMs.toFixed(0)))
         .fontSize(10)
         .fontColor('#FFD479')
         .margin({ top: 2 })
@@ -1266,7 +1276,7 @@ struct Index {
         .fontSize(10)
         .fontColor('#D8D8E2')
         .margin({ top: 2 })
-      Text(`codec 回调 ${this.stats.avgCallbackMs.toFixed(1)} ms (max ${this.stats.maxCallbackMs.toFixed(0)})` +
+      Text(t($r('app.string.hud_codec_callback'), this.stats.avgCallbackMs.toFixed(1), this.stats.maxCallbackMs.toFixed(0)) +
         `   stamp ${this.sessionState.telemetryFrames}`)
         .fontSize(10)
         .fontColor('#D8D8E2')
@@ -1324,7 +1334,7 @@ struct Index {
         .opacity(collapsible ? (this.titleCollapsed ? 1 : 0) : 1)
         .animation({ duration: 180, curve: Curve.EaseInOut })
       Blank()
-      Button('完成')
+      Button(t($r('app.string.done')))
         .fontSize(15)
         .fontColor($r('app.color.od_accent'))
         .backgroundColor(Color.Transparent)
@@ -1371,7 +1381,7 @@ struct Index {
   @Builder
   SettingsPanel() {
     Column() {
-      this.PanelHeader('设置', false, true)
+      this.PanelHeader(t($r('app.string.settings')), false, true)
 
       Scroll(this.titleScroller) {
         Column() {
@@ -1381,7 +1391,7 @@ struct Index {
           // title in at the same moment. Height/opacity animate, no layout
           // thrash on every scroll frame.
           Column() {
-            Text('设置')
+            Text(t($r('app.string.settings')))
               .fontSize(30)
               .fontWeight(FontWeight.Bold)
               .fontColor($r('app.color.od_text_1'))
@@ -1405,8 +1415,8 @@ struct Index {
 
           // ---- 设备 ----
           SettingsGroup({
-            title: '设备',
-            footer: '设备名称显示在电脑端的设备列表中；修改后重新广播。'
+            title: t($r('app.string.device')),
+            footer: t($r('app.string.device_footer'))
           }) {
             DeviceNameField({
               name: this.deviceNameDraft,
@@ -1416,8 +1426,8 @@ struct Index {
               }
             })
             SettingItem({
-              icon: 'perf', tone: 'teal', title: '性能叠层',
-              subtitle: '显示 FPS、码率、解码耗时与延迟',
+              icon: 'perf', tone: 'teal', title: t($r('app.string.perf_overlay')),
+              subtitle: t($r('app.string.perf_overlay_sub')),
               trailing: 'toggle', toggleOn: this.showAnalytics,
               showDivider: false,
               onToggle: (on: boolean) => { this.setAnalytics(on); }
@@ -1426,17 +1436,17 @@ struct Index {
 
           // ---- 诊断 ----
           SettingsGroup({
-            title: '诊断',
-            footer: '日志只记录连接事件，不含画面内容，也不会离开本设备。'
+            title: t($r('app.string.diagnostics')),
+            footer: t($r('app.string.diagnostics_footer'))
           }) {
             SettingItem({
-              icon: 'log', tone: 'violet', title: '连接日志',
-              subtitle: '会话、重启与解码故障',
+              icon: 'log', tone: 'violet', title: t($r('app.string.connection_log')),
+              subtitle: t($r('app.string.connection_log_sub')),
               onTap: () => { this.openLog(); }
             })
             SettingItem({
-              icon: 'metrics', tone: 'orange', title: '详细指标',
-              subtitle: '分段延迟、几何与光标量',
+              icon: 'metrics', tone: 'orange', title: t($r('app.string.detailed_metrics')),
+              subtitle: t($r('app.string.detailed_metrics_sub')),
               showDivider: false,
               onTap: () => { this.openMetrics(); }
             })
@@ -1444,41 +1454,38 @@ struct Index {
 
           // ---- 连接与帮助 ----
           SettingsGroup({
-            title: '连接与帮助',
-            footer: 'WiFi 模式需要「本地网络」权限；USB 模式不需要。'
+            title: t($r('app.string.connect_and_help')),
+            footer: t($r('app.string.connect_footer'))
           }) {
             SettingItem({
-              icon: 'usb', tone: 'blue', title: 'USB 连接',
-              subtitle: '插上数据线并打开电脑端应用',
+              icon: 'usb', tone: 'blue', title: t($r('app.string.usb_connection')),
+              subtitle: t($r('app.string.usb_sub')),
               trailing: 'none',
               onTap: () => {
-                this.showHelp('USB 连接',
-                  '用数据线把设备连到 Mac，并在 Mac 上打开 OpenDisplay。' +
-                  '插上线后会自动通过数据线连接，延迟最低；USB 模式不需要本地网络权限。');
+                this.showHelp(t($r('app.string.usb_connection')),
+                  t($r('app.string.help_usb_body')));
               }
             })
             SettingItem({
-              icon: 'wifi', tone: 'teal', title: 'WiFi 连接',
-              subtitle: '同一网络下由电脑端选择本设备',
+              icon: 'wifi', tone: 'teal', title: t($r('app.string.wifi_connection')),
+              subtitle: t($r('app.string.wifi_sub')),
               trailing: 'none',
               onTap: () => {
-                this.showHelp('WiFi 连接',
-                  '确保设备和 Mac 在同一网络，然后在电脑端 OpenDisplay 的 WiFi 设备列表中选择本机。' +
-                  '首次使用需要授予「本地网络」权限。');
+                this.showHelp(t($r('app.string.wifi_connection')),
+                  t($r('app.string.help_wifi_body')));
               }
             })
             SettingItem({
-              icon: 'rotate', tone: 'orange', title: '旋转与触控',
-              subtitle: '旋转作竖向第二显示器；轻点、拖动、双指滚动',
+              icon: 'rotate', tone: 'orange', title: t($r('app.string.rotate_touch')),
+              subtitle: t($r('app.string.rotate_sub')),
               trailing: 'none',
               onTap: () => {
-                this.showHelp('旋转与触控',
-                  '把设备旋转到需要的方向，即可作为横向或竖向的第二显示器。' +
-                  '在画面上轻点等同鼠标左键，拖动移动光标，双指上下滚动等同鼠标滚轮。');
+                this.showHelp(t($r('app.string.rotate_touch')),
+                  t($r('app.string.help_rotate_body')));
               }
             })
             SettingItem({
-              icon: 'monitor', tone: 'violet', title: '获取电脑端应用',
+              icon: 'monitor', tone: 'violet', title: t($r('app.string.get_desktop_app')),
               subtitle: 'opendisplay.app',
               showDivider: false,
               onTap: () => { this.openUrl('https://opendisplay.app'); }
@@ -1487,18 +1494,18 @@ struct Index {
 
           // ---- 关于 ----
           SettingsGroup({
-            title: '关于',
-            footer: 'GPL-3.0 · 基于 peetzweg/opendisplay 协议实现'
+            title: t($r('app.string.about')),
+            footer: t($r('app.string.about_footer'))
           }) {
-            InfoRow({ label: '版本', value: '1.0.0', rowHeight: 44, showDivider: false })
-            InfoRow({ label: '上游项目', value: 'peetzweg / opendisplay',
+            InfoRow({ label: t($r('app.string.version')), value: '1.0.0', rowHeight: 44, showDivider: false })
+            InfoRow({ label: t($r('app.string.upstream_project')), value: 'peetzweg / opendisplay',
               rowHeight: 44, showDivider: false })
             SettingItem({
               title: 'OpenDisplay.app', rowHeight: 48, showDivider: true,
               onTap: () => { this.openUrl('https://opendisplay.app'); }
             })
             SettingItem({
-              title: 'GitHub 仓库', rowHeight: 48, showDivider: false,
+              title: t($r('app.string.github_repo')), rowHeight: 48, showDivider: false,
               onTap: () => { this.openUrl('https://github.com/peetzweg/opendisplay'); }
             })
           }
@@ -1519,11 +1526,11 @@ struct Index {
   @Builder
   LogPanel() {
     Column() {
-      this.PanelHeader('连接日志', true)
+      this.PanelHeader(t($r('app.string.connection_log')), true)
 
       Scroll() {
         Column() {
-          Text('连接日志')
+          Text(t($r('app.string.connection_log')))
             .fontSize(30)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.od_text_1'))
@@ -1532,14 +1539,14 @@ struct Index {
             .padding({ left: 4 })
 
           Row() {
-            Button('复制')
+            Button(t($r('app.string.copy')))
               .fontSize(13)
               .height(36)
               .backgroundColor($r('app.color.od_card'))
               .fontColor($r('app.color.od_accent'))
               .borderRadius(10)
               .onClick(() => { this.copyLog(); })
-            Button('清空')
+            Button(t($r('app.string.clear')))
               .fontSize(13)
               .height(36)
               .backgroundColor($r('app.color.od_card'))
@@ -1562,7 +1569,7 @@ struct Index {
               // EventLog.read() is already chronological. The old layout let
               // the outer Column's default Center alignment squeeze this
               // Scroll to text width, so the whole log looked centred.
-              Text(this.logText.length > 0 ? this.logText : '还没有日志。')
+              Text(this.logText.length > 0 ? this.logText : t($r('app.string.no_logs_yet')))
                 .fontSize(11)
                 .fontFamily('monospace')
                 .fontColor($r('app.color.od_text_2'))
@@ -1581,7 +1588,7 @@ struct Index {
           .backgroundColor($r('app.color.od_card'))
           .borderRadius(16)
 
-          Text('日志保存在内存，退出应用即清除。')
+          Text(t($r('app.string.logs_in_memory')))
             .fontSize(11)
             .fontColor($r('app.color.od_text_3'))
             .margin({ top: 8 })
@@ -1606,11 +1613,11 @@ struct Index {
   @Builder
   MetricsPanel() {
     Column() {
-      this.PanelHeader('详细指标', true)
+      this.PanelHeader(t($r('app.string.detailed_metrics')), true)
 
       Scroll() {
         Column() {
-          Text('详细指标')
+          Text(t($r('app.string.detailed_metrics')))
             .fontSize(30)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.od_text_1'))
@@ -1621,68 +1628,68 @@ struct Index {
           // All read-only rows sit on one white card (design mockup .gcard).
           Column() {
           // ---- 诊断：原有只读指标全部保留 ----
-          this.DiagSection('服务发现')
-          InfoRow({ label: '类型', value: this.mdnsState.serviceType })
-          InfoRow({ label: '名称', value: this.mdnsState.serviceName })
-          InfoRow({ label: '状态', value: this.mdnsState.registered ? '广播中' : '未广播' })
-          InfoRow({ label: '设备 ID', value: this.sessionState.helloSent ? '已上报' : '未上报' })
+          this.DiagSection(t($r('app.string.service_discovery')))
+          InfoRow({ label: t($r('app.string.type')), value: this.mdnsState.serviceType })
+          InfoRow({ label: t($r('app.string.name')), value: this.mdnsState.serviceName })
+          InfoRow({ label: t($r('app.string.status')), value: this.mdnsState.registered ? t($r('app.string.broadcasting')) : t($r('app.string.not_broadcasting')) })
+          InfoRow({ label: t($r('app.string.device_id')), value: this.sessionState.helloSent ? t($r('app.string.reported')) : t($r('app.string.not_reported')) })
 
-          this.DiagSection('连接')
-          InfoRow({ label: '监听', value: this.sessionState.listening ? '端口 9000' : '未监听' })
-          InfoRow({ label: '对端', value: this.sessionState.peer })
+          this.DiagSection(t($r('app.string.connection')))
+          InfoRow({ label: t($r('app.string.listening')), value: this.sessionState.listening ? t($r('app.string.port_9000')) : t($r('app.string.not_listening')) })
+          InfoRow({ label: t($r('app.string.peer')), value: this.sessionState.peer })
           InfoRow({ label: 'hello', value: `#${this.sessionState.helloCount}` })
           InfoRow({ label: 'welcome', value: this.sessionState.welcome })
-          InfoRow({ label: '画面', value: `${this.sessionState.streamCodec} ` +
+          InfoRow({ label: t($r('app.string.display')), value: `${this.sessionState.streamCodec} ` +
             `${this.sessionState.streamWidth}×${this.sessionState.streamHeight}` +
             `@${this.sessionState.streamFps}` })
-          InfoRow({ label: '帧', value: `视频 ${this.sessionState.videoFrames} / ` +
-            `控制 ${this.sessionState.controlFrames}` })
+          InfoRow({ label: t($r('app.string.frames')), value: t($r('app.string.diag_frames'),
+            this.sessionState.videoFrames, this.sessionState.controlFrames) })
 
-          this.DiagSection('解码')
-          InfoRow({ label: '解码器', value: this.stats.codecName })
-          InfoRow({ label: '状态', value: this.stats.state })
-          InfoRow({ label: '输出', value: `${this.stats.width}×${this.stats.height}` })
-          InfoRow({ label: '推入/渲染', value: `${this.stats.framesPushed} / ${this.stats.framesRendered}` })
-          InfoRow({ label: '错误', value: `${this.stats.decodeErrors}` })
-          InfoRow({ label: '延迟', value: `${this.stats.avgMs.toFixed(1)} / ` +
+          this.DiagSection(t($r('app.string.decoding')))
+          InfoRow({ label: t($r('app.string.decoder')), value: this.stats.codecName })
+          InfoRow({ label: t($r('app.string.status')), value: this.stats.state })
+          InfoRow({ label: t($r('app.string.output')), value: `${this.stats.width}×${this.stats.height}` })
+          InfoRow({ label: t($r('app.string.push_render')), value: `${this.stats.framesPushed} / ${this.stats.framesRendered}` })
+          InfoRow({ label: t($r('app.string.errors')), value: `${this.stats.decodeErrors}` })
+          InfoRow({ label: t($r('app.string.latency')), value: `${this.stats.avgMs.toFixed(1)} / ` +
             `${this.stats.p95Ms.toFixed(1)} / ${this.stats.maxMs.toFixed(1)} ms` })
 
-          this.DiagSection('延迟分段')
-          InfoRow({ label: '画面年龄', value: `${this.frameAgeMs()} ms（最近一帧至今）` })
-          InfoRow({ label: '采集→到达', value: `${this.sessionState.capAgeMs} ms` +
-            `（均 ${this.sessionState.capAgeAvgMs.toFixed(0)}）` })
-          InfoRow({ label: '编码 / 网络', value: `${this.sessionState.encodeMs} / ` +
+          this.DiagSection(t($r('app.string.latency_breakdown')))
+          InfoRow({ label: t($r('app.string.frame_age')), value: t($r('app.string.diag_frame_age_value'), this.frameAgeMs()) })
+          InfoRow({ label: t($r('app.string.capture_to_arrival')), value: t($r('app.string.diag_cap_age'),
+            this.sessionState.capAgeMs, this.sessionState.capAgeAvgMs.toFixed(0)) })
+          InfoRow({ label: t($r('app.string.encode_network')), value: `${this.sessionState.encodeMs} / ` +
             `${this.sessionState.netMs} ms` })
-          InfoRow({ label: '喂帧 / 渲染', value: `${this.stats.avgFeedLagMs.toFixed(1)} / ` +
+          InfoRow({ label: t($r('app.string.feed_render')), value: `${this.stats.avgFeedLagMs.toFixed(1)} / ` +
             `${this.stats.avgRenderMs.toFixed(1)} ms` })
-          InfoRow({ label: 'codec 回调', value: `${this.stats.avgCallbackMs.toFixed(1)} ms` +
-            `（max ${this.stats.maxCallbackMs.toFixed(0)}）` })
-          InfoRow({ label: 'stamp 帧', value: `${this.sessionState.telemetryFrames} / ` +
+          InfoRow({ label: t($r('app.string.codec_callback')), value: `${this.stats.avgCallbackMs.toFixed(1)} ms` +
+            t($r('app.string.diag_max_suffix'), this.stats.maxCallbackMs.toFixed(0)) })
+          InfoRow({ label: t($r('app.string.stamp_frames')), value: `${this.sessionState.telemetryFrames} / ` +
             `${this.sessionState.videoFrames}` })
 
-          this.DiagSection('几何 / 精准度')
-          InfoRow({ label: '流 / 显示框', value: `${this.sessionState.streamWidth}×` +
+          this.DiagSection(t($r('app.string.geometry_accuracy')))
+          InfoRow({ label: t($r('app.string.stream_display_box')), value: `${this.sessionState.streamWidth}×` +
             `${this.sessionState.streamHeight} / ${this.viewW.toFixed(0)}×${this.viewH.toFixed(0)}` })
-          InfoRow({ label: '比例', value: `流 ${(this.sessionState.streamWidth /
-            (this.sessionState.streamHeight > 0 ? this.sessionState.streamHeight : 1)).toFixed(3)}` +
+          InfoRow({ label: t($r('app.string.ratio')), value: t($r('app.string.diag_ratio_value'), (this.sessionState.streamWidth /
+            (this.sessionState.streamHeight > 0 ? this.sessionState.streamHeight : 1)).toFixed(3)) +
             ` / UI ${this.videoRatio().toFixed(3)}` })
-          InfoRow({ label: 'sprite 热点', value: `ax=${this.spriteAx.toFixed(2)} ` +
+          InfoRow({ label: t($r('app.string.sprite_hotspot')), value: `ax=${this.spriteAx.toFixed(2)} ` +
             `ay=${this.spriteAy.toFixed(2)} → ${this.cursorTrack.ox.toFixed(1)},` +
             `${this.cursorTrack.oy.toFixed(1)} vp` })
 
-          this.DiagSection('光标与输入')
+          this.DiagSection(t($r('app.string.cursor_input')))
           InfoRow({ label: 'UDP', value: this.sessionState.cursorPort > 0
-            ? `:${this.sessionState.cursorPort} ${this.sessionState.cursorUdp}` : '未绑定' })
-          InfoRow({ label: '位置', value: `v=${this.sessionState.cursorV} ` +
+            ? `:${this.sessionState.cursorPort} ${this.sessionState.cursorUdp}` : t($r('app.string.unbound')) })
+          InfoRow({ label: t($r('app.string.position')), value: `v=${this.sessionState.cursorV} ` +
             `x=${this.sessionState.cursorX.toFixed(2)} y=${this.sessionState.cursorY.toFixed(2)}` })
-          InfoRow({ label: 'sprite', value: `收到 ${this.sessionState.spriteCount} 个` })
-          InfoRow({ label: 'sprite 尺寸', value: this.cursorNote })
-          InfoRow({ label: '触摸/滚动', value: `${this.sessionState.touchesSent} / ${this.sessionState.scrollsSent}` })
-          InfoRow({ label: '时钟偏移', value: `${this.sessionState.clockOffsetMs} ms` })
+          InfoRow({ label: 'sprite', value: t($r('app.string.received_n_index'), this.sessionState.spriteCount) })
+          InfoRow({ label: t($r('app.string.sprite_size')), value: this.cursorNote })
+          InfoRow({ label: t($r('app.string.touch_scroll')), value: `${this.sessionState.touchesSent} / ${this.sessionState.scrollsSent}` })
+          InfoRow({ label: t($r('app.string.clock_offset')), value: `${this.sessionState.clockOffsetMs} ms` })
 
-          this.DiagSection('操作')
+          this.DiagSection(t($r('app.string.actions')))
           Row() {
-            Button('重新广播')
+            Button(t($r('app.string.rebroadcast')))
               .layoutWeight(1)
               .height(38)
               .fontSize(13)
@@ -1690,7 +1697,7 @@ struct Index {
               .fontColor($r('app.color.od_accent'))
               .borderRadius(10)
               .onClick(() => { this.resume(); this.pathStack.clear(true); })
-            Button('重启会话')
+            Button(t($r('app.string.restart_session')))
               .layoutWeight(1)
               .height(38)
               .fontSize(13)
@@ -1709,17 +1716,17 @@ struct Index {
           // Entry into the POC probe console. Kept in the product panel (not
           // on the idle screen) so the everyday UI stays clean but nothing
           // that was built during bring-up becomes unreachable.
-          this.DiagSection('调试')
+          this.DiagSection(t($r('app.string.debug')))
           // A Button, not a clickable Row: inside a Scroll a plain onClick is
           // rejected by the scrollable's gesture judge ("Click gesture judge
           // reject" in the log), so the entry silently did nothing.
           Button({ type: ButtonType.Normal, stateEffect: true }) {
             Row() {
-              Text('调试控制台')
+              Text(t($r('app.string.debug_console')))
                 .fontSize(16)
                 .fontColor($r('app.color.od_text_1'))
                 .layoutWeight(1)
-              Text('能力 / 回放 / 计数')
+              Text(t($r('app.string.debug_sub')))
                 .fontSize(12)
                 .fontColor($r('app.color.od_text_3'))
               Text('›')
@@ -1802,9 +1809,9 @@ struct Index {
       onLoadStream: () => { this.debugLoadStream(); },
       onStartReplay: () => { this.startReplay(); },
       onStopReplay: () => { this.stopReplay(); },
-      onResendHello: () => { this.session.resendHello(); this.debugNote = '已重发 hello'; },
-      onKeyframe: () => { this.session.sendKeyframeRequest(); this.debugNote = '已请求关键帧'; },
-      onSendClosing: () => { this.session.sendClosing(); this.debugNote = '已发送 closing'; },
+      onResendHello: () => { this.session.resendHello(); this.debugNote = t($r('app.string.log_resent_hello')); },
+      onKeyframe: () => { this.session.sendKeyframeRequest(); this.debugNote = t($r('app.string.log_requested_keyframe')); },
+      onSendClosing: () => { this.session.sendClosing(); this.debugNote = t($r('app.string.log_sent_closing')); },
       onRestartSession: () => { this.restartSession(); }
     })
   }

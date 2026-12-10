@@ -10,6 +10,7 @@
  * field on a tinted surface with a compact accent 保存 button.
  */
 import { SettingIcon } from './SettingIcon';
+import { t } from '../common/I18n';
 
 @Component
 export struct DeviceNameField {
@@ -31,7 +32,7 @@ export struct DeviceNameField {
       Row() {
         SettingIcon({ name: 'device', tone: 'blue' })
           .margin({ right: 10 })
-        TextInput({ text: this.draft, placeholder: '设备名称' })
+        TextInput({ text: this.draft, placeholder: t($r('app.string.device_name')) })
           .fontSize(14)
           .fontColor($r('app.color.od_text_1'))
           .placeholderColor($r('app.color.od_text_3'))
@@ -47,7 +48,7 @@ export struct DeviceNameField {
       .alignItems(VerticalAlign.Center)
       .layoutWeight(1)
 
-      Button('保存')
+      Button(t($r('app.string.save')))
         .fontSize(13)
         .height(40)
         .backgroundColor($r('app.color.od_accent'))

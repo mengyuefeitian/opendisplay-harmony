@@ -1,12 +1,15 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
+import { initI18n } from '../common/I18n';
 
 const DOMAIN: number = 0xD011;
 const TAG: string = 'ODEntryAbility';
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    // Before loadContent: the page reads strings from its very first build.
+    initI18n(this.context);
     hilog.info(DOMAIN, TAG, 'onCreate');
   }
 

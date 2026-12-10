@@ -1,8 +1,248 @@
 {
   "string": [
     {
-      "name": "module_desc",
-      "value": "OpenDisplay HarmonyOS POC"
+      "name": "about",
+      "value": "About"
+    },
+    {
+      "name": "about_footer",
+      "value": "GPL-3.0 · Implements the peetzweg/opendisplay protocol"
+    },
+    {
+      "name": "absent",
+      "value": "Absent"
+    },
+    {
+      "name": "actions",
+      "value": "Actions"
+    },
+    {
+      "name": "and_n_more",
+      "value": "and %s more"
+    },
+    {
+      "name": "aus_split",
+      "value": "AUs split"
+    },
+    {
+      "name": "broadcasting",
+      "value": "Broadcasting"
+    },
+    {
+      "name": "capture_to_arrival",
+      "value": "Capture→arrival"
+    },
+    {
+      "name": "clear",
+      "value": "Clear"
+    },
+    {
+      "name": "cleared",
+      "value": "Cleared"
+    },
+    {
+      "name": "clock_offset",
+      "value": "Clock offset"
+    },
+    {
+      "name": "close",
+      "value": "Close"
+    },
+    {
+      "name": "codec_callback",
+      "value": "Codec callback"
+    },
+    {
+      "name": "connect_and_help",
+      "value": "Connect & help"
+    },
+    {
+      "name": "connect_footer",
+      "value": "Wi-Fi mode needs the Local Network permission; USB mode does not."
+    },
+    {
+      "name": "connected",
+      "value": "Connected"
+    },
+    {
+      "name": "connection",
+      "value": "Connection"
+    },
+    {
+      "name": "connection_log",
+      "value": "Connection log"
+    },
+    {
+      "name": "connection_log_sub",
+      "value": "Sessions, restarts and decode failures"
+    },
+    {
+      "name": "copied",
+      "value": "Copied"
+    },
+    {
+      "name": "copy",
+      "value": "Copy"
+    },
+    {
+      "name": "copy_failed",
+      "value": "Copy failed"
+    },
+    {
+      "name": "cursor_input",
+      "value": "Cursor & input"
+    },
+    {
+      "name": "cursor_max_gap",
+      "value": "Cursor max gap"
+    },
+    {
+      "name": "cursor_msgs_rate",
+      "value": "Cursor msgs/rate"
+    },
+    {
+      "name": "cursor_msgs_summary",
+      "value": "%s msgs · %s/s"
+    },
+    {
+      "name": "cursor_no_sprite",
+      "value": "No sprite received"
+    },
+    {
+      "name": "cursor_seq_drop",
+      "value": "Cursor seq/drop"
+    },
+    {
+      "name": "debug",
+      "value": "Debug"
+    },
+    {
+      "name": "debug_console",
+      "value": "Debug console"
+    },
+    {
+      "name": "debug_hevc_state",
+      "value": "HEVC decoder: %s"
+    },
+    {
+      "name": "debug_latest",
+      "value": "Latest"
+    },
+    {
+      "name": "debug_reading_hint",
+      "value": "Reading it: ≥80/s but still stuttering → the bottleneck is local rendering; <30/s, or a “max gap” far beyond 35 ms → the bottleneck is Wi-Fi/UDP. A growing “drop” count means descending sequence numbers, i.e. reordering rather than dropped frames."
+    },
+    {
+      "name": "debug_replay_hint",
+      "value": "Playback drops the session first and takes over the surface, so decode and presentation can be verified on their own — separating “frozen picture” from “no network”. Stopping returns to waiting for a connection."
+    },
+    {
+      "name": "debug_sec_actions",
+      "value": "③ Session actions"
+    },
+    {
+      "name": "debug_sec_caps",
+      "value": "① Capabilities & broadcast"
+    },
+    {
+      "name": "debug_sec_counters",
+      "value": "④ Raw counters"
+    },
+    {
+      "name": "debug_sec_replay",
+      "value": "② Local playback (offline)"
+    },
+    {
+      "name": "debug_sub",
+      "value": "Capabilities / playback / counters"
+    },
+    {
+      "name": "decode_err_avg",
+      "value": "Decode err/avg"
+    },
+    {
+      "name": "decode_push_render",
+      "value": "Decode push/render"
+    },
+    {
+      "name": "decoder",
+      "value": "Decoder"
+    },
+    {
+      "name": "decoding",
+      "value": "Decoding"
+    },
+    {
+      "name": "default_name",
+      "value": "Default"
+    },
+    {
+      "name": "detailed_metrics",
+      "value": "Detailed metrics"
+    },
+    {
+      "name": "detailed_metrics_sub",
+      "value": "Stage latency, geometry and cursor stats"
+    },
+    {
+      "name": "device",
+      "value": "Device"
+    },
+    {
+      "name": "device_footer",
+      "value": "The device name appears in the device list on your computer; changing it re-announces the service."
+    },
+    {
+      "name": "device_id",
+      "value": "Device ID"
+    },
+    {
+      "name": "device_name",
+      "value": "Device name"
+    },
+    {
+      "name": "diag_cap_age",
+      "value": "%s ms (avg %s)"
+    },
+    {
+      "name": "diag_frame_age_value",
+      "value": "%s ms (since the last frame)"
+    },
+    {
+      "name": "diag_frames",
+      "value": "Video %s / Control %s"
+    },
+    {
+      "name": "diag_max_suffix",
+      "value": " (max %s)"
+    },
+    {
+      "name": "diag_ratio_value",
+      "value": "stream %s"
+    },
+    {
+      "name": "diagnostics",
+      "value": "Diagnostics"
+    },
+    {
+      "name": "diagnostics_footer",
+      "value": "Logs record connection events only — no screen content, and they never leave this device."
+    },
+    {
+      "name": "disconnected",
+      "value": "Disconnected"
+    },
+    {
+      "name": "display",
+      "value": "Display"
+    },
+    {
+      "name": "done",
+      "value": "Done"
+    },
+    {
+      "name": "encode_network",
+      "value": "Encode / network"
     },
     {
       "name": "entryability_desc",
@@ -11,6 +251,582 @@
     {
       "name": "entryability_label",
       "value": "OpenDisplay"
+    },
+    {
+      "name": "errors",
+      "value": "Errors"
+    },
+    {
+      "name": "exited_display_hint",
+      "value": "Display stopped. Tap “Resume display” to accept connections again."
+    },
+    {
+      "name": "failure",
+      "value": "failed"
+    },
+    {
+      "name": "feed_render",
+      "value": "Feed / render"
+    },
+    {
+      "name": "frame_age",
+      "value": "Frame age"
+    },
+    {
+      "name": "frames",
+      "value": "Frames"
+    },
+    {
+      "name": "frames_recv_video_ctrl",
+      "value": "Frames recv/video/ctrl"
+    },
+    {
+      "name": "geometry_accuracy",
+      "value": "Geometry / accuracy"
+    },
+    {
+      "name": "get_desktop_app",
+      "value": "Get the desktop app"
+    },
+    {
+      "name": "github_repo",
+      "value": "GitHub repository"
+    },
+    {
+      "name": "got_it",
+      "value": "Got it"
+    },
+    {
+      "name": "help_rotate_body",
+      "value": "Rotate the device to the orientation you want and it becomes a landscape or portrait second display. A tap is a left click, dragging moves the pointer, and a two-finger scroll is the mouse wheel."
+    },
+    {
+      "name": "help_usb_body",
+      "value": "Connect the device to your Mac with a cable and open OpenDisplay on the Mac. Once plugged in it connects over the cable automatically — the lowest latency. USB mode does not need the Local Network permission."
+    },
+    {
+      "name": "help_wifi_body",
+      "value": "Make sure the device and the Mac are on the same network, then pick this device from the Wi-Fi list in OpenDisplay on your computer. The first time, grant the Local Network permission."
+    },
+    {
+      "name": "hevc_decoder",
+      "value": "HEVC decoder"
+    },
+    {
+      "name": "hud_codec_callback",
+      "value": "Codec callback %s ms (max %s)"
+    },
+    {
+      "name": "hud_frame_age",
+      "value": "Frame age %s ms   cap→arrival %s ms"
+    },
+    {
+      "name": "idle_hint_keep_open",
+      "value": "Keep this screen open; the picture appears here automatically"
+    },
+    {
+      "name": "idle_hint_touch",
+      "value": "Use the touchscreen as your computer's trackpad"
+    },
+    {
+      "name": "idle_hint_wired",
+      "value": "Connect with a cable, or pick this device in OpenDisplay on your computer"
+    },
+    {
+      "name": "idle_state",
+      "value": "Idle"
+    },
+    {
+      "name": "last_connection",
+      "value": "Last connection"
+    },
+    {
+      "name": "latency",
+      "value": "Latency"
+    },
+    {
+      "name": "latency_breakdown",
+      "value": "Latency breakdown"
+    },
+    {
+      "name": "listening",
+      "value": "Listening"
+    },
+    {
+      "name": "load_stream",
+      "value": "Load stream"
+    },
+    {
+      "name": "local_replay",
+      "value": "Local playback"
+    },
+    {
+      "name": "log_app_launch",
+      "value": "OpenDisplay started"
+    },
+    {
+      "name": "log_autostart_mdns",
+      "value": "Autostart: mDNS %s"
+    },
+    {
+      "name": "log_back_event",
+      "value": "Back event: %s"
+    },
+    {
+      "name": "log_back_to_foreground",
+      "value": "Back to foreground"
+    },
+    {
+      "name": "log_connected_to",
+      "value": "Connected to %s"
+    },
+    {
+      "name": "log_decoder_init_failed",
+      "value": "Decoder init failed rc=%s"
+    },
+    {
+      "name": "log_decoder_start_failed",
+      "value": "Decoder start failed rc=%s"
+    },
+    {
+      "name": "log_device_name_changed",
+      "value": "Device name changed to %s; re-announced %s"
+    },
+    {
+      "name": "log_device_name_reset",
+      "value": "Device name reset to default; re-announced"
+    },
+    {
+      "name": "log_device_name_save_failed",
+      "value": "Device name saved, but re-announcing failed: %s"
+    },
+    {
+      "name": "log_device_name_set",
+      "value": "Device name set to %s; re-announced"
+    },
+    {
+      "name": "log_disconnected",
+      "value": "Connection lost"
+    },
+    {
+      "name": "log_first_frame",
+      "value": "First frame arrived, decoder started %s×%s"
+    },
+    {
+      "name": "log_init_failed",
+      "value": "Init failed rc=%s"
+    },
+    {
+      "name": "log_listening_9000",
+      "value": "Listening on 9000: %s"
+    },
+    {
+      "name": "log_load_stream_failed",
+      "value": "Failed to load stream: %s"
+    },
+    {
+      "name": "log_mdns_fail",
+      "value": "Failed to register %s: %s"
+    },
+    {
+      "name": "log_mdns_ok",
+      "value": "Registered %s"
+    },
+    {
+      "name": "log_mdns_register",
+      "value": "mDNS register: %s"
+    },
+    {
+      "name": "log_mdns_unregister",
+      "value": "mDNS unregister: %s"
+    },
+    {
+      "name": "log_no_frame_keyframe",
+      "value": "No new frame for 5s; requested a keyframe automatically"
+    },
+    {
+      "name": "log_open_connection_log",
+      "value": "Opened connection log"
+    },
+    {
+      "name": "log_open_debug",
+      "value": "Opened debug console"
+    },
+    {
+      "name": "log_open_metrics",
+      "value": "Opened detailed metrics"
+    },
+    {
+      "name": "log_open_settings",
+      "value": "Opened settings"
+    },
+    {
+      "name": "log_page_destroy",
+      "value": "Page destroyed; told the sender to end the session"
+    },
+    {
+      "name": "log_page_hide",
+      "value": "Page hidden; session suspended until resumed"
+    },
+    {
+      "name": "log_perf_overlay",
+      "value": "Performance overlay %s"
+    },
+    {
+      "name": "log_replay_stopped",
+      "value": "Playback stopped"
+    },
+    {
+      "name": "log_replaying_aus",
+      "value": "Replaying %s access units"
+    },
+    {
+      "name": "log_requested_keyframe",
+      "value": "Keyframe requested"
+    },
+    {
+      "name": "log_resent_hello",
+      "value": "hello resent"
+    },
+    {
+      "name": "log_resume_broadcast",
+      "value": "Broadcast and listening resumed"
+    },
+    {
+      "name": "log_sent_closing",
+      "value": "closing sent"
+    },
+    {
+      "name": "log_session_restarted",
+      "value": "Session restarted"
+    },
+    {
+      "name": "log_sprite_decode_failed",
+      "value": "Sprite decode failed code=%s"
+    },
+    {
+      "name": "log_start_display",
+      "value": "Started displaying %s×%s @%sfps from %s"
+    },
+    {
+      "name": "log_start_failed",
+      "value": "Start failed rc=%s"
+    },
+    {
+      "name": "log_stop_listening",
+      "value": "Stopped listening and decoding"
+    },
+    {
+      "name": "log_stream_ended",
+      "value": "Picture ended"
+    },
+    {
+      "name": "log_stream_parsed",
+      "value": "Stream %s bytes, split into %s access units"
+    },
+    {
+      "name": "log_stream_resize",
+      "value": "Stream size %s×%s → %s×%s, rebuilding decoder"
+    },
+    {
+      "name": "log_stream_resize_event",
+      "value": "Stream size changed %s×%s → %s×%s, rebuilding decoder"
+    },
+    {
+      "name": "log_surface_not_ready",
+      "value": "XComponent surface is not ready yet"
+    },
+    {
+      "name": "log_surface_not_ready_short",
+      "value": "Surface is not ready yet"
+    },
+    {
+      "name": "log_user_exited",
+      "value": "User left the display; broadcast unregistered"
+    },
+    {
+      "name": "logs_in_memory",
+      "value": "Logs live in memory and are cleared when the app exits."
+    },
+    {
+      "name": "mdns_not_registered",
+      "value": "Not registered yet"
+    },
+    {
+      "name": "module_desc",
+      "value": "OpenDisplay HarmonyOS POC"
+    },
+    {
+      "name": "name",
+      "value": "Name"
+    },
+    {
+      "name": "no_logs_yet",
+      "value": "No log entries yet."
+    },
+    {
+      "name": "not_broadcasting",
+      "value": "Not broadcasting"
+    },
+    {
+      "name": "not_listening",
+      "value": "Not listening"
+    },
+    {
+      "name": "not_probed_absent",
+      "value": "Not probed / absent"
+    },
+    {
+      "name": "not_ready",
+      "value": "Not ready"
+    },
+    {
+      "name": "not_reported",
+      "value": "Not reported"
+    },
+    {
+      "name": "output",
+      "value": "Output"
+    },
+    {
+      "name": "page_not_found",
+      "value": "Page not found"
+    },
+    {
+      "name": "paused",
+      "value": "Paused"
+    },
+    {
+      "name": "paused_broadcast",
+      "value": "Broadcast paused"
+    },
+    {
+      "name": "peer",
+      "value": "Peer"
+    },
+    {
+      "name": "pending_connection",
+      "value": "Not connected"
+    },
+    {
+      "name": "perf_overlay",
+      "value": "Performance overlay"
+    },
+    {
+      "name": "perf_overlay_sub",
+      "value": "Show FPS, bitrate, decode time and latency"
+    },
+    {
+      "name": "port_9000",
+      "value": "Port 9000"
+    },
+    {
+      "name": "position",
+      "value": "Position"
+    },
+    {
+      "name": "present",
+      "value": "Present"
+    },
+    {
+      "name": "probe_hevc",
+      "value": "Probe HEVC"
+    },
+    {
+      "name": "probe_not_probed",
+      "value": "Not probed yet"
+    },
+    {
+      "name": "push_render",
+      "value": "Push/render"
+    },
+    {
+      "name": "ratio",
+      "value": "Ratio"
+    },
+    {
+      "name": "ready",
+      "value": "Ready"
+    },
+    {
+      "name": "rebroadcast",
+      "value": "Re-announce"
+    },
+    {
+      "name": "received_n",
+      "value": "Received %s"
+    },
+    {
+      "name": "received_n_index",
+      "value": "Received %s"
+    },
+    {
+      "name": "registering_service",
+      "value": "Registering service"
+    },
+    {
+      "name": "replaying",
+      "value": "Replaying"
+    },
+    {
+      "name": "reported",
+      "value": "Reported"
+    },
+    {
+      "name": "request_keyframe",
+      "value": "Request keyframe"
+    },
+    {
+      "name": "reregister",
+      "value": "Re-register"
+    },
+    {
+      "name": "resend_hello",
+      "value": "Resend hello"
+    },
+    {
+      "name": "restart_session",
+      "value": "Restart session"
+    },
+    {
+      "name": "resume_display",
+      "value": "Resume display"
+    },
+    {
+      "name": "resumed_broadcast",
+      "value": "Broadcast resumed, waiting for computer"
+    },
+    {
+      "name": "rotate_sub",
+      "value": "Rotate for a portrait second display; tap, drag, two-finger scroll"
+    },
+    {
+      "name": "rotate_touch",
+      "value": "Rotation & touch"
+    },
+    {
+      "name": "save",
+      "value": "Save"
+    },
+    {
+      "name": "send_closing",
+      "value": "Send closing"
+    },
+    {
+      "name": "service_discovery",
+      "value": "Service discovery"
+    },
+    {
+      "name": "service_name",
+      "value": "Service name"
+    },
+    {
+      "name": "settings",
+      "value": "Settings"
+    },
+    {
+      "name": "settings_and_help",
+      "value": "Settings & help"
+    },
+    {
+      "name": "sprite_hotspot",
+      "value": "Sprite hotspot"
+    },
+    {
+      "name": "sprite_size",
+      "value": "Sprite size"
+    },
+    {
+      "name": "stamp_frames",
+      "value": "Stamped frames"
+    },
+    {
+      "name": "start_replay",
+      "value": "Start playback"
+    },
+    {
+      "name": "starting",
+      "value": "Starting"
+    },
+    {
+      "name": "state_off",
+      "value": "off"
+    },
+    {
+      "name": "state_on",
+      "value": "on"
+    },
+    {
+      "name": "status",
+      "value": "Status"
+    },
+    {
+      "name": "stop_replay",
+      "value": "Stop playback"
+    },
+    {
+      "name": "stream_display_box",
+      "value": "Stream / display box"
+    },
+    {
+      "name": "subtitle_receiver",
+      "value": "Extended display receiver"
+    },
+    {
+      "name": "success",
+      "value": "succeeded"
+    },
+    {
+      "name": "tagline",
+      "value": "Turn this screen into your second display"
+    },
+    {
+      "name": "test_stream",
+      "value": "Test stream"
+    },
+    {
+      "name": "touch_scroll",
+      "value": "Touch/scroll"
+    },
+    {
+      "name": "type",
+      "value": "Type"
+    },
+    {
+      "name": "unbound",
+      "value": "Unbound"
+    },
+    {
+      "name": "unregister",
+      "value": "Unregister"
+    },
+    {
+      "name": "upstream_project",
+      "value": "Upstream project"
+    },
+    {
+      "name": "usb_connection",
+      "value": "USB connection"
+    },
+    {
+      "name": "usb_sub",
+      "value": "Plug in a cable and open the app on your computer"
+    },
+    {
+      "name": "version",
+      "value": "Version"
+    },
+    {
+      "name": "waiting_for_computer",
+      "value": "Waiting for computer"
+    },
+    {
+      "name": "wifi_connection",
+      "value": "Wi-Fi connection"
+    },
+    {
+      "name": "wifi_sub",
+      "value": "Pick this device on your computer over the same network"
     }
   ]
 }

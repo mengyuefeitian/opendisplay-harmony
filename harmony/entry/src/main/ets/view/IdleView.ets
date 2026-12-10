@@ -13,6 +13,8 @@
  * unconnected home screen and the settings sheet share one light/dark theme.
  * Layout, video stacking and the onTouch pass-through are untouched.
  */
+import { t } from '../common/I18n';
+
 @Component
 export struct IdleView {
   @Prop paused: boolean;
@@ -68,7 +70,7 @@ export struct IdleView {
             ? $r('app.color.od_icon_teal')
             : $r('app.color.od_status_fg')))
         .margin({ right: 8 })
-      Text(this.paused ? '已暂停' : (this.listening ? '等待电脑连接' : '正在启动'))
+      Text(this.paused ? t($r('app.string.paused')) : (this.listening ? t($r('app.string.waiting_for_computer')) : t($r('app.string.starting'))))
         .fontSize(14)
         .fontColor($r('app.color.od_text_1'))
     }
@@ -81,9 +83,9 @@ export struct IdleView {
   @Builder
   HintCard() {
     Column() {
-      this.HintRow('用数据线连接电脑，或在电脑的 OpenDisplay 中选择本设备')
-      this.HintRow('保持此页面开启，画面会自动出现在这块屏幕上')
-      this.HintRow('触摸屏可当作电脑的触控板使用')
+      this.HintRow(t($r('app.string.idle_hint_wired')))
+      this.HintRow(t($r('app.string.idle_hint_keep_open')))
+      this.HintRow(t($r('app.string.idle_hint_touch')))
     }
     .padding(18)
     .backgroundColor($r('app.color.od_card'))
@@ -96,10 +98,10 @@ export struct IdleView {
   RecentLine() {
     if (this.recentHosts.length > 0) {
       Row() {
-        Text('上次连接').fontSize(12).fontColor($r('app.color.od_text_2'))
+        Text(t($r('app.string.last_connection'))).fontSize(12).fontColor($r('app.color.od_text_2'))
         Text(this.recentHosts[0]).fontSize(12).fontColor($r('app.color.od_text_1')).margin({ left: 8 })
         if (this.recentHosts.length > 1) {
-          Text(`等 ${this.recentHosts.length} 台`)
+          Text(t($r('app.string.and_n_more'), this.recentHosts.length))
             .fontSize(12).fontColor($r('app.color.od_text_2')).margin({ left: 6 })
         }
       }
@@ -110,7 +112,7 @@ export struct IdleView {
   Actions() {
     Column() {
       if (this.paused) {
-        Button('继续显示')
+        Button(t($r('app.string.resume_display')))
           .width('100%')
           .height(46)
           .backgroundColor($r('app.color.od_accent'))
@@ -118,7 +120,7 @@ export struct IdleView {
           .borderRadius(23)
           .onClick(() => this.onResume())
       }
-      Button('设置与帮助')
+      Button(t($r('app.string.settings_and_help')))
         .width('100%')
         .height(44)
         .backgroundColor(Color.Transparent)
@@ -127,7 +129,7 @@ export struct IdleView {
         .border({ width: 1, color: $r('app.color.od_divider') })
         .onClick(() => this.onShowSettings())
         .margin({ top: this.paused ? 10 : 0 })
-      Text(this.serviceName.length > 0 ? this.serviceName : '正在注册服务')
+      Text(this.serviceName.length > 0 ? this.serviceName : t($r('app.string.registering_service')))
         .fontSize(11)
         .fontColor($r('app.color.od_text_3'))
         .margin({ top: 12 })
@@ -146,7 +148,7 @@ export struct IdleView {
         .fontColor($r('app.color.od_text_1'))
         .margin({ top: 20 })
 
-      Text('把这块屏幕变成电脑的第二显示器')
+      Text(t($r('app.string.tagline')))
         .fontSize(15)
         .fontColor($r('app.color.od_text_2'))
         .margin({ top: 8 })
@@ -176,7 +178,7 @@ export struct IdleView {
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.od_text_1'))
           .margin({ top: 14 })
-        Text('把这块屏幕变成电脑的第二显示器')
+        Text(t($r('app.string.tagline')))
           .fontSize(13)
           .fontColor($r('app.color.od_text_2'))
           .margin({ top: 4 })

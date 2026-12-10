@@ -1,0 +1,832 @@
+{
+  "string": [
+    {
+      "name": "about",
+      "value": "このアプリについて"
+    },
+    {
+      "name": "about_footer",
+      "value": "GPL-3.0 · peetzweg/opendisplay プロトコル実装"
+    },
+    {
+      "name": "absent",
+      "value": "なし"
+    },
+    {
+      "name": "actions",
+      "value": "操作"
+    },
+    {
+      "name": "and_n_more",
+      "value": "他 %s 台"
+    },
+    {
+      "name": "aus_split",
+      "value": "分割済み AU"
+    },
+    {
+      "name": "broadcasting",
+      "value": "ブロードキャスト中"
+    },
+    {
+      "name": "capture_to_arrival",
+      "value": "キャプチャ→到達"
+    },
+    {
+      "name": "clear",
+      "value": "消去"
+    },
+    {
+      "name": "cleared",
+      "value": "消去しました"
+    },
+    {
+      "name": "clock_offset",
+      "value": "クロックオフセット"
+    },
+    {
+      "name": "close",
+      "value": "閉じる"
+    },
+    {
+      "name": "codec_callback",
+      "value": "コーデック コールバック"
+    },
+    {
+      "name": "connect_and_help",
+      "value": "接続とヘルプ"
+    },
+    {
+      "name": "connect_footer",
+      "value": "Wi-Fi モードは「ローカルネットワーク」権限が必要です。USB モードは不要です。"
+    },
+    {
+      "name": "connected",
+      "value": "接続済み"
+    },
+    {
+      "name": "connection",
+      "value": "接続"
+    },
+    {
+      "name": "connection_log",
+      "value": "接続ログ"
+    },
+    {
+      "name": "connection_log_sub",
+      "value": "セッション・再起動・デコード障害"
+    },
+    {
+      "name": "copied",
+      "value": "コピーしました"
+    },
+    {
+      "name": "copy",
+      "value": "コピー"
+    },
+    {
+      "name": "copy_failed",
+      "value": "コピーに失敗しました"
+    },
+    {
+      "name": "cursor_input",
+      "value": "カーソルと入力"
+    },
+    {
+      "name": "cursor_max_gap",
+      "value": "カーソル 最大間隔"
+    },
+    {
+      "name": "cursor_msgs_rate",
+      "value": "カーソル 件数/レート"
+    },
+    {
+      "name": "cursor_msgs_summary",
+      "value": "%s 件 · %s/s"
+    },
+    {
+      "name": "cursor_no_sprite",
+      "value": "スプライト未受信"
+    },
+    {
+      "name": "cursor_seq_drop",
+      "value": "カーソル 連番/破棄"
+    },
+    {
+      "name": "debug",
+      "value": "デバッグ"
+    },
+    {
+      "name": "debug_console",
+      "value": "デバッグコンソール"
+    },
+    {
+      "name": "debug_hevc_state",
+      "value": "HEVC デコーダー: %s"
+    },
+    {
+      "name": "debug_latest",
+      "value": "最新の 1 件"
+    },
+    {
+      "name": "debug_reading_hint",
+      "value": "読み方: 80/s 以上でもカクつく → ボトルネックは端末側の描画。30/s 未満、または「最大間隔」が 35ms を大きく超える → ボトルネックは Wi-Fi/UDP。「破棄」が増え続ける場合は連番の逆転、つまり順序入れ替えであり、フレーム欠落ではありません。"
+    },
+    {
+      "name": "debug_replay_hint",
+      "value": "再生はまずセッションを切断してサーフェスを引き継ぎます。デコードと表示だけを単独で確認でき、「画面が動かない」と「ネットワーク不通」を切り分けられます。停止すると接続待ちに戻ります。"
+    },
+    {
+      "name": "debug_sec_actions",
+      "value": "③ セッション操作"
+    },
+    {
+      "name": "debug_sec_caps",
+      "value": "① 機能とブロードキャスト"
+    },
+    {
+      "name": "debug_sec_counters",
+      "value": "④ 生カウンタ"
+    },
+    {
+      "name": "debug_sec_replay",
+      "value": "② ローカル再生（ネットワーク不使用）"
+    },
+    {
+      "name": "debug_sub",
+      "value": "機能 / 再生 / カウンタ"
+    },
+    {
+      "name": "decode_err_avg",
+      "value": "デコード エラー/平均"
+    },
+    {
+      "name": "decode_push_render",
+      "value": "デコード 投入/描画"
+    },
+    {
+      "name": "decoder",
+      "value": "デコーダー"
+    },
+    {
+      "name": "decoding",
+      "value": "デコード"
+    },
+    {
+      "name": "default_name",
+      "value": "既定"
+    },
+    {
+      "name": "detailed_metrics",
+      "value": "詳細メトリクス"
+    },
+    {
+      "name": "detailed_metrics_sub",
+      "value": "段別遅延・ジオメトリ・カーソル統計"
+    },
+    {
+      "name": "device",
+      "value": "デバイス"
+    },
+    {
+      "name": "device_footer",
+      "value": "デバイス名はパソコンのデバイス一覧に表示されます。変更すると再ブロードキャストします。"
+    },
+    {
+      "name": "device_id",
+      "value": "デバイス ID"
+    },
+    {
+      "name": "device_name",
+      "value": "デバイス名"
+    },
+    {
+      "name": "diag_cap_age",
+      "value": "%s ms（平均 %s）"
+    },
+    {
+      "name": "diag_frame_age_value",
+      "value": "%s ms（最新フレームからの経過）"
+    },
+    {
+      "name": "diag_frames",
+      "value": "映像 %s / 制御 %s"
+    },
+    {
+      "name": "diag_max_suffix",
+      "value": "（max %s）"
+    },
+    {
+      "name": "diag_ratio_value",
+      "value": "ストリーム %s"
+    },
+    {
+      "name": "diagnostics",
+      "value": "診断"
+    },
+    {
+      "name": "diagnostics_footer",
+      "value": "ログは接続イベントのみを記録し、画面内容を含まず、本デバイス外に出ません。"
+    },
+    {
+      "name": "disconnected",
+      "value": "未接続"
+    },
+    {
+      "name": "display",
+      "value": "画面"
+    },
+    {
+      "name": "done",
+      "value": "完了"
+    },
+    {
+      "name": "encode_network",
+      "value": "エンコード / ネットワーク"
+    },
+    {
+      "name": "entryability_desc",
+      "value": "OpenDisplay"
+    },
+    {
+      "name": "entryability_label",
+      "value": "OpenDisplay"
+    },
+    {
+      "name": "errors",
+      "value": "エラー"
+    },
+    {
+      "name": "exited_display_hint",
+      "value": "表示を終了しました。「表示を再開」で再び接続を受け付けます。"
+    },
+    {
+      "name": "failure",
+      "value": "失敗"
+    },
+    {
+      "name": "feed_render",
+      "value": "供給 / 描画"
+    },
+    {
+      "name": "frame_age",
+      "value": "フレーム経過時間"
+    },
+    {
+      "name": "frames",
+      "value": "フレーム"
+    },
+    {
+      "name": "frames_recv_video_ctrl",
+      "value": "フレーム 受信/映像/制御"
+    },
+    {
+      "name": "geometry_accuracy",
+      "value": "ジオメトリ / 精度"
+    },
+    {
+      "name": "get_desktop_app",
+      "value": "パソコン側アプリを入手"
+    },
+    {
+      "name": "github_repo",
+      "value": "GitHub リポジトリ"
+    },
+    {
+      "name": "got_it",
+      "value": "OK"
+    },
+    {
+      "name": "help_rotate_body",
+      "value": "デバイスを好きな向きに回転すると、横向き・縦向きのセカンドディスプレイになります。画面のタップは左クリック、ドラッグはポインタ移動、2 本指のスクロールはマウスホイールと同じです。"
+    },
+    {
+      "name": "help_usb_body",
+      "value": "ケーブルでデバイスを Mac に接続し、Mac 側で OpenDisplay を開きます。接続すると自動的にケーブル経由でつながり、遅延が最小になります。USB モードでは「ローカルネットワーク」権限は不要です。"
+    },
+    {
+      "name": "help_wifi_body",
+      "value": "デバイスと Mac が同じネットワークにあることを確認し、パソコン側 OpenDisplay の Wi-Fi デバイス一覧から本機を選択します。初回は「ローカルネットワーク」権限の許可が必要です。"
+    },
+    {
+      "name": "hevc_decoder",
+      "value": "HEVC デコーダー"
+    },
+    {
+      "name": "hud_codec_callback",
+      "value": "コーデック コールバック %s ms (max %s)"
+    },
+    {
+      "name": "hud_frame_age",
+      "value": "フレーム経過 %s ms   cap→到達 %s ms"
+    },
+    {
+      "name": "idle_hint_keep_open",
+      "value": "この画面を開いたままにすると、映像が自動的に表示されます"
+    },
+    {
+      "name": "idle_hint_touch",
+      "value": "タッチスクリーンはパソコンのトラックパッドとして使えます"
+    },
+    {
+      "name": "idle_hint_wired",
+      "value": "ケーブルで接続するか、パソコンの OpenDisplay でこのデバイスを選択してください"
+    },
+    {
+      "name": "idle_state",
+      "value": "アイドル"
+    },
+    {
+      "name": "last_connection",
+      "value": "前回の接続"
+    },
+    {
+      "name": "latency",
+      "value": "遅延"
+    },
+    {
+      "name": "latency_breakdown",
+      "value": "遅延の内訳"
+    },
+    {
+      "name": "listening",
+      "value": "待ち受け"
+    },
+    {
+      "name": "load_stream",
+      "value": "ストリーム読み込み"
+    },
+    {
+      "name": "local_replay",
+      "value": "ローカル再生"
+    },
+    {
+      "name": "log_app_launch",
+      "value": "OpenDisplay 起動"
+    },
+    {
+      "name": "log_autostart_mdns",
+      "value": "自動起動: mDNS %s"
+    },
+    {
+      "name": "log_back_event",
+      "value": "戻るイベント: %s"
+    },
+    {
+      "name": "log_back_to_foreground",
+      "value": "フォアグラウンドに復帰"
+    },
+    {
+      "name": "log_connected_to",
+      "value": "%s に接続しました"
+    },
+    {
+      "name": "log_decoder_init_failed",
+      "value": "デコーダー初期化に失敗 rc=%s"
+    },
+    {
+      "name": "log_decoder_start_failed",
+      "value": "デコーダー起動に失敗 rc=%s"
+    },
+    {
+      "name": "log_device_name_changed",
+      "value": "デバイス名を %s に変更、再ブロードキャスト %s"
+    },
+    {
+      "name": "log_device_name_reset",
+      "value": "デバイス名を既定値に戻し、再ブロードキャストしました"
+    },
+    {
+      "name": "log_device_name_save_failed",
+      "value": "デバイス名は保存しましたが、再ブロードキャストに失敗: %s"
+    },
+    {
+      "name": "log_device_name_set",
+      "value": "デバイス名を %s に設定し、再ブロードキャストしました"
+    },
+    {
+      "name": "log_disconnected",
+      "value": "接続が切れました"
+    },
+    {
+      "name": "log_first_frame",
+      "value": "最初のフレーム到達、デコーダー起動 %s×%s"
+    },
+    {
+      "name": "log_init_failed",
+      "value": "初期化に失敗 rc=%s"
+    },
+    {
+      "name": "log_listening_9000",
+      "value": "9000 で待ち受け中: %s"
+    },
+    {
+      "name": "log_load_stream_failed",
+      "value": "ストリームの読み込みに失敗: %s"
+    },
+    {
+      "name": "log_mdns_fail",
+      "value": "%s の登録に失敗 %s"
+    },
+    {
+      "name": "log_mdns_ok",
+      "value": "%s の登録に成功"
+    },
+    {
+      "name": "log_mdns_register",
+      "value": "mDNS 登録: %s"
+    },
+    {
+      "name": "log_mdns_unregister",
+      "value": "mDNS 登録解除: %s"
+    },
+    {
+      "name": "log_no_frame_keyframe",
+      "value": "5 秒間新しいフレームがないため、キーフレームを自動要求しました"
+    },
+    {
+      "name": "log_open_connection_log",
+      "value": "接続ログを開きました"
+    },
+    {
+      "name": "log_open_debug",
+      "value": "デバッグコンソールを開きました"
+    },
+    {
+      "name": "log_open_metrics",
+      "value": "詳細メトリクスを開きました"
+    },
+    {
+      "name": "log_open_settings",
+      "value": "設定を開きました"
+    },
+    {
+      "name": "log_page_destroy",
+      "value": "ページ破棄。送信側にセッション終了を通知しました"
+    },
+    {
+      "name": "log_page_hide",
+      "value": "ページ非表示。セッションを一時停止しました"
+    },
+    {
+      "name": "log_perf_overlay",
+      "value": "パフォーマンス表示 %s"
+    },
+    {
+      "name": "log_replay_stopped",
+      "value": "再生を停止しました"
+    },
+    {
+      "name": "log_replaying_aus",
+      "value": "%s 個のアクセスユニットを再生中"
+    },
+    {
+      "name": "log_requested_keyframe",
+      "value": "キーフレームを要求しました"
+    },
+    {
+      "name": "log_resent_hello",
+      "value": "hello を再送しました"
+    },
+    {
+      "name": "log_resume_broadcast",
+      "value": "ブロードキャストと待ち受けを再開しました"
+    },
+    {
+      "name": "log_sent_closing",
+      "value": "closing を送信しました"
+    },
+    {
+      "name": "log_session_restarted",
+      "value": "セッションを再起動しました"
+    },
+    {
+      "name": "log_sprite_decode_failed",
+      "value": "スプライトのデコードに失敗 code=%s"
+    },
+    {
+      "name": "log_start_display",
+      "value": "%s×%s @%sfps の表示を開始、相手側 %s"
+    },
+    {
+      "name": "log_start_failed",
+      "value": "起動に失敗 rc=%s"
+    },
+    {
+      "name": "log_stop_listening",
+      "value": "待ち受けとデコードを停止しました"
+    },
+    {
+      "name": "log_stream_ended",
+      "value": "映像が終了しました"
+    },
+    {
+      "name": "log_stream_parsed",
+      "value": "ストリーム %s バイト、%s 個のアクセスユニットに分割"
+    },
+    {
+      "name": "log_stream_resize",
+      "value": "ストリーム解像度 %s×%s → %s×%s、デコーダーを再構築"
+    },
+    {
+      "name": "log_stream_resize_event",
+      "value": "ストリーム解像度が変化 %s×%s → %s×%s、デコーダーを再構築"
+    },
+    {
+      "name": "log_surface_not_ready",
+      "value": "XComponent サーフェスが未準備です"
+    },
+    {
+      "name": "log_surface_not_ready_short",
+      "value": "サーフェスが未準備です"
+    },
+    {
+      "name": "log_user_exited",
+      "value": "ユーザーが表示を終了。ブロードキャストを解除しました"
+    },
+    {
+      "name": "logs_in_memory",
+      "value": "ログはメモリ上に保持され、アプリ終了時に消去されます。"
+    },
+    {
+      "name": "mdns_not_registered",
+      "value": "未登録"
+    },
+    {
+      "name": "module_desc",
+      "value": "OpenDisplay HarmonyOS POC"
+    },
+    {
+      "name": "name",
+      "value": "名前"
+    },
+    {
+      "name": "no_logs_yet",
+      "value": "ログはまだありません。"
+    },
+    {
+      "name": "not_broadcasting",
+      "value": "ブロードキャストなし"
+    },
+    {
+      "name": "not_listening",
+      "value": "待ち受けなし"
+    },
+    {
+      "name": "not_probed_absent",
+      "value": "未検出 / なし"
+    },
+    {
+      "name": "not_ready",
+      "value": "未準備"
+    },
+    {
+      "name": "not_reported",
+      "value": "未送信"
+    },
+    {
+      "name": "output",
+      "value": "出力"
+    },
+    {
+      "name": "page_not_found",
+      "value": "ページが見つかりません"
+    },
+    {
+      "name": "paused",
+      "value": "一時停止中"
+    },
+    {
+      "name": "paused_broadcast",
+      "value": "ブロードキャストを一時停止しました"
+    },
+    {
+      "name": "peer",
+      "value": "相手側"
+    },
+    {
+      "name": "pending_connection",
+      "value": "接続待ち"
+    },
+    {
+      "name": "perf_overlay",
+      "value": "パフォーマンス表示"
+    },
+    {
+      "name": "perf_overlay_sub",
+      "value": "FPS・ビットレート・デコード時間・遅延を表示"
+    },
+    {
+      "name": "port_9000",
+      "value": "ポート 9000"
+    },
+    {
+      "name": "position",
+      "value": "位置"
+    },
+    {
+      "name": "present",
+      "value": "あり"
+    },
+    {
+      "name": "probe_hevc",
+      "value": "HEVC を検出"
+    },
+    {
+      "name": "probe_not_probed",
+      "value": "未検出"
+    },
+    {
+      "name": "push_render",
+      "value": "投入/描画"
+    },
+    {
+      "name": "ratio",
+      "value": "比率"
+    },
+    {
+      "name": "ready",
+      "value": "準備完了"
+    },
+    {
+      "name": "rebroadcast",
+      "value": "再ブロードキャスト"
+    },
+    {
+      "name": "received_n",
+      "value": "%s 個受信"
+    },
+    {
+      "name": "received_n_index",
+      "value": "%s 個受信"
+    },
+    {
+      "name": "registering_service",
+      "value": "サービス登録中"
+    },
+    {
+      "name": "replaying",
+      "value": "再生中"
+    },
+    {
+      "name": "reported",
+      "value": "送信済み"
+    },
+    {
+      "name": "request_keyframe",
+      "value": "キーフレームを要求"
+    },
+    {
+      "name": "reregister",
+      "value": "再登録"
+    },
+    {
+      "name": "resend_hello",
+      "value": "hello を再送"
+    },
+    {
+      "name": "restart_session",
+      "value": "セッション再起動"
+    },
+    {
+      "name": "resume_display",
+      "value": "表示を再開"
+    },
+    {
+      "name": "resumed_broadcast",
+      "value": "ブロードキャストを再開しました。パソコンの接続待ちです"
+    },
+    {
+      "name": "rotate_sub",
+      "value": "縦向きのセカンドディスプレイに。タップ・ドラッグ・2 本指スクロール"
+    },
+    {
+      "name": "rotate_touch",
+      "value": "回転とタッチ"
+    },
+    {
+      "name": "save",
+      "value": "保存"
+    },
+    {
+      "name": "send_closing",
+      "value": "closing を送信"
+    },
+    {
+      "name": "service_discovery",
+      "value": "サービス検出"
+    },
+    {
+      "name": "service_name",
+      "value": "サービス名"
+    },
+    {
+      "name": "settings",
+      "value": "設定"
+    },
+    {
+      "name": "settings_and_help",
+      "value": "設定とヘルプ"
+    },
+    {
+      "name": "sprite_hotspot",
+      "value": "スプライト ホットスポット"
+    },
+    {
+      "name": "sprite_size",
+      "value": "スプライト サイズ"
+    },
+    {
+      "name": "stamp_frames",
+      "value": "スタンプ済みフレーム"
+    },
+    {
+      "name": "start_replay",
+      "value": "再生開始"
+    },
+    {
+      "name": "starting",
+      "value": "起動中"
+    },
+    {
+      "name": "state_off",
+      "value": "オフ"
+    },
+    {
+      "name": "state_on",
+      "value": "オン"
+    },
+    {
+      "name": "status",
+      "value": "状態"
+    },
+    {
+      "name": "stop_replay",
+      "value": "再生停止"
+    },
+    {
+      "name": "stream_display_box",
+      "value": "ストリーム / 表示枠"
+    },
+    {
+      "name": "subtitle_receiver",
+      "value": "拡張ディスプレイ受信機"
+    },
+    {
+      "name": "success",
+      "value": "成功"
+    },
+    {
+      "name": "tagline",
+      "value": "この画面をパソコンのセカンドディスプレイに"
+    },
+    {
+      "name": "test_stream",
+      "value": "テストストリーム"
+    },
+    {
+      "name": "touch_scroll",
+      "value": "タッチ/スクロール"
+    },
+    {
+      "name": "type",
+      "value": "種類"
+    },
+    {
+      "name": "unbound",
+      "value": "未バインド"
+    },
+    {
+      "name": "unregister",
+      "value": "登録解除"
+    },
+    {
+      "name": "upstream_project",
+      "value": "上流プロジェクト"
+    },
+    {
+      "name": "usb_connection",
+      "value": "USB 接続"
+    },
+    {
+      "name": "usb_sub",
+      "value": "ケーブルを接続し、パソコン側のアプリを開きます"
+    },
+    {
+      "name": "version",
+      "value": "バージョン"
+    },
+    {
+      "name": "waiting_for_computer",
+      "value": "パソコンの接続待ち"
+    },
+    {
+      "name": "wifi_connection",
+      "value": "Wi-Fi 接続"
+    },
+    {
+      "name": "wifi_sub",
+      "value": "同じネットワークでパソコン側からこのデバイスを選択します"
+    }
+  ]
+}

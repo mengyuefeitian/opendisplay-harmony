@@ -1,0 +1,832 @@
+{
+  "string": [
+    {
+      "name": "about",
+      "value": "关于"
+    },
+    {
+      "name": "about_footer",
+      "value": "GPL-3.0 · 基于 peetzweg/opendisplay 协议实现"
+    },
+    {
+      "name": "absent",
+      "value": "不存在"
+    },
+    {
+      "name": "actions",
+      "value": "操作"
+    },
+    {
+      "name": "and_n_more",
+      "value": "等 %s 台"
+    },
+    {
+      "name": "aus_split",
+      "value": "已拆 AU"
+    },
+    {
+      "name": "broadcasting",
+      "value": "广播中"
+    },
+    {
+      "name": "capture_to_arrival",
+      "value": "采集→到达"
+    },
+    {
+      "name": "clear",
+      "value": "清空"
+    },
+    {
+      "name": "cleared",
+      "value": "已清空"
+    },
+    {
+      "name": "clock_offset",
+      "value": "时钟偏移"
+    },
+    {
+      "name": "close",
+      "value": "关闭"
+    },
+    {
+      "name": "codec_callback",
+      "value": "codec 回调"
+    },
+    {
+      "name": "connect_and_help",
+      "value": "连接与帮助"
+    },
+    {
+      "name": "connect_footer",
+      "value": "WiFi 模式需要「本地网络」权限；USB 模式不需要。"
+    },
+    {
+      "name": "connected",
+      "value": "已连接"
+    },
+    {
+      "name": "connection",
+      "value": "连接"
+    },
+    {
+      "name": "connection_log",
+      "value": "连接日志"
+    },
+    {
+      "name": "connection_log_sub",
+      "value": "会话、重启与解码故障"
+    },
+    {
+      "name": "copied",
+      "value": "已复制"
+    },
+    {
+      "name": "copy",
+      "value": "复制"
+    },
+    {
+      "name": "copy_failed",
+      "value": "复制失败"
+    },
+    {
+      "name": "cursor_input",
+      "value": "光标与输入"
+    },
+    {
+      "name": "cursor_max_gap",
+      "value": "光标 最大间隔"
+    },
+    {
+      "name": "cursor_msgs_rate",
+      "value": "光标 消息/速率"
+    },
+    {
+      "name": "cursor_msgs_summary",
+      "value": "%s 条 · %s/s"
+    },
+    {
+      "name": "cursor_no_sprite",
+      "value": "未收到 sprite"
+    },
+    {
+      "name": "cursor_seq_drop",
+      "value": "光标 序号/丢弃"
+    },
+    {
+      "name": "debug",
+      "value": "调试"
+    },
+    {
+      "name": "debug_console",
+      "value": "调试控制台"
+    },
+    {
+      "name": "debug_hevc_state",
+      "value": "HEVC 解码器: %s"
+    },
+    {
+      "name": "debug_latest",
+      "value": "最近一条"
+    },
+    {
+      "name": "debug_reading_hint",
+      "value": "判读：速率 ≥80/s 仍然一顿一顿 → 瓶颈在本机渲染；速率 <30/s 或「最大间隔」远超 35ms → 瓶颈在 WiFi/UDP。「丢弃」持续增长说明序号倒序，属于乱序而非丢帧。"
+    },
+    {
+      "name": "debug_replay_hint",
+      "value": "回放会先断开会话并接管 surface：用来单独验证解码/上屏，把「画面不动」和「网络不通」分开。停止后自动回到等待连接。"
+    },
+    {
+      "name": "debug_sec_actions",
+      "value": "③ 会话动作"
+    },
+    {
+      "name": "debug_sec_caps",
+      "value": "① 能力与广播"
+    },
+    {
+      "name": "debug_sec_counters",
+      "value": "④ 原始计数"
+    },
+    {
+      "name": "debug_sec_replay",
+      "value": "② 本地回放（不经过网络）"
+    },
+    {
+      "name": "debug_sub",
+      "value": "能力 / 回放 / 计数"
+    },
+    {
+      "name": "decode_err_avg",
+      "value": "解码 错误/平均"
+    },
+    {
+      "name": "decode_push_render",
+      "value": "解码 推入/渲染"
+    },
+    {
+      "name": "decoder",
+      "value": "解码器"
+    },
+    {
+      "name": "decoding",
+      "value": "解码"
+    },
+    {
+      "name": "default_name",
+      "value": "默认"
+    },
+    {
+      "name": "detailed_metrics",
+      "value": "详细指标"
+    },
+    {
+      "name": "detailed_metrics_sub",
+      "value": "分段延迟、几何与光标量"
+    },
+    {
+      "name": "device",
+      "value": "设备"
+    },
+    {
+      "name": "device_footer",
+      "value": "设备名称显示在电脑端的设备列表中；修改后重新广播。"
+    },
+    {
+      "name": "device_id",
+      "value": "设备 ID"
+    },
+    {
+      "name": "device_name",
+      "value": "设备名称"
+    },
+    {
+      "name": "diag_cap_age",
+      "value": "%s ms（均 %s）"
+    },
+    {
+      "name": "diag_frame_age_value",
+      "value": "%s ms（最近一帧至今）"
+    },
+    {
+      "name": "diag_frames",
+      "value": "视频 %s / 控制 %s"
+    },
+    {
+      "name": "diag_max_suffix",
+      "value": "（max %s）"
+    },
+    {
+      "name": "diag_ratio_value",
+      "value": "流 %s"
+    },
+    {
+      "name": "diagnostics",
+      "value": "诊断"
+    },
+    {
+      "name": "diagnostics_footer",
+      "value": "日志只记录连接事件，不含画面内容，也不会离开本设备。"
+    },
+    {
+      "name": "disconnected",
+      "value": "未连接"
+    },
+    {
+      "name": "display",
+      "value": "画面"
+    },
+    {
+      "name": "done",
+      "value": "完成"
+    },
+    {
+      "name": "encode_network",
+      "value": "编码 / 网络"
+    },
+    {
+      "name": "entryability_desc",
+      "value": "OpenDisplay"
+    },
+    {
+      "name": "entryability_label",
+      "value": "OpenDisplay"
+    },
+    {
+      "name": "errors",
+      "value": "错误"
+    },
+    {
+      "name": "exited_display_hint",
+      "value": "已退出显示，点击「继续显示」重新接受连接"
+    },
+    {
+      "name": "failure",
+      "value": "失败"
+    },
+    {
+      "name": "feed_render",
+      "value": "喂帧 / 渲染"
+    },
+    {
+      "name": "frame_age",
+      "value": "画面年龄"
+    },
+    {
+      "name": "frames",
+      "value": "帧"
+    },
+    {
+      "name": "frames_recv_video_ctrl",
+      "value": "帧 收/视频/控制"
+    },
+    {
+      "name": "geometry_accuracy",
+      "value": "几何 / 精准度"
+    },
+    {
+      "name": "get_desktop_app",
+      "value": "获取电脑端应用"
+    },
+    {
+      "name": "github_repo",
+      "value": "GitHub 仓库"
+    },
+    {
+      "name": "got_it",
+      "value": "知道了"
+    },
+    {
+      "name": "help_rotate_body",
+      "value": "把设备旋转到需要的方向，即可作为横向或竖向的第二显示器。在画面上轻点等同鼠标左键，拖动移动光标，双指上下滚动等同鼠标滚轮。"
+    },
+    {
+      "name": "help_usb_body",
+      "value": "用数据线把设备连到 Mac，并在 Mac 上打开 OpenDisplay。插上线后会自动通过数据线连接，延迟最低；USB 模式不需要本地网络权限。"
+    },
+    {
+      "name": "help_wifi_body",
+      "value": "确保设备和 Mac 在同一网络，然后在电脑端 OpenDisplay 的 WiFi 设备列表中选择本机。首次使用需要授予「本地网络」权限。"
+    },
+    {
+      "name": "hevc_decoder",
+      "value": "HEVC 解码器"
+    },
+    {
+      "name": "hud_codec_callback",
+      "value": "codec 回调 %s ms (max %s)"
+    },
+    {
+      "name": "hud_frame_age",
+      "value": "画面年龄 %s ms   cap→到达 %s ms"
+    },
+    {
+      "name": "idle_hint_keep_open",
+      "value": "保持此页面开启，画面会自动出现在这块屏幕上"
+    },
+    {
+      "name": "idle_hint_touch",
+      "value": "触摸屏可当作电脑的触控板使用"
+    },
+    {
+      "name": "idle_hint_wired",
+      "value": "用数据线连接电脑，或在电脑的 OpenDisplay 中选择本设备"
+    },
+    {
+      "name": "idle_state",
+      "value": "空闲"
+    },
+    {
+      "name": "last_connection",
+      "value": "上次连接"
+    },
+    {
+      "name": "latency",
+      "value": "延迟"
+    },
+    {
+      "name": "latency_breakdown",
+      "value": "延迟分段"
+    },
+    {
+      "name": "listening",
+      "value": "监听"
+    },
+    {
+      "name": "load_stream",
+      "value": "加载码流"
+    },
+    {
+      "name": "local_replay",
+      "value": "本地回放"
+    },
+    {
+      "name": "log_app_launch",
+      "value": "OpenDisplay 启动"
+    },
+    {
+      "name": "log_autostart_mdns",
+      "value": "自动启动: mDNS %s"
+    },
+    {
+      "name": "log_back_event",
+      "value": "返回事件: %s"
+    },
+    {
+      "name": "log_back_to_foreground",
+      "value": "回到前台"
+    },
+    {
+      "name": "log_connected_to",
+      "value": "已连接 %s"
+    },
+    {
+      "name": "log_decoder_init_failed",
+      "value": "解码器初始化失败 rc=%s"
+    },
+    {
+      "name": "log_decoder_start_failed",
+      "value": "解码器启动失败 rc=%s"
+    },
+    {
+      "name": "log_device_name_changed",
+      "value": "设备名改为 %s，重新广播 %s"
+    },
+    {
+      "name": "log_device_name_reset",
+      "value": "设备名已恢复默认，已重新广播"
+    },
+    {
+      "name": "log_device_name_save_failed",
+      "value": "设备名已保存，但重新广播失败：%s"
+    },
+    {
+      "name": "log_device_name_set",
+      "value": "设备名已设为 %s，已重新广播"
+    },
+    {
+      "name": "log_disconnected",
+      "value": "连接断开"
+    },
+    {
+      "name": "log_first_frame",
+      "value": "首帧到达，解码器已启动 %s×%s"
+    },
+    {
+      "name": "log_init_failed",
+      "value": "init 失败 rc=%s"
+    },
+    {
+      "name": "log_listening_9000",
+      "value": "监听 9000：%s"
+    },
+    {
+      "name": "log_load_stream_failed",
+      "value": "加载码流失败: %s"
+    },
+    {
+      "name": "log_mdns_fail",
+      "value": "注册 %s 失败 %s"
+    },
+    {
+      "name": "log_mdns_ok",
+      "value": "注册 %s 成功"
+    },
+    {
+      "name": "log_mdns_register",
+      "value": "mDNS 注册: %s"
+    },
+    {
+      "name": "log_mdns_unregister",
+      "value": "mDNS 注销: %s"
+    },
+    {
+      "name": "log_no_frame_keyframe",
+      "value": "5s 无新帧，已自动请求关键帧"
+    },
+    {
+      "name": "log_open_connection_log",
+      "value": "打开连接日志"
+    },
+    {
+      "name": "log_open_debug",
+      "value": "打开调试控制台"
+    },
+    {
+      "name": "log_open_metrics",
+      "value": "打开详细指标"
+    },
+    {
+      "name": "log_open_settings",
+      "value": "打开设置"
+    },
+    {
+      "name": "log_page_destroy",
+      "value": "页面销毁，通知发送端结束会话"
+    },
+    {
+      "name": "log_page_hide",
+      "value": "页面隐藏，会话挂起等待唤醒"
+    },
+    {
+      "name": "log_perf_overlay",
+      "value": "性能叠层 %s"
+    },
+    {
+      "name": "log_replay_stopped",
+      "value": "回放已停止"
+    },
+    {
+      "name": "log_replaying_aus",
+      "value": "回放中：%s 个访问单元"
+    },
+    {
+      "name": "log_requested_keyframe",
+      "value": "已请求关键帧"
+    },
+    {
+      "name": "log_resent_hello",
+      "value": "已重发 hello"
+    },
+    {
+      "name": "log_resume_broadcast",
+      "value": "恢复广播与监听"
+    },
+    {
+      "name": "log_sent_closing",
+      "value": "已发送 closing"
+    },
+    {
+      "name": "log_session_restarted",
+      "value": "会话已重启"
+    },
+    {
+      "name": "log_sprite_decode_failed",
+      "value": "sprite 解码失败 code=%s"
+    },
+    {
+      "name": "log_start_display",
+      "value": "开始显示 %s×%s @%sfps，对端 %s"
+    },
+    {
+      "name": "log_start_failed",
+      "value": "start 失败 rc=%s"
+    },
+    {
+      "name": "log_stop_listening",
+      "value": "停止监听与解码"
+    },
+    {
+      "name": "log_stream_ended",
+      "value": "画面结束"
+    },
+    {
+      "name": "log_stream_parsed",
+      "value": "码流 %s 字节，拆出 %s 个访问单元"
+    },
+    {
+      "name": "log_stream_resize",
+      "value": "流尺寸 %s×%s → %s×%s，重建解码器"
+    },
+    {
+      "name": "log_stream_resize_event",
+      "value": "流尺寸变化 %s×%s → %s×%s，重建解码器"
+    },
+    {
+      "name": "log_surface_not_ready",
+      "value": "XComponent surface 尚未就绪"
+    },
+    {
+      "name": "log_surface_not_ready_short",
+      "value": "surface 尚未就绪"
+    },
+    {
+      "name": "log_user_exited",
+      "value": "用户退出显示，广播已注销"
+    },
+    {
+      "name": "logs_in_memory",
+      "value": "日志保存在内存，退出应用即清除。"
+    },
+    {
+      "name": "mdns_not_registered",
+      "value": "尚未注册"
+    },
+    {
+      "name": "module_desc",
+      "value": "OpenDisplay HarmonyOS POC"
+    },
+    {
+      "name": "name",
+      "value": "名称"
+    },
+    {
+      "name": "no_logs_yet",
+      "value": "还没有日志。"
+    },
+    {
+      "name": "not_broadcasting",
+      "value": "未广播"
+    },
+    {
+      "name": "not_listening",
+      "value": "未监听"
+    },
+    {
+      "name": "not_probed_absent",
+      "value": "未探测 / 不存在"
+    },
+    {
+      "name": "not_ready",
+      "value": "未就绪"
+    },
+    {
+      "name": "not_reported",
+      "value": "未上报"
+    },
+    {
+      "name": "output",
+      "value": "输出"
+    },
+    {
+      "name": "page_not_found",
+      "value": "页面未找到"
+    },
+    {
+      "name": "paused",
+      "value": "已暂停"
+    },
+    {
+      "name": "paused_broadcast",
+      "value": "已暂停广播"
+    },
+    {
+      "name": "peer",
+      "value": "对端"
+    },
+    {
+      "name": "pending_connection",
+      "value": "待连接"
+    },
+    {
+      "name": "perf_overlay",
+      "value": "性能叠层"
+    },
+    {
+      "name": "perf_overlay_sub",
+      "value": "显示 FPS、码率、解码耗时与延迟"
+    },
+    {
+      "name": "port_9000",
+      "value": "端口 9000"
+    },
+    {
+      "name": "position",
+      "value": "位置"
+    },
+    {
+      "name": "present",
+      "value": "存在"
+    },
+    {
+      "name": "probe_hevc",
+      "value": "探测 HEVC"
+    },
+    {
+      "name": "probe_not_probed",
+      "value": "尚未探测"
+    },
+    {
+      "name": "push_render",
+      "value": "推入/渲染"
+    },
+    {
+      "name": "ratio",
+      "value": "比例"
+    },
+    {
+      "name": "ready",
+      "value": "就绪"
+    },
+    {
+      "name": "rebroadcast",
+      "value": "重新广播"
+    },
+    {
+      "name": "received_n",
+      "value": "收到 %s 个"
+    },
+    {
+      "name": "received_n_index",
+      "value": "收到 %s 个"
+    },
+    {
+      "name": "registering_service",
+      "value": "正在注册服务"
+    },
+    {
+      "name": "replaying",
+      "value": "回放中"
+    },
+    {
+      "name": "reported",
+      "value": "已上报"
+    },
+    {
+      "name": "request_keyframe",
+      "value": "请求关键帧"
+    },
+    {
+      "name": "reregister",
+      "value": "重新注册"
+    },
+    {
+      "name": "resend_hello",
+      "value": "重发 hello"
+    },
+    {
+      "name": "restart_session",
+      "value": "重启会话"
+    },
+    {
+      "name": "resume_display",
+      "value": "继续显示"
+    },
+    {
+      "name": "resumed_broadcast",
+      "value": "已恢复广播，等待电脑连接"
+    },
+    {
+      "name": "rotate_sub",
+      "value": "旋转作竖向第二显示器；轻点、拖动、双指滚动"
+    },
+    {
+      "name": "rotate_touch",
+      "value": "旋转与触控"
+    },
+    {
+      "name": "save",
+      "value": "保存"
+    },
+    {
+      "name": "send_closing",
+      "value": "发 closing"
+    },
+    {
+      "name": "service_discovery",
+      "value": "服务发现"
+    },
+    {
+      "name": "service_name",
+      "value": "服务名"
+    },
+    {
+      "name": "settings",
+      "value": "设置"
+    },
+    {
+      "name": "settings_and_help",
+      "value": "设置与帮助"
+    },
+    {
+      "name": "sprite_hotspot",
+      "value": "sprite 热点"
+    },
+    {
+      "name": "sprite_size",
+      "value": "sprite 尺寸"
+    },
+    {
+      "name": "stamp_frames",
+      "value": "stamp 帧"
+    },
+    {
+      "name": "start_replay",
+      "value": "开始回放"
+    },
+    {
+      "name": "starting",
+      "value": "正在启动"
+    },
+    {
+      "name": "state_off",
+      "value": "关闭"
+    },
+    {
+      "name": "state_on",
+      "value": "开启"
+    },
+    {
+      "name": "status",
+      "value": "状态"
+    },
+    {
+      "name": "stop_replay",
+      "value": "停止回放"
+    },
+    {
+      "name": "stream_display_box",
+      "value": "流 / 显示框"
+    },
+    {
+      "name": "subtitle_receiver",
+      "value": "扩展显示器接收端"
+    },
+    {
+      "name": "success",
+      "value": "成功"
+    },
+    {
+      "name": "tagline",
+      "value": "把这块屏幕变成电脑的第二显示器"
+    },
+    {
+      "name": "test_stream",
+      "value": "测试码流"
+    },
+    {
+      "name": "touch_scroll",
+      "value": "触摸/滚动"
+    },
+    {
+      "name": "type",
+      "value": "类型"
+    },
+    {
+      "name": "unbound",
+      "value": "未绑定"
+    },
+    {
+      "name": "unregister",
+      "value": "注销"
+    },
+    {
+      "name": "upstream_project",
+      "value": "上游项目"
+    },
+    {
+      "name": "usb_connection",
+      "value": "USB 连接"
+    },
+    {
+      "name": "usb_sub",
+      "value": "插上数据线并打开电脑端应用"
+    },
+    {
+      "name": "version",
+      "value": "版本"
+    },
+    {
+      "name": "waiting_for_computer",
+      "value": "等待电脑连接"
+    },
+    {
+      "name": "wifi_connection",
+      "value": "WiFi 连接"
+    },
+    {
+      "name": "wifi_sub",
+      "value": "同一网络下由电脑端选择本设备"
+    }
+  ]
+}
