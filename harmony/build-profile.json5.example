@@ -1,0 +1,44 @@
+// 首次构建前执行：cp build-profile.json5.example build-profile.json5
+// 然后在 DevEco Studio 中 File > Project Structure > Signing Configs
+// 勾选 "Automatically generate signature"，DevEco 会把 signingConfigs
+// 段（含证书路径与口令）写回 build-profile.json5。
+//
+// 真实的 build-profile.json5 已被 .gitignore 忽略，因为它包含本机
+// 签名口令与 ~/.ohos/config 下的绝对路径，不能进仓库。
+// 注意：app.products[].signingConfig 必须引用 signingConfigs 的 name，
+// 否则只产出 entry-default-unsigned.hap，装机报 9568320。
+{
+  "app": {
+    "products": [
+      {
+        "name": "default",
+        "compatibleSdkVersion": "26.0.0",
+        "runtimeOS": "HarmonyOS",
+        "targetSdkVersion": "26.0.0",
+        "buildOption": {}
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

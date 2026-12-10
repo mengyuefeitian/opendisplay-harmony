@@ -1,0 +1,13 @@
+{
+  "modelVersion": "6.1.0",
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "OpenDisplay POC entry module",
+  "main": "",
+  "author": "opendisplay-poc",
+  "license": "GPL-3.0",
+  "dependencies": {
+    "libopendisplay_native.so": "file:./src/main/cpp/types/libopendisplay_native"
+  },
+  "devDependencies": {}
+}

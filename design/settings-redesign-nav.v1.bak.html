@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenDisplay 设置页 · 路径 B（Navigation / NavDestination）· 待验收</title>
+<style>
+:root{
+  --canvas:#E9ECF0; --ink:#1B2430; --ink-2:#5A6472; --ink-3:#8792A0; --line:#D4DAE2; --panel:#FFFFFF;
+  --blue:#0A59F7; --blue-deep:#0842BC; --green:#0A9B7A; --amber:#C97A08; --red:#D6453C;
+  --page:#F1F3F5; --card:#FFFFFF; --t1:rgba(0,0,0,.90); --t2:rgba(0,0,0,.60); --t3:rgba(0,0,0,.40);
+  --accent:#0A59F7; --accent-soft:rgba(10,89,247,.08); --divider:rgba(0,0,0,.08); --pressed:rgba(0,0,0,.06);
+  --field:#F3F5F8;
+  --icon-blue-bg:#E8F0FF; --icon-blue:#0A59F7;
+  --icon-teal-bg:#E2F5F0; --icon-teal:#0A9B7A;
+  --icon-orange-bg:#FFF0E2; --icon-orange:#C97A08;
+  --icon-violet-bg:#EEEAFE; --icon-violet:#6A4EE8;
+  --icon-gray-bg:#EDF0F4; --icon-gray:#5A6472;
+  --status-bg:#FFF6E6; --status-fg:#A96A00;
+}
+body[data-theme="dark"]{
+  --page:#0E1013; --card:#1C1F24; --t1:rgba(255,255,255,.86); --t2:rgba(255,255,255,.60); --t3:rgba(255,255,255,.40);
+  --accent:#5291FF; --accent-soft:rgba(82,145,255,.14); --divider:rgba(255,255,255,.10); --pressed:rgba(255,255,255,.10); --field:#262A31;
+  --icon-blue-bg:#152B52; --icon-blue:#7AA9FF; --icon-teal-bg:#12372F; --icon-teal:#5CC9AC;
+  --icon-orange-bg:#3A2A12; --icon-orange:#E9AE58; --icon-violet-bg:#292052; --icon-violet:#A994FF;
+  --icon-gray-bg:#2A2E35; --icon-gray:#A8B2C0; --status-bg:#3A2A12; --status-fg:#E9AE58;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"HarmonyOS Sans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--canvas);color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+
+.topbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 24px;background:#F7F9FB;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:250px}
+.brand b{font-size:15px;font-weight:600;letter-spacing:.2px}
+.brand span{font-size:11px;color:var(--ink-3)}
+.tag{font-size:10px;letter-spacing:.5px;padding:3px 8px;border-radius:5px;background:#E8F0FF;color:#0A4BC8;font-weight:600}
+.ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.seg{display:flex;background:#EAEEF3;border-radius:9px;padding:3px;gap:2px}
+.seg button{font-size:11.5px;padding:6px 12px;border-radius:7px;color:var(--ink-2);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(20,30,45,.09)}
+.chip{font-size:11.5px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.linkbtn{font-size:11.5px;padding:7px 12px;border-radius:8px;border:1px solid #BFD2FF;background:#F2F6FF;color:#0A4BC8;font-weight:500}
+
+.wrap{display:grid;grid-template-columns:412px minmax(0,1fr);gap:28px;padding:28px 28px 60px;max-width:1500px;margin:0 auto}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.stage-note{font-size:11px;color:var(--ink-3);text-align:center;line-height:1.7}
+
+/* ---------- device ---------- */
+.device{width:372px;height:772px;border-radius:44px;padding:9px;background:linear-gradient(155deg,#3C424C,#171A20 60%,#333842);
+  box-shadow:0 22px 48px rgba(20,28,40,.24),0 2px 6px rgba(20,28,40,.16);position:relative;flex:none;transition:width .4s,height .4s}
+body.split-mode .device{width:648px;height:520px;border-radius:28px}
+.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;background:#111318;display:flex;flex-direction:column}
+body.split-mode .screen{border-radius:20px}
+
+/* video layer — proves the stream keeps rendering behind the DIALOG */
+.videolayer{position:absolute;inset:0;background:linear-gradient(160deg,#1B3A5C,#2A5480 55%,#17324F);overflow:hidden}
+.vl-menu{height:22px;background:rgba(0,0,0,.35);display:flex;align-items:center;padding:0 12px;gap:10px;font-size:9px;color:#fff;opacity:.8}
+.vl-menu b{font-weight:600}
+.vl-win{position:absolute;left:32px;top:64px;width:238px;height:158px;border-radius:8px;background:#F5F6F8;box-shadow:0 12px 28px rgba(0,0,0,.35);overflow:hidden}
+.vl-win .bar{height:22px;background:#E3E6EC;display:flex;align-items:center;gap:4px;padding:0 8px}
+.vl-win .bar i{width:6px;height:6px;border-radius:50%;background:#FF6058}
+.vl-win .bar i:nth-child(2){background:#FFBD2E}.vl-win .bar i:nth-child(3){background:#28C840}
+.vl-win .content{padding:12px 14px;color:#334; font-size:10px;line-height:1.7}
+.vl-win .content .ln{height:6px;border-radius:3px;background:#D9DEE7;margin:8px 0}
+.vl-win .content .ln.short{width:58%}
+.vl-dock{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px 9px;border-radius:12px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+.vl-dock i{width:20px;height:20px;border-radius:5px;background:#6EA8F5}
+.vl-dock i:nth-child(2){background:#59C7A8}.vl-dock i:nth-child(3){background:#F2B15C}.vl-dock i:nth-child(4){background:#B28CF0}
+.live{position:absolute;top:30px;right:12px;display:flex;align-items:center;gap:6px;font-size:9px;color:#BFE3FF;background:rgba(0,0,0,.35);padding:4px 8px;border-radius:10px}
+.live em{width:6px;height:6px;border-radius:50%;background:#4ADE9B;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+
+/* system gesture zone */
+.gesture-zone{position:absolute;left:0;top:64px;bottom:24px;width:20px;z-index:12;cursor:pointer}
+.gesture-zone::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(214,69,60,.16),transparent);border-right:1px dashed rgba(214,69,60,.5)}
+.gesture-zone span{position:absolute;top:50%;left:4px;transform:translateY(-50%) rotate(-90deg);transform-origin:left center;font-size:8px;color:var(--red);white-space:nowrap;letter-spacing:.3px;opacity:0;transition:opacity .2s}
+.gesture-zone:hover span{opacity:1}
+body.anno-on .gesture-zone span{opacity:1}
+body.split-mode .gesture-zone{display:none}
+
+/* DIALOG sheet */
+.sheet{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--page);
+  box-shadow:-8px 0 28px rgba(0,0,0,.22);z-index:10}
+body.dialog-mode .sheet{top:52px;border-radius:20px 20px 0 0;background:color-mix(in srgb,var(--page) 94%,transparent);backdrop-filter:blur(14px)}
+body.dialog-mode .videolayer{filter:saturate(.9)}
+body.split-mode .sheet{position:absolute;inset:0;border-radius:0;box-shadow:none;top:0;background:var(--page)}
+.sheet-cap{display:none}
+body.dialog-mode .sheet-cap{display:flex;justify-content:center;padding-top:7px}
+body.dialog-mode .sheet-cap i{width:38px;height:4px;border-radius:2px;background:var(--t3);opacity:.5}
+
+.statusbar{height:38px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:600;color:var(--t1)}
+.statusbar .sb-r{display:flex;align-items:center;gap:5px}
+.sb-batt{width:20px;height:10px;border:1.4px solid var(--t2);border-radius:3px;position:relative}
+.sb-batt::after{content:"";position:absolute;right:-3px;top:2.5px;width:2px;height:4px;background:var(--t2);border-radius:0 2px 2px 0}
+.sb-batt i{position:absolute;inset:1.5px;width:70%;background:var(--t2);border-radius:1px}
+
+.appbar{height:48px;flex:none;display:flex;align-items:center;padding:0 10px;position:relative;z-index:5;background:var(--page);border-bottom:1px solid transparent;transition:border-color .2s}
+.appbar.compact{border-bottom-color:var(--divider)}
+.ab-back,.ab-act{width:40px;height:40px;display:grid;place-items:center;border-radius:20px;flex:none;color:var(--t1)}
+.ab-back:active,.ab-act:active{background:var(--pressed)}
+.ab-act{width:auto;padding:0 10px;font-size:13.5px;font-weight:500;color:var(--accent)}
+.ab-title{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:600;color:var(--t1);opacity:0;transform:translateY(6px);transition:opacity .22s,transform .22s;pointer-events:none}
+.appbar.compact .ab-title{opacity:1;transform:none}
+.sysmark{position:absolute;right:56px;top:14px;font-size:8.5px;color:var(--t3);letter-spacing:.2px}
+
+.body{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}
+.body::-webkit-scrollbar{display:none}
+.pad{padding:0 12px 32px}
+.big-title{padding:6px 12px 0 12px}
+.big-title h1{font-size:30px;font-weight:600;letter-spacing:-.4px;color:var(--t1);line-height:1.25}
+.big-title p{font-size:12px;color:var(--t2);margin-top:5px}
+.big-title .fold{overflow:hidden;max-height:96px;opacity:1;transition:max-height .25s,opacity .2s}
+.appbar.compact + .body .big-title .fold{max-height:0;opacity:0}
+
+.screen-page{display:none}
+.screen-page.active{display:block;animation:pushIn .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pushIn{from{opacity:.6;transform:translateX(46px)}to{opacity:1;transform:none}}
+ body.transitioning .videolayer{animation:parallax .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes parallax{from{transform:translateX(14px) scale(1.02)}to{transform:none}}
+
+.hero{background:var(--card);border-radius:16px;padding:16px;margin-top:16px;position:relative;overflow:hidden}
+.hero-top{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:grid;place-items:center;flex:none}
+.hero-name{font-size:16px;font-weight:600;color:var(--t1)}
+.hero-sub{font-size:11.5px;color:var(--t2);margin-top:3px}
+.ver{margin-left:auto;font-size:11px;color:var(--t3);align-self:flex-start}
+.hero-divider{height:1px;background:var(--divider);margin:14px 0 12px}
+.hero-state{display:flex;align-items:center;gap:9px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:none}
+.hero-state b{font-size:14px;font-weight:500;color:var(--t1)}
+.badge{margin-left:auto;font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:20px;background:var(--status-bg);color:var(--status-fg)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.metric{background:var(--field);border-radius:10px;padding:9px 10px}
+.metric span{display:block;font-size:10.5px;color:var(--t2)}
+.metric b{display:block;font-size:13px;font-weight:600;color:var(--t1);margin-top:3px}
+
+.group{margin-top:20px}
+.group-h{font-size:12.5px;font-weight:500;color:var(--t2);padding:0 4px 8px 4px}
+.gcard{background:var(--card);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;position:relative;width:100%;text-align:left;transition:background .13s}
+.row:not(:last-child)::after{content:"";position:absolute;left:14px;right:0;bottom:0;height:1px;background:var(--divider)}
+.row.has-icon:not(:last-child)::after{left:54px}
+.row:active{background:var(--pressed)}
+.ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}
+.ico svg{width:16px;height:16px}
+.rtext{flex:1;min-width:0}
+.rtext .rt{font-size:15.5px;color:var(--t1);line-height:1.35}
+.rtext .rs{font-size:11.5px;color:var(--t2);margin-top:2px;line-height:1.4}
+.chev{width:14px;height:14px;flex:none;color:var(--t3)}
+.footer{font-size:11px;color:var(--t3);line-height:1.65;padding:8px 6px 0 6px}
+.sw{width:44px;height:26px;border-radius:13px;background:var(--divider);position:relative;flex:none;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .2s}
+.sw.on{background:var(--accent)}.sw.on i{transform:translateX(18px)}
+.inputrow{display:flex;align-items:center;gap:8px;padding:12px 14px}
+.inputrow input{flex:1;min-width:0;height:38px;border-radius:19px;background:var(--field);border:1px solid transparent;padding:0 14px;font-size:14px;color:var(--t1);outline:none}
+.inputrow input:focus{border-color:var(--accent)}
+.inputrow input::placeholder{color:var(--t3)}
+.save{height:34px;padding:0 16px;border-radius:17px;background:var(--accent);color:#fff;font-size:13px;font-weight:500;flex:none}
+.toolrow{display:flex;gap:8px;margin:14px 0 4px}
+.tbtn{height:32px;padding:0 14px;border-radius:16px;background:var(--card);font-size:12.5px;color:var(--accent);border:1px solid var(--divider)}
+.log{background:var(--card);border-radius:16px;padding:8px 14px;margin-top:10px;min-height:170px}
+.logline{display:flex;gap:10px;padding:8px 0;font-size:11.5px;color:var(--t2);border-bottom:1px solid var(--divider);line-height:1.5}
+.logline:last-child{border:0}
+.logline time{color:var(--t3);flex:none}
+.logline .lv{flex:none;font-weight:600;color:var(--accent)}
+.logline .lv.warn{color:var(--amber)}
+.kv{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:13.5px;min-height:44px;position:relative}
+.kv:not(:last-child)::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:1px;background:var(--divider)}
+.kv span{color:var(--t2)}.kv b{font-weight:600;color:var(--t1)}
+
+.toast{position:absolute;left:50%;bottom:74px;transform:translate(-50%,12px);background:rgba(28,32,40,.92);color:#fff;font-size:12.5px;padding:10px 18px;border-radius:22px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;white-space:nowrap;max-width:88%;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.gbar{height:22px;flex:none;display:grid;place-items:center;background:var(--page)}
+.gbar i{width:112px;height:4px;border-radius:2px;background:var(--t3);opacity:.55}
+
+/* NavPathStack inspector — the evidence that the system owns the stack */
+.navstack{position:absolute;left:12px;right:12px;bottom:26px;z-index:18;background:rgba(20,24,32,.88);color:#DCE6F5;border-radius:10px;padding:8px 11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;line-height:1.6;display:flex;gap:10px;align-items:center;backdrop-filter:blur(6px)}
+.navstack b{color:#7FB0FF;font-weight:600}
+.navstack .paths{flex:1;color:#A8E7C8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navstack .sz{color:#FFD08A}
+body.split-mode .navstack{display:none}
+
+/* split layout */
+.splitwrap{display:none;position:absolute;inset:0;z-index:14;background:var(--page);flex-direction:row}
+body.split-mode .splitwrap{display:flex}
+body.split-mode .sheet{display:none}
+.split-left{width:240px;flex:none;border-right:1px solid var(--divider);background:var(--card);padding:14px 10px;overflow-y:auto}
+.split-left h4{font-size:12px;color:var(--t2);padding:0 8px 10px 8px;font-weight:500}
+.split-item{padding:10px 12px;border-radius:10px;font-size:13px;color:var(--t1);display:flex;align-items:center;gap:9px;margin-bottom:3px}
+.split-item.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.split-right{flex:1;padding:18px 22px;overflow-y:auto}
+.split-right h2{font-size:22px;font-weight:600;color:var(--t1)}
+.split-right p{font-size:11.5px;color:var(--t2);margin-top:5px;line-height:1.6}
+.split-right .hero{margin-top:18px}
+.split-badge{position:absolute;top:8px;right:12px;z-index:16;font-size:9px;padding:4px 8px;border-radius:6px;background:#E8F0FF;color:#0A4BC8;font-weight:600}
+
+/* annotations */
+.anno{position:absolute;inset:0;pointer-events:none;display:none;z-index:17}
+body.anno-on .anno{display:block}
+.anno .vline{position:absolute;top:90px;bottom:22px;width:1px;border-left:1px dashed #E8453C;opacity:.75}
+.anno .lbl{position:absolute;background:#E8453C;color:#fff;font-size:9px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.anno .hint{position:absolute;right:14px;bottom:86px;background:rgba(232,69,60,.94);color:#fff;font-size:9.5px;line-height:1.6;padding:7px 10px;border-radius:7px;max-width:196px}
+
+/* ---------- spec ---------- */
+.spec{background:var(--panel);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.spec-h{padding:18px 22px;border-bottom:1px solid var(--line);background:#F9FBFD}
+.spec-h h2{font-size:15px;font-weight:600}
+.spec-h p{font-size:11.5px;color:var(--ink-2);margin-top:5px;line-height:1.6}
+.spec-b{padding:4px 22px 24px}
+.sec{padding-top:20px}
+.sec h3{font-size:12.5px;font-weight:600;color:var(--ink);padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sec h3 em{font-style:normal;font-size:10px;color:var(--ink-3);font-weight:400;margin-left:auto}
+ul.l{list-style:none;display:grid;gap:8px}
+ul.l li{font-size:12px;color:var(--ink-2);line-height:1.6;display:flex;gap:9px}
+ul.l li b{color:var(--ink);font-weight:600;flex:none;min-width:66px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;font-weight:600;color:var(--ink-2);padding:7px 8px;background:#F5F7FA;border-bottom:1px solid var(--line);font-size:10.5px}
+td{padding:7px 8px;border-bottom:1px solid #EEF1F5;color:var(--ink-2);vertical-align:top}
+td:first-child{color:var(--ink);font-weight:500;white-space:nowrap}
+td code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--blue);background:#F1F5FF;padding:1px 4px;border-radius:3px}
+.win{color:#0A7A55;font-weight:600}.risk{color:#B4453C;font-weight:600}.draw{color:var(--ink-3)}
+pre{background:#11151C;color:#D7E2F0;border-radius:10px;padding:13px 15px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;line-height:1.65;overflow-x:auto;white-space:pre}
+pre .k{color:#8FB8FF}pre .s{color:#A8E7C8}pre .c{color:#6D7B8C}
+.note{font-size:10.5px;color:var(--ink-3);line-height:1.65;margin-top:9px}
+.callout{border:1px solid #F0D6D2;background:#FFF7F6;border-radius:9px;padding:11px 13px;font-size:11.5px;line-height:1.65;color:#8C4038}
+.callout b{color:#7A2E27}
+.callout.ok{border-color:#CFEADF;background:#F3FBF7;color:#0A6B55}
+.callout.ok b{color:#0A6B55}
+.matrix{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.matrix>div{border:1px solid var(--line);border-radius:9px;padding:12px}
+.matrix h4{font-size:11px;font-weight:600;margin-bottom:8px}
+.matrix .a{background:#F6F8FB}.matrix .b{background:#F1F6FF;border-color:#CADBFF}
+.matrix ul{list-style:none;display:grid;gap:5px}
+.matrix li{font-size:11px;line-height:1.55;color:var(--ink-2);padding-left:11px;position:relative}
+.matrix li::before{content:"";position:absolute;left:0;top:6px;width:5px;height:5px;border-radius:50%;background:#9AA8B8}
+.matrix .b li::before{background:#4B7CF0}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.pick button{border:1px solid var(--line);border-radius:10px;padding:13px;text-align:left;background:#fff}
+.pick button:hover{border-color:var(--blue)}
+.pick button.sel{border:2px solid var(--blue);background:#F5F8FF}
+.pick strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:5px}
+.pick span{font-size:10.5px;color:var(--ink-3);line-height:1.55}
+.verdict{margin-top:12px;padding:11px 14px;border-radius:9px;background:#F1F5FA;color:var(--ink-2);font-size:11.5px;line-height:1.6;display:none}
+.verdict.show{display:block;background:#EAF7F1;color:#0A6B55}
+.check{display:grid;gap:7px}
+.check label{display:flex;align-items:flex-start;gap:9px;font-size:11.5px;color:var(--ink-2);line-height:1.55;cursor:pointer}
+.check input{margin-top:2px;accent-color:var(--blue);flex:none}
+.check b{color:var(--ink);font-weight:600}
+
+@media(max-width:1000px){
+  .wrap{grid-template-columns:1fr;padding:20px}.stage{order:0}.spec{order:1}
+  .device{transform:scale(.92);transform-origin:top center;margin-bottom:-56px}
+  body.split-mode .device{transform:scale(.72);transform-origin:top center;margin-bottom:-140px}
+  .matrix,.pick{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body data-theme="light" class="dialog-mode">
+
+<div class="topbar">
+  <div class="brand"><b>OpenDisplay 设置页 · 路径 B</b><span class="tag">Navigation / NavDestination · 待验收</span></div>
+  <div class="ctrls">
+    <div class="seg" id="themeSeg"><button class="on" data-t="light">浅色</button><button data-t="dark">深色</button></div>
+    <div class="seg" id="pageSeg"><button class="on" data-p="settings">设置主页</button><button data-p="log">连接日志</button><button data-p="metrics">详细指标</button></div>
+    <button class="chip on" id="dialogBtn">DIALOG 浮层</button>
+    <button class="chip" id="splitBtn">宽屏 Split 分栏</button>
+    <button class="chip" id="annoBtn">尺寸标注</button>
+    <a class="linkbtn" href="settings-redesign.html" target="_blank">打开路径 A 稿 ↗</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stage">
+    <div class="device">
+      <div class="screen">
+
+        <div class="videolayer">
+          <div class="vl-menu"><b>OpenDisplay</b><span>文件</span><span>编辑</span><span>显示</span><span>窗口</span><span>帮助</span></div>
+          <div class="vl-win"><div class="bar"><i></i><i></i><i></i></div><div class="content">虚拟显示器 · 1052 × 2288<div class="ln"></div><div class="ln short"></div><div class="ln"></div><div class="ln short"></div></div></div>
+          <div class="vl-dock"><i></i><i></i><i></i><i></i></div>
+          <div class="live"><em></em> 流持续渲染 · 60 fps</div>
+        </div>
+
+        <div class="gesture-zone" id="gestureZone" title="系统侧滑返回手势区"><span>系统侧滑返回区</span></div>
+
+        <div class="sheet">
+          <div class="sheet-cap"><i></i></div>
+          <div class="statusbar"><span>9:41</span><span class="sb-r">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.4" height="4" rx=".6"/><rect x="3.6" y="5" width="2.4" height="6" rx=".6"/><rect x="7.2" y="2.5" width="2.4" height="8.5" rx=".6"/><rect x="10.8" y="0" width="2.4" height="11" rx=".6"/></svg>
+            <svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 3.6a8.4 8.4 0 0 1 12 0"/><path d="M3.4 6a5.2 5.2 0 0 1 7.2 0"/><circle cx="7" cy="9" r="1" fill="currentColor" stroke="none"/></svg>
+            <span class="sb-batt"><i></i></span>
+          </span></div>
+
+          <div class="appbar" id="appbar">
+            <button class="ab-back" id="backBtn" aria-label="返回"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <div class="ab-title" id="abTitle">设置</div>
+            <span class="sysmark">系统 title bar</span>
+            <button class="ab-act" id="doneBtn">完成</button>
+          </div>
+
+          <div class="body" id="bodyScroll"><div class="pad">
+            <div class="screen-page active" id="page-settings">
+              <div class="big-title"><div class="fold"><h1>设置</h1><p>titleMode(Free) · 滚动时系统自动收缩大标题</p></div></div>
+              <div class="hero">
+                <div class="hero-top">
+                  <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 9.5l2.5 2.5L7 14.5M12.5 15h4"/></svg></div>
+                  <div><div class="hero-name">OpenDisplay</div><div class="hero-sub">扩展显示器接收端</div></div><span class="ver">1.0.0</span>
+                </div>
+                <div class="hero-divider"></div>
+                <div class="hero-state"><i class="dot"></i><b>等待电脑连接</b><span class="badge">待连接</span></div>
+                <div class="metrics"><div class="metric"><span>监听</span><b>端口 9000</b></div><div class="metric"><span>连接</span><b>未连接</b></div><div class="metric"><span>画面</span><b>—</b></div></div>
+              </div>
+              <div class="group"><div class="group-h">设备</div><div class="gcard">
+                <div class="inputrow"><div class="ico" style="background:var(--icon-blue-bg);color:var(--icon-blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4"/></svg></div><input id="nameInput" value="An 的 Mate 60" placeholder="设备名称"><button class="save" id="saveName">保存</button></div>
+                <div class="row has-icon" data-toast="性能叠层已开启"><div class="ico" style="background:var(--icon-teal-bg);color:var(--icon-teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l4-5 4 3 4-7 6 4"/><path d="M3 20h18"/></svg></div><div class="rtext"><div class="rt">性能叠层</div><div class="rs">显示 FPS、码率、解码耗时与延迟</div></div><button class="sw" id="swAnalytics" aria-label="性能叠层开关"><i></i></button></div>
+              </div><div class="footer">设备名称显示在电脑端设备列表中；修改后重新广播 mDNS。</div></div>
+              <div class="group"><div class="group-h">诊断</div><div class="gcard">
+                <button class="row has-icon" data-go="log"><div class="ico" style="background:var(--icon-violet-bg);color:var(--icon-violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h6"/></svg></div><div class="rtext"><div class="rt">连接日志</div><div class="rs">会话、重启与解码故障</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+                <button class="row has-icon" data-go="metrics"><div class="ico" style="background:var(--icon-orange-bg);color:var(--icon-orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div><div class="rtext"><div class="rt">详细指标</div><div class="rs">分段延迟、几何与光标量</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+              </div><div class="footer">日志只记录连接事件，不含画面内容。</div></div>
+              <div class="group"><div class="group-h">连接与帮助</div><div class="gcard">
+                <div class="row has-icon"><div class="ico" style="background:var(--icon-blue-bg);color:var(--icon-blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v6M16 3v6M6 9h12v4a6 6 0 0 1-12 0zM12 19v3"/></svg></div><div class="rtext"><div class="rt">USB 连接</div><div class="rs">插上数据线并打开电脑端应用</div></div></div>
+                <div class="row has-icon"><div class="ico" style="background:var(--icon-teal-bg);color:var(--icon-teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.5a14 14 0 0 1 20 0M5.5 12a9 9 0 0 1 13 0M9 15.5a4 4 0 0 1 6 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></div><div class="rtext"><div class="rt">WiFi 连接</div><div class="rs">同一网络下由电脑端选择本设备</div></div></div>
+                <div class="row has-icon"><div class="ico" style="background:var(--icon-orange-bg);color:var(--icon-orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><div class="rtext"><div class="rt">旋转与触控</div><div class="rs">旋转作竖向第二显示器；轻点、拖动、双指滚动</div></div></div>
+                <button class="row has-icon" data-toast="在浏览器中打开 opendisplay.app"><div class="ico" style="background:var(--icon-violet-bg);color:var(--icon-violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div><div class="rtext"><div class="rt">获取电脑端应用</div><div class="rs">opendisplay.app</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+              </div><div class="footer">WiFi 模式需要「本地网络」权限；USB 模式不需要。</div></div>
+              <div class="group"><div class="group-h">关于</div><div class="gcard">
+                <div class="kv"><span>版本</span><b>1.0.0</b></div><div class="kv"><span>上游项目</span><b>peetzweg / opendisplay</b></div>
+                <button class="row" data-toast="在浏览器中打开 opendisplay.app"><div class="rtext"><div class="rt">OpenDisplay.app</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+                <button class="row" data-toast="在浏览器中打开 GitHub 仓库"><div class="rtext"><div class="rt">GitHub 仓库</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+              </div><div class="footer">GPL-3.0 · 基于 peetzweg/opendisplay 协议实现</div></div>
+            </div>
+
+            <div class="screen-page" id="page-log">
+              <div class="big-title"><div class="fold"><h1>连接日志</h1><p>独立 NavDestination · 系统返回箭头</p></div></div>
+              <div class="toolrow"><button class="tbtn" data-toast="已复制全部日志">复制</button><button class="tbtn" data-toast="已清空日志">清空</button></div>
+              <div class="log">
+                <div class="logline"><time>12:04:31</time><span class="lv">INFO</span><span>mDNS 注册成功 _opensidecar._tcp</span></div>
+                <div class="logline"><time>12:04:31</time><span class="lv">INFO</span><span>监听 0.0.0.0:9000 已就绪</span></div>
+                <div class="logline"><time>12:04:33</time><span class="lv">INFO</span><span>收到 hello，回 welcome</span></div>
+                <div class="logline"><time>12:04:34</time><span class="lv warn">WARN</span><span>首帧等待 180ms，请求关键帧</span></div>
+                <div class="logline"><time>12:04:34</time><span class="lv">INFO</span><span>解码器就绪 HEVC 1052×2288</span></div>
+              </div>
+              <div class="footer">日志保存在内存，退出应用即清除。</div>
+            </div>
+
+            <div class="screen-page" id="page-metrics">
+              <div class="big-title"><div class="fold"><h1>详细指标</h1><p>分段延迟与几何量 · POC 探针</p></div></div>
+              <div class="group" style="margin-top:16px"><div class="group-h">画面延迟</div><div class="gcard">
+                <div class="kv"><span>画面年龄</span><b>42 ms</b></div><div class="kv"><span>采集 → 编码</span><b>6 ms</b></div><div class="kv"><span>网络传输</span><b>11 ms</b></div><div class="kv"><span>解码回调 avg / max</span><b>3.1 / 8 ms</b></div>
+              </div></div>
+              <div class="group"><div class="group-h">几何与光标</div><div class="gcard">
+                <div class="kv"><span>流尺寸</span><b>1052 × 2288</b></div><div class="kv"><span>视图 box</span><b>360 × 783</b></div><div class="kv"><span>sprite 热点</span><b>2 × 4 vp</b></div><div class="kv"><span>cursor 丢包</span><b>0</b></div>
+              </div></div>
+              <div class="footer">设计稿占位示例，开发时接 ReceiverSession / FrameTelemetry 实时读数。</div>
+            </div>
+          </div></div>
+
+          <div class="gbar"><i></i></div>
+          <div class="toast" id="toast"></div>
+        </div>
+
+        <div class="splitwrap">
+          <div class="split-left"><h4>设置 · NavigationMode.Split</h4>
+            <div class="split-item on">状态与设备</div><div class="split-item">诊断</div><div class="split-item">连接与帮助</div><div class="split-item">关于</div>
+            <div class="split-item" style="margin-top:14px">连接日志 ↗</div><div class="split-item">详细指标 ↗</div>
+          </div>
+          <div class="split-right"><h2>状态与设备</h2><p>窗口宽度 ≥ 600vp 时，Navigation 自动切 Split：左列表常驻、右详情独立成栈，手机竖屏不受影响。这是路径 A 不具备的能力。</p>
+            <div class="hero"><div class="hero-top"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div><div class="hero-name">OpenDisplay</div><div class="hero-sub">扩展显示器接收端</div></div></div>
+              <div class="hero-divider"></div><div class="hero-state"><i class="dot"></i><b>等待电脑连接</b><span class="badge">待连接</span></div></div>
+            <div class="group"><div class="group-h">设备</div><div class="gcard"><div class="inputrow"><input value="An 的 Mate 60"><button class="save">保存</button></div><div class="row has-icon"><div class="rtext"><div class="rt">性能叠层</div><div class="rs">显示 FPS、码率与延迟</div></div><button class="sw on"><i></i></button></div></div></div>
+          </div>
+          <div class="split-badge">NavigationMode.Split · ≥600vp</div>
+        </div>
+
+        <div class="navstack"><b>NavPathStack</b><span class="paths" id="stackPaths">['settings']</span><span class="sz" id="stackSize">size=1</span></div>
+
+        <div class="anno">
+          <div class="vline" style="left:12px"></div><div class="vline" style="right:12px"></div>
+          <span class="lbl" style="left:14px;top:96px">12vp 页面安全边距</span>
+          <span class="lbl" style="left:14px;top:150px">DIALOG 浮层 · 下层视频可见</span>
+          <span class="lbl" style="left:14px;top:210px">系统 title bar（非自定义按钮）</span>
+          <span class="lbl" style="left:4px;top:330px;transform:rotate(-90deg);transform-origin:left top">左边缘系统侧滑返回手势区</span>
+          <div class="hint">系统转场 300ms · 下层页面视差左移<br>titleMode(Free) 大标题随滚动收缩<br>栈由 NavPathStack 管理，非手写 PANEL_*</div>
+        </div>
+
+      </div>
+    </div>
+    <div class="stage-note">
+      路径 B 演示：DIALOG 浮层（视频持续渲染）· 系统转场与标题栏 · NavPathStack 栈浮标 · 左边缘系统返回手势 · 宽屏 Split 分栏<br>
+      <b>本稿为设计交付物，未改动任何 ArkTS 代码</b>
+    </div>
+  </div>
+
+  <div class="spec">
+    <div class="spec-h"><h2>路径 B · 设计规范、落地代码与风险</h2>
+      <p>视觉规范与路径 A 完全一致（同一套色彩 / 字阶 / 8vp 网格 / 卡片 / 四态），差别只在<strong>由谁提供导航</strong>。已核对 DevEco SDK <code>compatibleSdkVersion 26.0.0</code> 的接口定义，下列 API 均存在。</p></div>
+    <div class="spec-b">
+
+      <div class="sec"><h3>01 · B 独有的四件事 <em>A 做不到</em></h3>
+        <ul class="l">
+          <li><b>视频不断流</b><code>NavDestinationMode.DIALOG</code> 默认透明，SDK 原文「栈操作不影响下层页面可见性，onShown/onHidden 不变」。设置页浮在视频上，底层 XComponent 继续出帧。</li>
+          <li><b>系统转场</b><code>systemTransition(DEFAULT)</code> / <code>customNavContentTransition</code>；下层页面视差、共享标题栏由系统绘制，不是手写 CSS 动画。</li>
+          <li><b>系统标题栏</b><code>titleMode(NavigationTitleMode.Free)</code> 主标题随滚动线性收缩（SDK 原文），<code>bindToScrollable</code> 绑定滚动容器；返回箭头用 <code>backButtonIcon</code>，右上角用 <code>menus</code>。</li>
+          <li><b>宽屏分栏</b><code>NavigationMode.Auto/Split</code>：窗口 ≥600vp 自动左右分栏，平板 / 折叠屏 / 横屏直接受益，无需另写一套布局。</li>
+        </ul>
+      </div>
+
+      <div class="sec"><h3>02 · 落地代码骨架 <em>SDK 已核实</em></h3>
+<pre><span class="c">// Index.ets — 根容器换成 Navigation</span>
+<span class="k">@Provide</span>(<span class="s">'pathStack'</span>) pathStack: NavPathStack = <span class="k">new</span> NavPathStack();
+
+Navigation(<span class="k">this</span>.pathStack) {
+  <span class="c">// NavBar = 视频主页面（原 Stack 内容搬进来）</span>
+  Stack() { VideoLayer({ ... }); IdleView({ ... }); StreamingHud() }
+}
+.<span class="k">mode</span>(NavigationMode.Auto)          <span class="c">// ≥600vp 自动 Split</span>
+.<span class="k">titleMode</span>(NavigationTitleMode.Free) <span class="c">// 大标题滚动收缩</span>
+.<span class="k">navDestination</span>((name: string) =&gt; {
+  <span class="k">if</span> (name === <span class="s">'settings'</span>) {
+    NavDestination() { SettingsPage() }
+      .<span class="k">title</span>(<span class="s">'设置'</span>)
+      .<span class="k">mode</span>(NavDestinationMode.DIALOG)  <span class="c">// 透明，视频不断</span>
+      .<span class="k">systemTransition</span>(NavigationSystemTransitionType.DEFAULT)
+      .<span class="k">onBackPressed</span>(() =&gt; { <span class="k">return false</span>; })  <span class="c">// false = 交还系统出栈</span>
+  } <span class="k">else if</span> (name === <span class="s">'log'</span>) { <span class="c">/* ... */</span> }
+})</pre>
+        <p class="note">跳转：<code>this.pathStack.pushPathByName('log', param, true)</code>；回退：<code>pop()</code> / <code>popToName('settings')</code>；栈检查：<code>getAllPathName()</code> / <code>size()</code>。SDK 依据：<code>navigation.d.ts:723/1002/1099/1167/2234/2392/2594</code>、<code>nav_destination.d.ts:202/720/753/1065/1097</code>。</p>
+      </div>
+
+      <div class="sec"><h3>03 · 返回回调去重 <em>必须处理</em></h3>
+        <table>
+          <tr><th>层级</th><th>行为</th><th>处理</th></tr>
+          <tr><td>NavDestination.onBackPressed</td><td>返回 true 表示覆盖返回逻辑，false 表示显示上一页</td><td>设置页返回 <code>false</code>，让系统出栈</td></tr>
+          <tr><td>@Entry onBackPress</td><td>现有手写 PANEL_* 栈，逐层 return true</td><td>删除或只在栈空时 return false，避免双层同时消费导致连退两级</td></tr>
+          <tr><td>setInterception</td><td>可在跳转前后拦截</td><td>可用于在流式传输时拦截「打开设置」，补上 A 稿缺的那一条</td></tr>
+        </table>
+      </div>
+
+      <div class="sec"><h3>04 · 风险清单 <em>真机必验，不可跳过</em></h3>
+        <div class="callout"><b>① 触摸透传冲突（最高风险）</b>：系统侧滑返回占用左边缘手势区，而本 app 的左边缘触摸要转发成 Mac 鼠标事件。此前已踩过「菜单卡死 / 点击错位」，引入系统手势后必须验证设置页打开时视频区触摸是否被吞、以及边缘拖拽是否误触发返回。<br>
+        <b>② DIALOG 下 XComponent 是否持续出帧</b>：SDK 只保证 DIALOG 透明与下层生命周期不变，不保证 native surface 在透明覆盖下仍被合成。需真机看 <code>framesRendered</code> 是否继续增长。<br>
+        <b>③ 视频层搬进 NavBar</b>：原 <code>Stack</code> 里 VideoLayer / IdleView / HUD / DebugConsole 的相对层级与安全区处理要重排，surface 可能被重建一次。<br>
+        <b>④ Split 阈值</b>：SDK 明确 API 10+ 为 600vp；手机竖屏（约 360vp）永远走 Stack，分栏收益只在平板 / 折叠屏 / 横屏出现。<br>
+        <b>⑤ 转场动画版本</b>：DIALOG 的系统转场动画 API 13+ 才有；<code>systemTransition</code> 是 API 14。工程 SDK 26.0.0 满足，但要真机确认默认动画是否符合预期。</div>
+      </div>
+
+      <div class="sec"><h3>05 · A / B 逐项对比 <em>打分供决策</em></h3>
+        <table>
+          <tr><th>维度</th><th>路径 A（面板栈）</th><th>路径 B（Navigation）</th><th>优</th></tr>
+          <tr><td>设置页视觉</td><td>同一套设计稿，完全一致</td><td>同一套设计稿，完全一致</td><td class="draw">平</td></tr>
+          <tr><td>视频层安全</td><td>原样保留，零改动</td><td>需搬进 NavBar，DIALOG 出帧待验</td><td class="win">A</td></tr>
+          <tr><td>触摸透传</td><td>已验证链路，无系统手势抢占</td><td>左边缘手势与转发冲突风险</td><td class="win">A</td></tr>
+          <tr><td>侧滑返回</td><td>手写 onBackPress 逐层，已修</td><td>系统栈原生出栈，更标准</td><td class="win">B</td></tr>
+          <tr><td>大标题收缩</td><td>JS 监听 scroll 模拟</td><td>titleMode(Free) 系统原生</td><td class="win">B</td></tr>
+          <tr><td>转场动效</td><td>animateTo 模拟 300ms</td><td>systemTransition / 自定义转场</td><td class="win">B</td></tr>
+          <tr><td>平板 / 折叠屏</td><td>需另写一套布局</td><td>NavigationMode.Split 自动分栏</td><td class="win">B</td></tr>
+          <tr><td>流式传输中开设置</td><td>缺（官方 iOS 用摇一摇）</td><td>setInterception 可拦截/放行</td><td class="win">B</td></tr>
+          <tr><td>改动范围</td><td>Index builder + 新增 view 组件</td><td>根容器、生命周期、状态传递、全部面板</td><td class="win">A</td></tr>
+          <tr><td>回归风险</td><td>低，不碰主链路</td><td>中高，正好压在刚稳定的延迟/精准度成果上</td><td class="win">A</td></tr>
+          <tr><td>后续扩展性</td><td>每加一页多一个 visibility 层</td><td>路由栈天然支持多页与深链</td><td class="win">B</td></tr>
+        </table>
+        <div class="matrix" style="margin-top:12px">
+          <div class="a"><h4>选 A 的理由</h4><ul><li>当前诉求是「设置页丑」，纯视觉问题</li><li>延迟与精准度刚稳住，不该动主链路</li><li>手机竖屏用不上 Split，B 的最大卖点暂不兑现</li><li>改动小、可当天验收</li></ul></div>
+          <div class="b"><h4>选 B 的理由</h4><ul><li>要系统级一致性：原生转场、Free 标题、返回栈</li><li>计划适配平板 / 折叠屏 / 横屏分栏</li><li>后续会加更多页面（帮助、历史设备、引导）</li><li>愿意接受一次主链路重构与真机回归</li></ul></div>
+        </div>
+      </div>
+
+      <div class="sec"><h3>06 · 我的建议 <em>可否决</em></h3>
+        <div class="callout ok"><b>建议本轮走 A，B 作为下一阶段专项。</b>理由：这次的痛点是视觉，A 与 B 的视觉稿完全一样；A 不动刚稳定的视频与触摸链路，而 B 的最高风险恰好落在「左边缘触摸转发」这个历史故障点上。等设置页视觉验收通过、平板/折叠屏或多页面需求明确后，再按 B 稿做一次独立重构，届时 A 稿的组件可以原样搬进 NavDestination，不浪费。<br>若你更看重系统原生一致性、或已有平板适配计划，直接选 B，我按 B 稿开发并把 5 条风险列入真机回归清单。</div>
+        <div class="pick">
+          <button id="pickA" data-pick="A"><strong>选路径 A · 面板栈</strong><span>只重做设置页视觉，主链路零改动，风险低</span></button>
+          <button id="pickB" data-pick="B"><strong>选路径 B · Navigation</strong><span>重构为系统路由栈，接受主链路改动与真机回归</span></button>
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+
+      <div class="sec"><h3>07 · 验收清单 <em>选定路径后逐条确认</em></h3>
+        <div class="check" id="checklist">
+          <label><input type="checkbox"><span><b>视觉</b>：两版共用同一套设计稿，无视觉差异分歧</span></label>
+          <label><input type="checkbox"><span><b>DIALOG 浮层</b>：半透明覆盖、下层视频可见这一表现可接受（仅 B）</span></label>
+          <label><input type="checkbox"><span><b>系统转场</b>：下层视差 + 上层右滑入的动效可接受（仅 B）</span></label>
+          <label><input type="checkbox"><span><b>Split 分栏</b>：宽屏左右布局可接受，且确认当前设备竖屏不触发（仅 B）</span></label>
+          <label><input type="checkbox"><span><b>风险知悉</b>：已读 5 条真机必验项，接受一次主链路回归（仅 B）</span></label>
+          <label><input type="checkbox"><span><b>范围</b>：本轮只做设置页视觉重构，不改解码、协议、坐标换算逻辑</span></label>
+          <label><input type="checkbox"><span><b>深浅双模式</b>：两套配色都可读，对比度满足 AA</span></label>
+          <label><input type="checkbox"><span><b>选定路径</b>：已在上方的 A / B 选择中做出决定</span></label>
+        </div>
+        <p class="note">若某条不通过，直接指出条目编号，我出 v2 稿再验，不先行开发。</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var body=document.body, appbar=document.getElementById('appbar'), abTitle=document.getElementById('abTitle'),
+      toastEl=document.getElementById('toast'), bodyScroll=document.getElementById('bodyScroll'),
+      titles={settings:'设置',log:'连接日志',metrics:'详细指标'},
+      names={settings:'settings',log:'log',metrics:'metrics'},
+      stack=['settings'], toastTimer=null;
+  function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('show')},1900)}
+  function syncSeg(id,key,val){var bs=document.querySelectorAll('#'+id+' button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute(key)===val)}
+  function renderStack(){
+    document.getElementById('stackPaths').textContent='['+stack.map(function(s){return "'"+s+"'"}).join(', ')+']';
+    document.getElementById('stackSize').textContent='size='+stack.length;
+  }
+  function setPage(p,fromBack){
+    if(stack[stack.length-1]===p)return;
+    if(!fromBack){stack=(p==='settings')?['settings']:['settings',p]}
+    var pages=document.querySelectorAll('.screen-page');for(var i=0;i<pages.length;i++)pages[i].classList.remove('active');
+    document.getElementById('page-'+p).classList.add('active');
+    abTitle.textContent=titles[p];bodyScroll.scrollTop=0;appbar.classList.remove('compact');
+    syncSeg('pageSeg','data-p',p);renderStack();
+    body.classList.add('transitioning');setTimeout(function(){body.classList.remove('transitioning')},320);
+  }
+  function back(){
+    if(stack.length>1){stack.pop();setPage(stack[stack.length-1],true);toast('系统出栈 · pop()')}
+    else{toast('栈内仅剩首页，再返回将退出应用')}
+  }
+
+  document.getElementById('themeSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    body.setAttribute('data-theme',b.getAttribute('data-t'));syncSeg('themeSeg','data-t',b.getAttribute('data-t'))});
+  document.getElementById('pageSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setPage(b.getAttribute('data-p'))});
+  document.getElementById('dialogBtn').addEventListener('click',function(){
+    body.classList.toggle('dialog-mode');this.classList.toggle('on');
+    toast(body.classList.contains('dialog-mode')?'NavDestinationMode.DIALOG · 视频持续渲染':'NavDestinationMode.STANDARD · 下层被覆盖');
+  });
+  document.getElementById('splitBtn').addEventListener('click',function(){
+    body.classList.toggle('split-mode');this.classList.toggle('on');
+    toast(body.classList.contains('split-mode')?'NavigationMode.Split · 窗口 ≥600vp':'NavigationMode.Stack · 手机竖屏');
+  });
+  document.getElementById('annoBtn').addEventListener('click',function(){
+    body.classList.toggle('anno-on');this.classList.toggle('on');this.textContent=body.classList.contains('anno-on')?'隐藏尺寸标注':'尺寸标注'});
+  document.getElementById('backBtn').addEventListener('click',back);
+  document.getElementById('gestureZone').addEventListener('click',function(){toast('系统侧滑返回手势区 · 与视频触摸转发冲突需真机验证')});
+  document.getElementById('doneBtn').addEventListener('click',function(){toast('关闭设置，返回视频画面')});
+
+  document.addEventListener('click',function(e){
+    var go=e.target.closest('[data-go]');if(go){setPage(go.getAttribute('data-go'));return}
+    var t=e.target.closest('[data-toast]');if(t&&!e.target.closest('#swAnalytics')){toast(t.getAttribute('data-toast'))}
+  });
+  document.getElementById('swAnalytics').addEventListener('click',function(){
+    this.classList.toggle('on');toast(this.classList.contains('on')?'性能叠层已开启':'性能叠层已关闭')});
+  document.getElementById('saveName').addEventListener('click',function(){
+    var v=document.getElementById('nameInput').value.trim();toast(v?('已保存「'+v+'」并重新广播'):'已恢复默认设备名')});
+  bodyScroll.addEventListener('scroll',function(){appbar.classList.toggle('compact',bodyScroll.scrollTop>24)});
+
+  var picked='',v=document.getElementById('verdict');
+  var bs=[document.getElementById('pickA'),document.getElementById('pickB')];
+  bs.forEach(function(b){b.addEventListener('click',function(){
+    picked=b.getAttribute('data-pick');bs.forEach(function(x){x.classList.toggle('sel',x===b)});
+    v.classList.add('show');
+    v.innerHTML=picked==='A'
+      ?'已选 <b>路径 A</b>。回复「按路径 A 开发」即开工；视觉与 B 稿完全一致，主链路零改动。'
+      :'已选 <b>路径 B</b>。回复「按路径 B 开发」即开工；将重构为 Navigation / NavPathStack，并把 5 条风险列入真机回归清单。';
+  })});
+  var boxes=document.querySelectorAll('#checklist input');
+  for(var j=0;j<boxes.length;j++)boxes[j].addEventListener('change',function(){});
+  renderStack();
+})();
+</script>
+</body>
+</html>

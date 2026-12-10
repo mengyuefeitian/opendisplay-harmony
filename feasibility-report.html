@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenDisplay 移植 HarmonyOS 可行性评估</title>
+<style>
+  :root{
+    --bg:#fbfbfc; --card:#ffffff; --ink:#16181d; --ink-2:#4b5058; --ink-3:#848b96;
+    --line:#e6e8ec; --line-strong:#d3d7de;
+    --brand:#2f4bd0; --brand-soft:#eef1fd;
+    --ok:#0d7a5f; --ok-soft:#e8f6f1;
+    --warn:#a35a06; --warn-soft:#fdf3e4;
+    --bad:#b3261e; --bad-soft:#fdeeed;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1115; --card:#171a21; --ink:#eceef2; --ink-2:#a9b0bb; --ink-3:#767d89;
+      --line:#262a33; --line-strong:#343945;
+      --brand:#8a9dff; --brand-soft:#1b2138;
+      --ok:#4ecfa6; --ok-soft:#122a24;
+      --warn:#e5a44a; --warn-soft:#2b2115;
+      --bad:#f08a84; --bad-soft:#2e1a1a;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.72;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:56px 28px 96px}
+
+  /* ---------- header ---------- */
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+  h1{font-size:30px;line-height:1.32;margin:10px 0 14px;letter-spacing:-.01em;font-weight:700}
+  .sub{color:var(--ink-2);font-size:14.5px;margin:0}
+  .meta{margin-top:18px;font-size:12.5px;color:var(--ink-3);font-family:var(--mono)}
+  .meta span{margin-right:18px;white-space:nowrap}
+
+  /* ---------- verdict ---------- */
+  .verdict{
+    margin:34px 0 8px; padding:26px 28px;
+    background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ok);
+    border-radius:4px;
+  }
+  .verdict-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .verdict-badge{
+    background:var(--ok-soft); color:var(--ok);
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;
+    padding:3px 9px;border-radius:3px;
+  }
+  .verdict-title{font-size:19px;font-weight:700}
+  .verdict p{margin:14px 0 0;color:var(--ink-2)}
+  .verdict strong{color:var(--ink)}
+
+  /* ---------- sections ---------- */
+  h2{
+    font-size:19px;font-weight:700;margin:52px 0 6px;
+    padding-bottom:9px;border-bottom:1px solid var(--line-strong);
+    letter-spacing:-.005em;
+  }
+  h2 .n{color:var(--ink-3);font-family:var(--mono);font-size:13px;font-weight:500;margin-right:10px}
+  h3{font-size:15.5px;font-weight:650;margin:28px 0 4px;color:var(--ink)}
+  p{margin:12px 0;color:var(--ink-2)}
+  p strong,li strong{color:var(--ink);font-weight:650}
+  ul,ol{margin:12px 0;padding-left:22px;color:var(--ink-2)}
+  li{margin:7px 0}
+  code{
+    font-family:var(--mono);font-size:.875em;
+    background:var(--brand-soft); color:var(--brand);
+    padding:1.5px 5px;border-radius:3px;
+  }
+  a{color:var(--brand);text-decoration:none;border-bottom:1px solid transparent}
+  a:hover{border-bottom-color:var(--brand)}
+
+  /* ---------- table ---------- */
+  .tbl-wrap{overflow-x:auto;margin:18px 0 6px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+  th{
+    text-align:left;font-weight:650;color:var(--ink-3);
+    font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
+    padding:0 12px 9px 0;border-bottom:1px solid var(--line-strong);
+  }
+  td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
+  td:first-child{color:var(--ink);font-weight:550}
+  td code{font-size:.82em;white-space:nowrap}
+  .mono{font-family:var(--mono);font-size:.86em;color:var(--ink-3)}
+
+  .tag{
+    display:inline-block;font-size:11.5px;font-weight:650;
+    padding:1px 7px;border-radius:3px;white-space:nowrap;letter-spacing:.02em;
+  }
+  .t-ok{background:var(--ok-soft);color:var(--ok)}
+  .t-warn{background:var(--warn-soft);color:var(--warn)}
+  .t-bad{background:var(--bad-soft);color:var(--bad)}
+
+  /* ---------- callout ---------- */
+  .note{
+    margin:20px 0;padding:16px 20px;
+    border-left:2px solid var(--line-strong); background:transparent;
+    font-size:14px;color:var(--ink-2);
+  }
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .note.ok{border-left-color:var(--ok);background:var(--ok-soft)}
+  .note b{color:var(--ink);display:block;margin-bottom:4px;font-size:13px;letter-spacing:.02em}
+
+  /* ---------- phase ---------- */
+  .phase{
+    display:grid;grid-template-columns:88px 1fr;gap:20px;
+    padding:16px 0;border-bottom:1px solid var(--line);
+  }
+  .phase:last-child{border-bottom:none}
+  .phase-k{font-family:var(--mono);font-size:12px;color:var(--ink-3);padding-top:3px}
+  .phase-k b{display:block;color:var(--brand);font-size:13px;font-weight:700;margin-bottom:2px}
+  .phase-v{font-size:14px;color:var(--ink-2)}
+  .phase-v strong{color:var(--ink);display:block;margin-bottom:3px;font-size:14.5px}
+
+  .foot{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">技术可行性评估</div>
+  <h1>OpenDisplay 移植 HarmonyOS<br>可行性评估</h1>
+  <p class="sub">评估对象：<code>peetzweg/opendisplay</code>（GPL-3.0，6801 stars）—— 把任意屏幕变成 Mac 的第二块扩展显示器。</p>
+  <div class="meta">
+    <span>2026-12-08</span>
+    <span>DevEco 26.0.0 / HarmonyOS SDK</span>
+    <span>结论基于本机 SDK 类型定义逐项核验</span>
+  </div>
+
+  <!-- ================= 结论 ================= -->
+  <div class="verdict">
+    <div class="verdict-top">
+      <span class="verdict-badge">可行</span>
+      <span class="verdict-title">难度中等偏上，方向只有一个：做接收端</span>
+    </div>
+    <p>
+      协议完全公开（920 行规范，<code>pv 3</code>），且仓库里已有 Android 与 Linux 两个非苹果参考实现。
+      鸿蒙所需的每一层能力——TCP 服务端、mDNS 广播、HEVC 硬解、Surface 渲染、长时保活、屏幕常亮——
+      <strong>均已在本机 SDK 中逐一确认存在</strong>。整个链路不依赖任何苹果私有 API：私有 API（<code>CGVirtualDisplay</code>）只出现在 Mac 发送端，而鸿蒙不承担发送端。
+    </p>
+    <p>
+      真正的成本不在"能不能做"，而在<strong>三处必须重写而非移植的地方</strong>：解码器必须下沉到 Native C++、
+      mDNS 自定义服务类型需实测、USB 通道无法沿用 Android 的 AOA 方案。这三点决定了它是一个 4–6 周的工程，而不是 1 周。
+    </p>
+  </div>
+
+  <!-- ================= 1 项目本质 ================= -->
+  <h2><span class="n">01</span>项目本质：它是 Sidecar 的开源重建</h2>
+
+  <p>
+    OpenDisplay 原名 OpenSidecar（因 App Store 指南 5.2.5 被迫改名），内部标识至今仍保留 <code>opensidecar</code>：
+    本机安装的 <code>/Applications/OpenDisplay.app</code> 的 Bundle ID 就是 <code>com.peetzweg.opensidecar.mac</code>，版本 1.31.0。
+  </p>
+  <p>
+    它的工作方式不是"投屏镜像"，而是<strong>让 macOS 认为插了一块真实显示器</strong>：
+    发送端用 <code>CGVirtualDisplay</code> 在系统里注册虚拟屏，ScreenCaptureKit 采集，VideoToolbox 实时硬件编码，
+    经 WiFi 或 USB 送到接收端解码上屏，同时把接收端的触摸事件反向注入成 Mac 的鼠标事件。
+  </p>
+
+  <h3>本机运行日志实证</h3>
+  <p>日志文件 <code>~/Library/Logs/OpenDisplay/opendisplay.log</code> 记录了完整链路，不是推测：</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:46%">日志原文</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>virtual display 5 resized to 526x1144pt @2x</code></td><td>发送端创建虚拟显示器，点尺寸 ×2 对应物理像素</td></tr>
+      <tr><td><code>encoder ready: 1052x2288 HEVC 18Mbps @60fps</code></td><td>VideoToolbox 硬编 HEVC，低延迟码控，18 Mbps</td></tr>
+      <tr><td><code>cursor channel ready: udp fe80::…%en1:9001</code></td><td>光标独立走 UDP 9001，绕开 TCP 视频流的队头阻塞</td></tr>
+      <tr><td><code>PHONE-STATS {codec:HEVC, e2e50:52, rtt:106, dec50:3}</code></td><td>端到端延迟 50–170 ms，接收端解码仅 3 ms</td></tr>
+      <tr><td><code>goes through a proxy on this Mac</code></td><td>本机代理会拦截局域网直连，需在代理里 bypass 本地网段</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note ok">
+    <b>这组数据的价值</b>
+    它给出了移植的性能基线：目标码流是 <strong>1052×2288 @ 60fps HEVC、18 Mbps</strong>，解码预算只有 3–5 ms。
+    鸿蒙端只要能做到 <strong>单帧解码 ≤ 6 ms 且不丢帧</strong>，体验就能追平 iPhone 参考实现。
+  </div>
+
+  <!-- ================= 2 方向判定 ================= -->
+  <h2><span class="n">02</span>方向判定：只能做接收端，不能做发送端</h2>
+
+  <p>这是评估中最需要先说清的一条，因为它直接决定项目边界。</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:16%">角色</th><th style="width:34%">做什么</th><th>鸿蒙可行性</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>接收端<br><span class="mono">Receiver</span></td>
+        <td>鸿蒙设备变成 Mac 的扩展屏：收流、解码、上屏、回传触摸</td>
+        <td><span class="tag t-ok">可行</span> 全部能力在本机 SDK 中确认存在</td>
+      </tr>
+      <tr>
+        <td>发送端<br><span class="mono">Sender</span></td>
+        <td>鸿蒙设备当主机，把画面推给别的屏幕</td>
+        <td><span class="tag t-bad">不可行</span> 需要创建虚拟显示器，鸿蒙无 <code>CGVirtualDisplay</code> 等价能力；且协议预设发送端持有键盘鼠标</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>
+    所以"移植鸿蒙"的准确含义是：<strong>给 OpenDisplay 生态补一个 HarmonyOS 版接收端 App</strong>，
+    让鸿蒙手机/平板可以像 iPhone/iPad 一样，被 Mac 识别成一块扩展显示器。Mac 端代码一行都不用改。
+  </p>
+
+  <!-- ================= 3 协议解剖 ================= -->
+  <h2><span class="n">03</span>协议解剖：接收端只要做五件事</h2>
+
+  <p>
+    协议对第三方平台极其友好。规范第 1 节明确规定了一个关键设计：<strong>永远是接收端监听、发送端主动连接</strong>，
+    因此 WiFi 与 USB 两条物理路径可以复用同一套代码。整个协议跑在<strong>单条 TCP 9000</strong> 上，无 TLS、无认证，
+    面向可信局域网设计——这也意味着它<strong>不适合暴露在不可信网络</strong>。
+  </p>
+
+  <ol>
+    <li><strong>监听 9000 端口并广播</strong>　TCP 服务端 + Bonjour 服务类型 <code>_opensidecar._tcp</code>，TXT 记录携带 <code>id</code>（每安装唯一 UUID）与 <code>pv</code>（协议版本，当前 3）。</li>
+    <li><strong>连接后第一件事发 <code>hello</code></strong>　上报屏幕物理像素、缩放比、解码能力（<code>videoCaps</code>）、UDP 光标端口。<strong>发送端靠它决定虚拟屏尺寸，在它到达之前什么都做不了。</strong></li>
+    <li><strong>解帧</strong>　每帧 4 字节大端长度前缀 + 载荷；视频是 Annex B 裸流（H.264 或 HEVC），可能带一段 JSON 遥测前缀，须跳过。</li>
+    <li><strong>解码上屏</strong>　码流尺寸以 SPS 为准（不能用 hello 的尺寸），参数集变化要重建解码器；解不出来就发 <code>kf</code> 请求关键帧。</li>
+    <li><strong>回传输入</strong>　<code>touch</code> / <code>scroll</code> / <code>pencil</code>，坐标按视频画面归一化（0–1），不是屏幕坐标。</li>
+  </ol>
+
+  <div class="note">
+    <b>保活是硬性要求</b>
+    规范第 8.2 节：任一端超过 5 秒没有收到任何字节就判定链路死亡。屏幕静止时发送端不产生视频帧，
+    所以接收端<b>必须每 2 秒发一次 <code>ping</code></b>。这条在鸿蒙上直接牵出后台保活与长时任务的合规配置。
+  </div>
+
+  <!-- ================= 4 能力映射 ================= -->
+  <h2><span class="n">04</span>鸿蒙能力映射：逐项核验结果</h2>
+
+  <p>
+    下表不是查文档抄的，而是在本机 <code>/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/</code>
+    的类型定义与 NDK 头文件里逐条确认过的。这是本次评估最硬的部分。
+  </p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr><th style="width:20%">协议所需能力</th><th style="width:33%">鸿蒙对应 API</th><th style="width:14%">结论</th><th>关键约束</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>TCP 服务端<br><span class="mono">:9000 监听</span></td>
+        <td><code>@ohos.net.socket</code><br><span class="mono">constructTCPSocketServerInstance()</span><br><span class="mono">.listen(NetAddress)</span></td>
+        <td><span class="tag t-ok">已确认</span></td>
+        <td>9000 为非特权端口，无需特殊授权</td>
+      </tr>
+      <tr>
+        <td>Bonjour 广播<br><span class="mono">_opensidecar._tcp</span></td>
+        <td><code>@ohos.net.mdns</code><br><span class="mono">addLocalService() + ServiceAttribute</span></td>
+        <td><span class="tag t-warn">需实测</span></td>
+        <td>TXT 值类型是 <code>number[]</code>，需自行编码 UTF-8 字节；自定义服务类型是否被系统放行待验证</td>
+      </tr>
+      <tr>
+        <td>HEVC 硬件解码</td>
+        <td>NDK <code>OH_VideoDecoder_CreateByMime</code><br><span class="mono">OH_AVCODEC_MIMETYPE_VIDEO_HEVC</span></td>
+        <td><span class="tag t-ok">已确认</span></td>
+        <td>ArkTS 层<b>没有</b>低层解码器，必须走 Native C++ + NAPI</td>
+      </tr>
+      <tr>
+        <td>Annex B 裸流喂入</td>
+        <td><code>OH_MD_KEY_CODEC_CONFIG</code><br><code>OH_VideoDecoder_PushInputData</code></td>
+        <td><span class="tag t-ok">已确认</span></td>
+        <td>IDR 帧前须带 VPS/SPS/PPS；参数集变更要重建解码器</td>
+      </tr>
+      <tr>
+        <td>低延迟解码模式</td>
+        <td><code>OH_MD_KEY_VIDEO_ENABLE_LOW_LATENCY</code></td>
+        <td><span class="tag t-ok">已确认</span></td>
+        <td>API 12+ 才有；需确认目标机型实际生效</td>
+      </tr>
+      <tr>
+        <td>零拷贝上屏</td>
+        <td><code>OH_VideoDecoder_SetSurface</code><br>+ <code>XComponent</code> 的 surfaceId</td>
+        <td><span class="tag t-ok">已确认</span></td>
+        <td>可直接渲染到 XComponent，无需 CPU 拷贝</td>
+      </tr>
+      <tr>
+        <td>UDP 光标通道</td>
+        <td><code>@ohos.net.socket</code> UDPSocket</td>
+        <td><span class="tag t-ok">已确认</span></td>
+        <td>接收端绑定 9001，并向发送端上报 <code>cursorPort</code></td>
+      </tr>
+      <tr>
+        <td>后台保活</td>
+        <td><code>backgroundTaskManager</code><br><span class="mono">DATA_TRANSFER / MULTI_DEVICE_CONNECTION</span></td>
+        <td><span class="tag t-warn">需配置</span></td>
+        <td>需 <code>KEEP_BACKGROUND_RUNNING</code> 权限，会常驻通知栏</td>
+      </tr>
+      <tr>
+        <td>屏幕常亮</td>
+        <td><code>window.setWindowKeepScreenOn(true)</code></td>
+        <td><span class="tag t-ok">已确认</span></td>
+        <td>窗口级设置，无需权限</td>
+      </tr>
+      <tr>
+        <td>USB 通道</td>
+        <td>无可用的 AOA / usbmuxd 等价物</td>
+        <td><span class="tag t-bad">受限</span></td>
+        <td>只能靠 <code>hdc fport</code> 端口转发，非零配置</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- ================= 5 三个硬约束 ================= -->
+  <h2><span class="n">05</span>三个硬约束，决定工程量级</h2>
+
+  <h3>约束一：解码器必须下沉到 Native C++</h3>
+  <p>
+    这是最容易低估的一点。鸿蒙 ArkTS 的 <code>@ohos.multimedia.media</code> 只提供 <code>AVPlayer</code>、<code>AVRecorder</code>
+    这类高阶组件，<strong>没有</strong> <code>createVideoDecoder</code> 这样的低层解码器入口——我在 9068 行的
+    <code>media.d.ts</code> 里确认了全部工厂函数，确实不存在。真正的解码器只暴露在 NDK：
+    <code>native_avcodec_videodecoder.h</code>。
+  </p>
+  <p>
+    这意味着不能用纯 ArkTS 写完整应用，必须引入 C++ 模块，并设计一层 NAPI 桥接：
+    ArkTS 负责网络与协议，Native 负责解码与送显。<code>AVPlayer</code> 是可行的替代品，
+    但它需要容器封装、内部缓冲不可控（通常 100 ms 以上），对 60fps 副屏来说是错误选择。
+  </p>
+
+  <h3>约束二：mDNS 自定义服务类型需先验证</h3>
+  <p>
+    <code>@ohos.net.mdns</code> 提供 <code>addLocalService()</code>，<code>LocalServiceInfo</code> 结构里有
+    <code>serviceType</code>、<code>serviceName</code>、<code>port</code> 和 <code>serviceAttribute</code>，
+    表面看完全够用。但两个细节必须先跑通：一是 TXT 值类型是 <code>number[]</code>（字节数组），
+    字符串得自己转 UTF-8；二是 <code>_opensidecar._tcp</code> 这种非标准服务类型是否被系统放行。
+  </p>
+  <p>
+    <strong>降级方案是现成的</strong>：协议本身允许"被告知地址"而非发现。mDNS 走不通时，
+    手动输入 <code>Mac的IP:9000</code> 即可连接，功能完全不受影响，只损失零配置体验。
+    这一条把风险从"阻断"降到了"体验折损"。
+  </p>
+
+  <h3>约束三：USB 通道无法照搬 Android 方案</h3>
+  <p>
+    Android 参考实现走的是 <strong>AOA（Android Open Accessory）</strong>，靠 USB 厂商请求
+    <code>GET_PROTOCOL / SEND_STRING / START</code> 让设备重新枚举成配件模式。这是 Android 系统层面的能力，
+    鸿蒙不实现 AOA，所以这条路直接封死。苹果那条 usbmuxd 更不适用——它只认 iOS 设备。
+  </p>
+  <div class="note warn">
+    <b>USB 的可行替代，但代价明确</b>
+    协议附录 B 给了正解：非苹果接收端可以用端口转发，对应 Android 的 <code>adb forward</code>，
+    鸿蒙是 <code>hdc fport tcp:9100 tcp:9000</code>，Mac 端连 <code>127.0.0.1:9100</code>。
+    技术上成立，但要求用户在 Mac 上装 <code>hdc</code> 并手动敲命令，<b>不是零配置</b>。
+    因此定位应是"WiFi 为主，USB 作为高要求场景的进阶选项"，而非一期必做项。
+  </div>
+
+  <!-- ================= 6 工作量 ================= -->
+  <h2><span class="n">06</span>工作量拆解</h2>
+
+  <p>
+    Android 参考实现是一个很好的标尺：约 25 个 Kotlin 源文件，职责划分清晰。
+    大部分协议逻辑是纯字节处理，可以近乎直译到 ArkTS；真正需要重写的是解码、渲染、mDNS 三块。
+  </p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:24%">模块</th><th style="width:30%">Android 参考</th><th style="width:18%">鸿蒙写法</th><th>规模</th></tr></thead>
+    <tbody>
+      <tr><td>协议层</td><td><code>Framing</code>、<code>AnnexB</code>、<code>SpsParser</code>、<code>Messages</code>、<code>ClockSync</code></td><td>ArkTS 直译</td><td>~1200 行</td></tr>
+      <tr><td>网络层</td><td><code>ReceiverServer</code>、<code>CursorChannel</code>、<code>Advertiser</code></td><td>ArkTS + socket/mdns</td><td>~600 行</td></tr>
+      <tr><td>解码渲染</td><td><code>VideoDecoder</code>（MediaCodec + Surface）</td><td><b>Native C++ + NAPI + XComponent</b></td><td>~800 行 C++ / 300 行 ArkTS</td></tr>
+      <tr><td>输入与 UI</td><td><code>TouchGestures</code>、<code>PenInput</code>、<code>VideoFrame</code>、<code>MainActivity</code></td><td>ArkTS</td><td>~800 行</td></tr>
+      <tr><td colspan="3" style="text-align:right;color:var(--ink-3);padding-top:14px">合计</td><td style="padding-top:14px"><b>约 3700 行</b>，其中近三分之一是需真机联调的 Native 与渲染</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>
+    工期参考：<strong>单人 4–6 周</strong>（含真机联调与性能调优）。
+    若只要"能看 + 能摸"的最小可用版（WiFi + 单编码 + 触摸），<strong>约 2 周</strong>可达。
+    风险不会随时间线性摊薄——它集中在第一个阶段，所以下面把 POC 单独拎出来了。
+  </p>
+
+  <!-- ================= 7 风险 ================= -->
+  <h2><span class="n">07</span>风险登记表</h2>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:30%">风险</th><th style="width:11%">概率</th><th style="width:11%">影响</th><th>应对</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>麒麟芯片 HEVC 60fps 解码性能不足或延迟超标</td>
+        <td><span class="tag t-warn">中</span></td>
+        <td><span class="tag t-bad">高</span></td>
+        <td>POC 用真实 1052×2288@60 码流压测，记录每帧解码耗时与丢帧率；不达标则协商降分辨率（协议 6.5 节 <code>videoCaps</code> 支持上报解码上限）</td>
+      </tr>
+      <tr>
+        <td>mDNS 自定义服务类型被系统拦截</td>
+        <td><span class="tag t-warn">中</span></td>
+        <td><span class="tag t-ok">低</span></td>
+        <td>手动 IP 直连兜底，功能无损</td>
+      </tr>
+      <tr>
+        <td>后台长时任务被系统回收，息屏即断</td>
+        <td><span class="tag t-warn">中</span></td>
+        <td><span class="tag t-bad">高</span></td>
+        <td>申请 <code>DATA_TRANSFER</code> 长时任务 + <code>setWindowKeepScreenOn</code>；需评估是否要上架白名单</td>
+      </tr>
+      <tr>
+        <td>Native 渲染管线与 vsync 不同步，画面撕裂或卡顿</td>
+        <td><span class="tag t-warn">中</span></td>
+        <td><span class="tag t-warn">中</span></td>
+        <td>用 <code>OH_VideoDecoder_RenderOutputBufferAtTime</code> 按时间戳送显，对齐 <code>@ohos.graphics.displaySync</code></td>
+      </tr>
+      <tr>
+        <td>旋转/分屏时参数集切换引发花屏</td>
+        <td><span class="tag t-ok">低</span></td>
+        <td><span class="tag t-warn">中</span></td>
+        <td>严格按协议 5.2 重建解码器并丢弃旧格式缓存</td>
+      </tr>
+      <tr>
+        <td>上游协议演进（<code>pv</code> 升级）导致兼容断裂</td>
+        <td><span class="tag t-ok">低</span></td>
+        <td><span class="tag t-warn">中</span></td>
+        <td>严格实现"未知消息类型忽略 + 未知字段忽略"两条规范性要求，即可向前兼容</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- ================= 8 GPL ================= -->
+  <h2><span class="n">08</span>许可证：这是合规问题，不是技术问题</h2>
+
+  <div class="note bad">
+    <b>GPL-3.0 有传染性</b>
+    上游是 GPL-3.0，Android 与 Linux 客户端同为 GPL-3.0。鸿蒙移植版一旦<b>分发</b>（发版、上传应用市场、交付第三方），
+    整个衍生作品必须以 GPL-3.0 开源，并提供完整源码。仅"自用不分发"不受此约束。
+    如果计划商用或闭源交付，必须先与版权方确认，或从零实现协议（协议规范本身是公开文档，但代码不是）。
+  </div>
+  <p>
+    另外提醒一处协议层面的安全事实：<strong>协议在 <code>pv 3</code> 没有加密、没有认证</strong>，
+    设计前提是可信局域网与直连。移植时不要把它暴露到公网，也不要顺手加个端口映射——
+    那等于把 Mac 的屏幕和输入控制权敞开。上游路线图里有"加密 WiFi 传输 + 配对码"，但尚未落地。
+  </p>
+
+  <!-- ================= 9 路线 ================= -->
+  <h2><span class="n">09</span>建议路线</h2>
+
+  <div class="phase">
+    <div class="phase-k"><b>阶段 0</b>1–2 天</div>
+    <div class="phase-v">
+      <strong>POC：只验证三件事，不写业务</strong>
+      ① mDNS 能否注册 <code>_opensidecar._tcp</code> 并被 Mac 菜单栏发现；② Native 解码器能否吃 Annex B HEVC 并输出到 XComponent；
+      ③ 真实码流下解码耗时与丢帧率。三件事任一失败，方案就要改，所以必须最先做。
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-k"><b>阶段 1</b>1–2 周</div>
+    <div class="phase-v">
+      <strong>MVP：能看能摸</strong>
+      WiFi 连接 + <code>hello</code> 握手 + HEVC/H.264 解码上屏 + 单指触摸回传 + 2 秒 ping 保活 + 屏幕常亮。
+      验收标准是 Mac 上能把窗口拖到鸿蒙设备并正常操作。
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-k"><b>阶段 2</b>2 周</div>
+    <div class="phase-v">
+      <strong>补齐协议细节</strong>
+      光标渲染（<code>cursor</code> / <code>cursorImg</code>）、UDP 9001 光标通道与 <code>cursorAck</code> 确认、双指滚动、
+      手写笔（<code>pencil</code> / <code>proximity</code>，鸿蒙需从触摸事件里提取压感）、横竖屏重发 <code>hello</code>、
+      <code>stats</code> 遥测、<code>sleeping</code>/<code>closing</code> 礼貌消息。
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-k"><b>阶段 3</b>1 周</div>
+    <div class="phase-v">
+      <strong>工程化与体验</strong>
+      长时任务与保活策略打磨、<code>hdc fport</code> 的 USB 通道（可选）、断连重连、性能覆盖层、安装包与签名。
+    </div>
+  </div>
+
+  <!-- ================= 10 结论 ================= -->
+  <h2><span class="n">10</span>一句话结论</h2>
+
+  <p>
+    <strong>值得做，但要把预期放在"接收端"上。</strong>
+    协议公开、参考实现齐全、鸿蒙能力齐备，这三条同时成立的情况并不常见——这个项目恰好都满足。
+    真正的门槛是三处重写（Native 解码、mDNS 实测、USB 无 AOA），它们吃掉大部分工期，
+    但每一处都有明确的技术路径或降级方案，没有一处是"做不了"。
+  </p>
+  <p>
+    建议先花两天做阶段 0 的 POC。那三件事跑通，这个项目就只剩下堆时间；
+    跑不通，也能在投入两周之前就止损。
+  </p>
+
+  <div class="foot">
+    证据来源：本机 <code>DevEco-Studio 26.0.0</code> SDK 类型定义与 NDK 头文件逐条核验；
+    <code>peetzweg/opendisplay</code> 的 <code>PROTOCOL.md</code>（920 行，<code>pv 3</code>）与 <code>Android/</code> 参考实现；
+    本机 <code>OpenDisplay.app</code> v1.31.0 运行日志。评估日期 2026-12-08。
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# ---- 签名与本地配置（含口令、本机绝对路径，禁止入库）----
+harmony/build-profile.json5
+harmony/local.properties
+*.p12
+*.p7b
+*.cer
+*.pem
+*.key
+*.jks
+
+# ---- HarmonyOS / hvigor 构建产物 ----
+harmony/**/build/
+harmony/.hvigor/
+harmony/oh_modules/
+.hvigor/
+**/.cxx/
+*.hap
+*.hsp
+*.har
+*.o
+
+# ---- DevEco / 编辑器 / 系统 ----
+.idea/
+harmony/.idea/
+*.iml
+.clangd
+.clang-tidy
+.DS_Store
+
+# ---- 本工具链的项目数据（开发笔记，不入公开仓库）----
+.workbuddy/
+
+# ---- 依赖 ----
+node_modules/
+
+# ---- 临时文件 ----
+*.bak
+*.orig
+*.rej

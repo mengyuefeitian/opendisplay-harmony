@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "OpenDisplay HarmonyOS POC"
+    },
+    {
+      "name": "entryability_desc",
+      "value": "OpenDisplay"
+    },
+    {
+      "name": "entryability_label",
+      "value": "OpenDisplay"
+    }
+  ]
+}

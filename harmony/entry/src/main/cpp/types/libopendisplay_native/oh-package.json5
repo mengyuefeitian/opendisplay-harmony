@@ -1,0 +1,10 @@
+{
+  "name": "libopendisplay_native.so",
+  "types": "./index.d.ts",
+  "version": "1.0.0",
+  "description": "Native HEVC Annex B decoder probe for OpenDisplay POC",
+  "main": "",
+  "author": "opendisplay-poc",
+  "license": "GPL-3.0",
+  "dependencies": {}
+}

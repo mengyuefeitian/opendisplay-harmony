@@ -1,0 +1,26 @@
+{
+  "color": [
+    { "name": "start_window_background", "value": "#FF0E1013" },
+    { "name": "od_page", "value": "#FF0E1013" },
+    { "name": "od_card", "value": "#FF1C1F24" },
+    { "name": "od_accent", "value": "#FF5291FF" },
+    { "name": "od_accent_soft", "value": "#245291FF" },
+    { "name": "od_text_1", "value": "#DBFFFFFF" },
+    { "name": "od_text_2", "value": "#99FFFFFF" },
+    { "name": "od_text_3", "value": "#66FFFFFF" },
+    { "name": "od_divider", "value": "#1AFFFFFF" },
+    { "name": "od_field", "value": "#FF262A31" },
+    { "name": "od_status_bg", "value": "#FF3A2A12" },
+    { "name": "od_status_fg", "value": "#FFE9AE58" },
+    { "name": "od_icon_blue_bg", "value": "#FF152B52" },
+    { "name": "od_icon_blue", "value": "#FF7AA9FF" },
+    { "name": "od_icon_teal_bg", "value": "#FF12372F" },
+    { "name": "od_icon_teal", "value": "#FF5CC9AC" },
+    { "name": "od_icon_orange_bg", "value": "#FF3A2A12" },
+    { "name": "od_icon_orange", "value": "#FFE9AE58" },
+    { "name": "od_icon_violet_bg", "value": "#FF292052" },
+    { "name": "od_icon_violet", "value": "#FFA994FF" },
+    { "name": "od_icon_gray_bg", "value": "#FF2A2E35" },
+    { "name": "od_icon_gray", "value": "#FFA8B2C0" }
+  ]
+}

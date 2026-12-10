@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.h265 binary
+*.hap binary
+*.so binary
+*.png binary
+*.jpg binary
