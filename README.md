@@ -1521,3 +1521,1086 @@ ArkUI `Path` 没有 SVG 的 viewBox 语义：`commands` 坐标即 vp，`width/he
 - `assembleHap` **BUILD SUCCESSFUL / 0 ERROR**；`tests/run.sh` **25/25 PASS**；HAP 09:38。
 - 改动仅 `Index.ets`。影响端：仅鸿蒙。
 - **真机未测**：需确认 ① 设置/日志/指标/调试页底部白边消失（应透出页面浅灰）② 顶部状态栏与内容间距和之前一致 ③ 串流态全屏 letterbox 未回退 ④ 手势导航仍可用（从底部上滑返回/进桌面）。
+
+---
+
+## 三十一、macOS 客户端拉到本地并加 hdc 传输（2026-12-10 14:45）
+
+按「从 GitHub 拉一个 macOS 客户端代码到本地、在当前项目里按计划开发」执行。上游 `peetzweg/opendisplay`（GPL-3.0）的 Mac 端就是发给虚拟显示器推流的发送端，官方 `/Applications/OpenDisplay.app` 即它的发行版；此前只读源码、从没进过工程（16.1）。
+
+### 31.1 拉取
+
+```
+git clone --depth 1 --single-branch https://github.com/peetzweg/opendisplay.git macos
+```
+
+- 目录 `macos/`，commit **`85644ad96bd595821222c14c1b7a2219aa20e84c`**（2026-12-09 11:06 UTC），16 MB。
+- 浅克隆只要当前 Mac 端代码，不带 610 文件的历史；需要更早提交时 `git fetch --unshallow`。
+- `macos/` 已加入根 `.gitignore`：它自带 `.git`，嵌进 `opendisplay-harmony` 会变成不可提交的子仓库。
+- 工程配置 `project.yml`（XcodeGen），三个 target：`OpenSidecarMac`（发送端）/ `OpenSidecarMacReceiver` / `OpenSidecariOS`；Mac 端 20 个 Swift 文件，`MacSender.swift` 3269 行。
+
+### 31.2 按计划做的第一项：hdc 传输分支
+
+计划来源是 8.4 与 issue #148：鸿蒙设备的 HDC（`12d1:5000`）既不说 usbmuxd 的 plist，也不响应 AOA 的 51/52/53，官方两条 USB 路径都不覆盖；正解是在 Mac 端加一条 hdc 分支，把 `hdc fport` 的 loopback 端口直接交给 `MacSender`。PR #129（ADB 支持，OPEN）是同一形状的现成模板：新增一个 `Mac/Adb.swift` + 改 `OpenSidecarMacApp.swift` 接线。
+
+**新增 `Mac/Hdc.swift`**（对标 `Adb.swift`）：
+- `Hdc.executableURL()`：`DEVECO_SDK_HOME`/`HOS_SDK_HOME`/`OHOS_SDK_HOME` → `default/openharmony/toolchains/hdc`、DevEco 固定路径 `/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc`、`~/Library/Huawei/Sdk/...`、PATH、Homebrew 两处；GUI app 不继承登录 shell 的 PATH，必须自己找。
+- `parseTargets`：`hdc list targets -v` 实测格式 `<key>\t<USB|TCP>\t<Connected|Offline>\t<host>\t<hdc>`，跳过 `[Empty]`/`[Fail]` 行。
+- `parseForwards`：`hdc fport ls` 每行 `tcp:<local> tcp:9000 [Forward]`，空表是 `[Empty]`。
+- **与 adb 的关键差异**：hdc 没有 `tcp:0` 自动分配。改为自己 `socket()/bind(127.0.0.1:0)/getsockname()` 拿端口再释放，然后 `hdc -t <key> fport tcp:<port> tcp:9000`；释放到 hdc 接管之间的竞态由 watcher 下一轮重试兜底。
+- `HdcDeviceWatcher`：2s 轮询（hdc 无插拔通知 API），每设备持有一个自有 forward，退出时 `fport rm` 回收；记住上次端口，短暂掉线重连沿用同一 loopback 端点。
+
+**改 `Mac/OpenSidecarMacApp.swift`**（接线，逐处对齐 PR #129）：
+- `ConnectionTarget` 加 `.hdc(serial:localPort:)`，`sessionID = "hdc:<key>"`；`DeviceSession.onHDC` 让传输标签显示 `HDC`。
+- `SenderController` 加 `hdcDevices` / `hdcAvailable` / `hdcWatcher`，`applicationWillTerminate` → `shutdown()` 停 watcher 并清 forward。
+- `autoConnect()` 对 `device.ready` 的设备自动连（`usbDisabled` 复用同一份退出名单，与 ADB 版一致）；`activeSession(coveringHDC:)`、`sameDevice(_:HdcDevice)`、`cabled()`、`dedupeSessions()`、`label(for:)`、`disconnect()` 全部加 `.hdc` 分支。
+- `connect(to:)` 把 `.hdc` 翻成 `.tcp(.hostPort("127.0.0.1", localPort))` —— 上层 hello/welcome/streamConfig/HEVC 一字不改，USB 只换底层管道（8.4 的归一结论）。
+- `DeviceEntry` 加 `hdcTarget`，`preferredTarget` 顺序 `USB → HDC → WiFi`，设备行显示 `HDC` 徽标；找不到 hdc 时列表下方提示装 DevEco Studio。
+
+### 31.3 验证（诚实边界）
+
+- `swiftc -parse Mac/*.swift Shared/*.swift` **通过**（语法层）。
+- **本机没有 Xcode**：`xcode-select -p` 指向 `/Library/Developer/CommandLineTools`，`/Applications` 下无 `Xcode.app`，`xcodebuild` 直接拒绝执行；`swiftc -typecheck` 也被这套 CLT 工具链的 `-target-arch-variant` 报错挡住。**因此未做编译、未跑单测、未真机联调**。类型层错误（如 switch 穷尽性）只能等 Xcode 装好后第一次构建暴露。
+- 代码改动时间戳：`Hdc.swift` 新建；`OpenSidecarMacApp.swift` 9 处接线；根 `.gitignore` 加 `macos/`。
+
+### 31.4 下一步（需要 Xcode）
+
+1. App Store 装 Xcode（≥ 15，`deploymentTarget 14.0`），`sudo xcode-select -s /Applications/Xcode.app`。
+2. `brew install xcodegen` → 在 `macos/` 执行 `xcodegen generate` → 打开 `OpenSidecar.xcodeproj`，先 `xcodebuild -scheme OpenSidecarMac build` 过编译。
+3. 真机验：鸿蒙设备插线 → `hdc list targets -v` 为 `Connected` → 自动出现 `HDC` 行并连上 → Mac 建虚拟显示器、出画面；拔线后 forward 回收，重插沿用原端口。
+4. 已知待验风险：hdc 3.2.0f 在设备 `Offline` 时 `fport` 直接 `[Fail]`（已实测），watcher 需等下一轮；多设备同时插时 `fport` 是否按 `-t` 隔离仍需实测；`hdc fport rm` 在设备离线时是否需要省略 `-t`（代码已做回退）。
+
+## 三十二、先验证再改码：pv3 链路探针与 `-host/-port` 排水口（2026-12-10 15:20）
+
+第 31 节写完发现一个方法论问题：`Hdc.swift` 是在「hdc 隧道能不能承载 HEVC 60fps」**还没有任何数据**的前提下写的。吞吐不达标，那 350 行 Swift 就是白写；达标，它才只是工程活。所以先补齐验证手段，把「写不写 Swift」变成数据驱动的决定。
+
+### 32.1 概念校正：hdc 是第三条**发现与桥接**路径，不是第三种协议
+
+现役两条 USB 路径都在解决同一件事——把设备上的 TCP :9000 搬到 Mac 的 loopback：
+
+| 路径 | 机制 | 归一到 |
+|---|---|---|
+| iOS | usbmuxd 的 plist 协议，`Connect` 返回后同一 socket 变成透明字节管道 | `SenderTransport.usb(udid, port)` |
+| Android | AOA，`51/52/53` 走 bulk 端点（PR #129） | `SenderTransport.accessory(serial)` |
+| **HarmonyOS** | **`hdc fport` 把设备 :9000 映到 Mac 的 localhost 端口** | **直接是 `.tcp(.hostPort)`** |
+
+hdc 能「原样复用」不是因为协议像，而是因为它**把设备端口映射成本机 TCP 端口**，于是 Mac 发送端里那条本来就存在的 `.tcp(...)` 分支拿来即用，`hello` / `welcome` / `streamConfig` / HEVC 推流 / 触控回传一个字节都不用改。macOS 上没有 RNDIS 驱动，所以「让 Mac 直接当 USB 网卡」这条路不存在——这也是为什么必须是第三条桥接，而不是换个协议。
+
+### 32.2 零改动验证：`-host/-port` 是一条完整接线的排水口
+
+`macos/Mac/OpenSidecarMacApp.swift` 里早就有手动 TCP 端点入口，注释写得很直白（238–241 行）：
+
+```swift
+// `-host x.x.x.x` / `-port n` bypass usbmuxd with a manual TCP endpoint
+// (debugging escape hatch, e.g. an iproxy or SSH tunnel).
+@Published var host = UserDefaults.standard.string(forKey: "host") ?? "127.0.0.1"
+@Published var port = UserDefaults.standard.string(forKey: "port") ?? "9000"
+```
+
+它不是死代码：
+
+| 位置 | 行为 |
+|---|---|
+| 523–531 行 `autoConnect()` | 启动时只要 `UserDefaults` 里有 `host` 就去拨 `.usb(udid: nil)` |
+| 819–822 行 `connect(to:)` | `udid == nil` 且有 `host` → `transport = .tcp(.hostPort(host, port))`，绕开 usbmuxd |
+| 737 行 `label(for:)` | 设备行显示 `Manual (127.0.0.1:9000)` |
+
+这条通道本来是给 iproxy / SSH 隧道留的，**形态恰好就是 HDC 需要的**。所以 USB 链路今天就能验，零 Swift 改动：
+
+```bash
+# 1) 把设备 :9000 映到本机 :9000（-t 指定设备；多设备必须带）
+hdc -t 4VF0225722012322 fport tcp:9000 tcp:9000
+
+# 2) 带参数启动 App，它会拨本机 9000
+open -a OpenDisplay --args -host 127.0.0.1 -port 9000
+```
+
+两个必须知道的细节：
+
+- `-host/-port` 走的是 **NSArgumentDomain**（`UserDefaults.standard` 的命令行域），**只在本次启动有效，不写盘**。下次不带参数启动就回到 mDNS/USB 自动发现，不需要手动清理。
+- 设备上必须先有接收端在监听：接收端是**监听方、也是先发 `hello` 的一方**（第五节踩坑第 1 条）。设备上没开 App，隧道通但 hello 永远不来，症状是 `watchdog: nothing from the phone for > 5s`。
+- `hdc list targets -v` 显示 `Offline` 时 `fport` 直接 `[Fail]`（已实测），此时先解决调试授权/数据线，不要怀疑脚本。
+
+顺带说明：#129 里那个「manual IP:port」输入框，做的其实是把这条只存在于命令行参数的通道搬到 UI 上——功能早就有了，只是没人能发现。
+
+### 32.3 探针：`tools/pv3-probe.cjs`
+
+`tests/` 里那套是离线单测（`run.sh` 编译 `TouchGestures`/`FrameTelemetry` 真身再断言），不碰网络。链路验证另起一个 Node 脚本，`tests/` 的风格，零依赖，不需要 ffmpeg：
+
+```
+node tools/pv3-probe.cjs --hdc                            # 握手 + 观察 ping 节奏
+node tools/pv3-probe.cjs --hdc --flood                    # 再压隧道上限
+node tools/pv3-probe.cjs --hdc --mbps 40 --seconds 20     # 定速：验证 40 Mbps 能不能稳住
+node tools/pv3-probe.cjs --local 9100                     # 端点已经存在，只测它
+node tools/pv3-probe.cjs --hdc --keep                     # 保留 forward，打印交给真 App 的命令
+node tools/pv3-probe.cjs --hdc --json                     # 机器可读，存基线用
+```
+
+它扮演 **sender**：自己找 hdc（与 `Hdc.swift` 同序：`DEVECO_SDK_HOME` → DevEco 固定路径 → `~/Library/Huawei/Sdk` → PATH → Homebrew）、列 target、自己 `bind(127.0.0.1:0)` 取端口建 `fport`、拨号、收 `hello`、回 `welcome` + `streamConfig`、收到 `ping` 立刻回 `pong`，退出时 `fport rm` 回收（`--keep` 除外）。
+
+**吞吐负载是安全的**：填 `0xAB` 的定长帧，不含 `00 00 00 01`，接收端 `stripFrame()` 找不到起始码就把整帧丢掉，**不进解码器、不上屏**；同时 `lastBytesAt` 被刷新，5 秒 liveness watchdog 反而不会误杀。所以可以放心压，不用摆一台能解码的设备在旁边。
+
+实测输出（假接收端自测，验证脚本逻辑）：
+
+```
+握手    26 ms 内收到 hello
+        id=fake-0001 pv=3 device=HarmonyOS
+        panel=1276x2848 @2.975 cursorPort=9001 caps=hevc 1276x2848@60
+        吞吐 15.2 MB / 3.04 s = 40.0 Mbps
+        背压 drain 占 0%，单次最长 0 ms
+        配速等待占 97.9%（越高说明这条通道越轻松地吃下 40 Mbps）
+```
+
+### 32.4 判读标准（对着 `StreamConfiguration.swift` 的码率定）
+
+| 预设 | 目标码率 | 隧道要求 |
+|---|---|---|
+| Best | 18 Mbps | ≥ 36 Mbps 且背压 < 10%，才有余量吃 I 帧峰值 |
+| Balanced | 10 Mbps | ≥ 20 Mbps |
+| Fast | 6 Mbps | ≥ 12 Mbps |
+
+三个指标一起看，别只看吞吐：
+
+1. **吞吐**：`--flood` 的上限值。低于 18 Mbps 直接判死，别浪费几天改 Swift。
+2. **背压**（`drain` 占比 / 单次最长）：>20% 或单次 >50 ms，说明隧道在限速，sender 会攒帧，端到端延迟会抖——吞吐够也会卡顿。
+3. **控制面**（洪水期 `ping` 最大间隔）：>1s 说明推流把控制通道挤住了，触控/光标回传会一起卡。这一项是 hdc 「封装 + 单队列」最可能暴露的地方。
+
+### 32.5 要不要改源码：取决于目标，不取决于技术
+
+| 目标 | 结论 |
+|---|---|
+| 只自己用 / 小范围用 | **不改**。`hdc fport` + `-host/-port` 两条命令，包成 shell 脚本或 LaunchAgent 即可 |
+| 要别人也能用 | **得改**。不能要求每个用户开终端跑 hdc 再带参数启动 App——这正是 #148 提的 `Mac/Hdc.swift`（31.2 已写） |
+| 要合进上游 | **得改，且要等维护者表态**。#129（ADB）仍 OPEN，#131 在动同一批代码 |
+
+撞车面是真实的：`connect` / `disconnect` / `ConnectionTarget` / `DeviceEntry` 这四处，#129 和 #131 都在改，谁后合谁 rebase。所以本地这版 `Hdc.swift` 先当**私有分支**用；真去上游提 PR 时，review 成本大概率高于代码本身。
+
+### 32.6 顺序
+
+先跑 32.2 两条命令 + 32.3 探针，拿数据：
+
+- 吞吐达标 → `Hdc.swift` 继续（装 Xcode 过编译 → 真机联调，见 31.4）；
+- 吞吐不达标 → **撤掉 `Hdc.swift`**，退回 WiFi，并把实测数字写进 #148 的回复里，别让维护者以为这条路没人试过。
+
+### 32.7 真机实测（MAT `4VF0225722012322`，2026-12-10 14:52）
+
+设备 `Connected`、接收端在设备上开着（`com.opendisplay.harmonypoc`，9000 LISTEN）。探针跑通了完整 pv3 握手，`hello` 与 mDNS TXT 的 id 一致。
+
+| 项目 | 实测 |
+|---|---|
+| `hello` | `id=0b9f3b39-a347-402c-a240-c3823b94c986`、`pv=3`、`device=HarmonyOS`、`panel=2848x1276 @2.975`、`cursorPort=9001`、`caps=hevc 2848x1276@60` |
+| 独占设备时握手 | **18 ms**（TCP 建立 17 ms + hello 1 ms） |
+| App 正在会话时另开 forward | **3032 ms**（见下面第 1 条：这是抢占，不是隧道慢） |
+| 隧道上限（`--flood` 15 s） | **185.1 Mbps**（347.3 MB / 15.01 s） |
+| 40 Mbps 定速 20 s | 40.0 Mbps，drain **0%**，write p50 0.47 / p95 0.73 / max 1.27 ms，ping 2.05 s |
+| 60 Mbps 定速 15 s | 60.0 Mbps，drain **0%**，write p50 0.43 / p95 0.73 / max 16.6 ms，ping 2.2 s |
+| 空闲 ping 节奏 | **2000 ms**，中位与最长都是 2000（接收端定时器很准） |
+
+**结论：hdc 隧道不是瓶颈。** 定速 40 Mbps 与 60 Mbps 都是零背压、控制面不被挤压，相当于 Best(18 Mbps) 的 2.2–3.3 倍余量；上限 185 Mbps 约为 Best 的 10×。HEVC 60fps 的真实码率连隧道的一半都吃不满。
+
+三条必须记住的副作用：
+
+1. **探针与 App 不能同时占同一台设备的 :9000**。独占时握手 18 ms；App 正在会话时再插一条 forward，新连接的 TCP 建立要 **3032 ms**（约 3 s，像是 hdc/接收端在等旧会话让位）。第一版文档把这条记成「冷 forward 要 3 秒」，是被这个抢占误导了——用 App 自测：建 forward 到 `connection ready` 只有 **102 ms**（15:04:31.946 → 32.047、15:05:57.606 → 57.708 两次都是）。所以 Mac 端不需要什么「预热 forward」的特殊处理，watcher 常驻即可。
+2. **收尾必须是 FIN，不能 RST**。压测用 `socket.destroy()`（RST）退出后，接收端再接受新连接就发不出 hello，永久卡在「等待电脑连接」，只能重启 App。设备 hilog 证据：`NETSTACK: [socket_exec.cpp:2107] not find clientId` / `client fd is invalid`。改成 `socket.end()` + 等接收端消化完缓冲后，连续 6 轮新 forward 全部正常。**这是接收端（鸿蒙侧）的健壮性缺陷**：连接异常断开时没有清 clientId，也没有对新 accept 兜底重发 hello。暂定规避是发送端优雅关闭。
+3. **上限压测会挤死控制面**：185 Mbps 不限速时 ping 间隔被拉到 9.4 s、单次 write 阻塞 102.9 ms。这只说明「塞满会排队」，不代表 18–60 Mbps 有问题——定速实测已经排除。
+
+判据修正：接收端的 ping 是**固定 2 s 节奏**，所以「控制面被挤住」要按基线倍数判（> 1.8× 且 > 3.5 s），不能按 >1 s 的绝对值判，否则 2.0 s 的正常间隔会被误报。
+
+### 32.8 分发：用户必须装 DevEco 吗？
+
+不必。DevEco Studio 只是一个 10 GB 的发行载体，hdc 本身是自包含的：
+
+| 事实 | 值 |
+|---|---|
+| `hdc` 二进制 | **6.1 MB**，`Ver: 3.2.0f`，Mach-O **arm64 only**（这套 SDK 里没有 x86_64 切片） |
+| 依赖 | 只有同目录的 `libusb_shared.dylib`（**188 KB**，LGPL-2.1）+ 系统 `libc++`/`libSystem` |
+| 签名 | Huawei `TeamIdentifier=TZEA3TN37Q`，hardened runtime（`flags=0x10000`），无额外 entitlement |
+| 设备侧 | `hdcd` 是 HarmonyOS 内置守护进程，**用户在设备上不需要装任何东西** |
+| 许可 | hdc 随 OpenHarmony 以 Apache-2.0 分发；`toolchains/NOTICE.txt` 只额外声明 libusb(LGPL-2.1) 和 libxml2 |
+
+所以三档：
+
+| 方案 | 用户成本 | 我们要做的 |
+|---|---|---|
+| **A. 打包进 App**（推荐） | 零安装 | `hdc` + `libusb_shared.dylib` 放进 `Contents/Resources/bin/`（共 **6.3 MB**），`Hdc.executableURL()` 先查 bundle 内，再退回 DevEco/PATH；两者都签名（LGPL 动态链接合规 = 独立 dylib 可替换 + 附许可文本） |
+| B. 检测已装 DevEco | 装 10 GB IDE | 就是 31.2 的现状：找到就用，找不到提示装 DevEco |
+| C. 不打包也不引导 | 要用户自己开终端 | 只适合 32.5 里「自己用」那一档 |
+
+打包的两个硬约束：**arm64 only**（Intel Mac 得另找 x86_64 的 hdc，或干脆不支持）；**每次改 SDK 版本都要重打包并重签**（hdc 与设备端 `hdcd` 的协议版本要匹配，3.2.0f 对 HarmonyOS 6.x 已验证）。
+
+## 三十三、不装 Xcode 也能构建，并且真机跑通了（2026-12-10 15:06）
+
+目标是「纯本地客户端、不上架」，所以先问了一句：非要装 Xcode 吗？实测答案：**不需要**。Xcode 提供的是便利，不是能力。
+
+### 33.1 免 Xcode 的构建路径
+
+```bash
+macos/tools/no-xcode/build.sh          # 构建 + ad-hoc 签名
+macos/tools/no-xcode/build.sh --open   # 构建完直接启动
+```
+
+产物 `macos/build/OpenDisplay Dev.app`，脚本做的事只有四步：`swiftc` 编 Sparkle 存根 → `swiftc` 编全部源文件 → 手写 `Info.plist` 组 bundle → `codesign --force --sign -`。`codesign`、`swiftc` 都在 Command Line Tools 里，`xcodegen`/`xcodebuild`/`actool`/XCTest 一个都不需要。
+
+三个必须知道的坑：
+
+1. **必须显式指定 SDK**。本机 Swift 6.3.3 的默认 target 是 `arm64-apple-macosx28.0`，而机器上最高 SDK 只到 27.0。用默认或 27.0 时，连 `import SwiftUI` 都解析不出 `App`/`Scene`（报 `cannot find type 'App' in scope`），还满屏 `unknown argument: '-target-arch-variant'`。实测唯一可用组合是 **`-sdk .../MacOSX26.5.sdk -target arm64-apple-macosx14.0`**。这不是「没装 Xcode」的问题，是这套 CLT 自带的版本错配；装 Xcode 只是顺便把这套 SDK 换掉。
+2. **Sparkle 要用存根替换**。上游走 SPM 依赖 Sparkle 2.x（自动更新）。本地私有构建不需要更新，`macos/tools/no-xcode/SparkleStub.swift` 提供 5 个用到的符号（`SPUStandardUpdaterController` / `SPUUpdater` / `canCheckForUpdates` / `checkForUpdates` / `automaticallyChecksForUpdates`），静态链进 App。要发正式版时删掉它，换回官方 framework。
+3. **`-Xlinker -undefined -Xlinker dynamic_lookup` 不能省**。`CGVirtualDisplayPrivate.h` 声明的私有类不在任何可链接框架里，必须留到运行时解析。
+
+顺带把第 31 节悬着的验证补上了：**整工程 `swiftc -typecheck` 通过（RC=0）**，只剩上游自带的 Swift 6 `SendableClosureCaptures` 警告。这说明 31.2 那 9 处 hdc 接线（含 `ConnectionTarget` 三个 case 的 switch 穷尽性）类型层面是干净的，不是「等 Xcode 再看」。
+
+### 33.2 真机跑通（自建 App，非官方 App）
+
+```
+[15:05:57.431] USB device attached: "HDC Device" (12d1:5000)
+[15:05:57.606] hdc forward: 4VF0225722012322 tcp:60531 -> tcp:9000
+[15:05:57.708] connection ready to 4VF0225722012322
+[15:05:57.708] connection path to 4VF0225722012322: lo0 wired=false direct=false
+[15:05:57.723] cursor channel ready: udp 127.0.0.1:9001
+[15:05:57.823] hardware HEVC encoder: available
+```
+
+USB 插线 → 自动发现 `HDC Device` → 建 forward → 102 ms 连上 → 硬件 HEVC 编码器可用。**hdc 这条传输在真气跑的 App 里成立了**，不只是探针里成立。bundle id 用 `com.peetzweg.opensidecar.mac.debug`、日志落 `~/Library/Logs/OpenDisplay Dev/`，不会顶掉官方 `OpenDisplay.app` 的屏幕录制授权。
+
+还差一步才能出画面：**屏幕录制授权**（系统设置 → 隐私与安全性 → 屏幕录制 → 勾 OpenDisplay Dev → 重启 App）。这是 macOS 对任何新签名二进制的硬要求，与 Xcode 无关。
+
+### 33.3 跑起来才暴露的 bug：`parseForwards` 认不出真实格式
+
+第一版 `Hdc.swift` 按「`tcp:9000 tcp:9000 [Forward]`」两列解析，实际 `hdc fport ls` 是**带序列号前缀**的：
+
+```
+4VF0225722012322    tcp:59697 tcp:9000    [Forward]
+```
+
+于是解析结果永远是空数组 → watcher 每 2 s 认为「这个设备还没有 forward」→ **每 2 秒新建一条**，10 秒堆出 10 条僵尸映射（`hdc fport ls` 实测 10 行）。改成「按空白切分后取 port 形状的字段」，重建后稳定在 **1 条**，12 秒内不再增长。
+
+这个 bug 26.5 秒就能修，但它证明了一件事：**类型检查通过 ≠ 能用**。第 31 节那种「只 parse 过语法」的状态不能当作交付。
+
+### 33.4 现有构建的已知缺口
+
+| 缺口 | 影响 | 补法 |
+|---|---|---|
+| 无图标资源 | Dock/菜单栏没有自定义图标（用系统符号） | 装 `actool` 的前提就是 Xcode；或改用 `.icns` 手工塞进 bundle |
+| Sparkle 存根 | 「检查更新」点了没反应 | 换官方 framework（SPM 或预编译包） |
+| ad-hoc 签名 | 每次重新构建都要重新授屏幕录制 | 本地开发正常；正式版用 Developer ID + 公证 |
+| 无调试器 | 只能看 `~/Library/Logs` 与 `lldb` 命令行 | 需要断点调试时再装 Xcode |
+
+### 33.5 Intel 支持：官方支持，我们暂时不行
+
+| 事实 | 结论 |
+|---|---|
+| 官方 `OpenDisplay.app` 是 **universal（x86_64 + arm64）**，`LSMinimumSystemVersion 14.0` | 上游**支持** Intel，这点和「官方不支持」的猜测相反 |
+| 我们打包的 `hdc` 只有 **arm64**（这套 DevEco 的 SDK 无 x86_64 切片） | Intel Mac 上 HDC 路径不可用 |
+| `hdcAvailable == false` 时 UI 已有提示 | Intel 用户不会崩，只是没有 USB，退 WiFi |
+
+所以：**先 arm64**（用户环境一致、hdc 已验证）；Intel 以后再补——补法是从 Intel 版 DevEco 取 x86_64 的 `hdc`（或从 OpenHarmony 源码编），然后把两个切片 `lipo` 成 universal，`Hdc.executableURL()` 不用改。
+
+
+
+
+## 三十四、不装 Xcode 的完整开发闭环（2026-12-10 15:22）
+
+上一节证明了「能编能跑」，这一节把剩下四件被说成「只有 Xcode 能做」的事逐条做掉，
+并划清「本地脚手架」和「要合回上游的东西」的边界。
+
+### 34.1 单测：246 个全过，没用 XCTest
+
+命令行工具链的 SDK 里**确实没有** `XCTest.framework`（`MacOSX26.5.sdk/System/Library/Frameworks`
+下没有这个目录），所以 `import XCTest` 必然失败。做法是造一个**同名模块**顶上去：
+
+- `tools/no-xcode/XCTestShim.swift` 编成模块名 `XCTest`，测试文件里的 `import XCTest` 就解析到它
+- `tools/no-xcode/gen-tests.py` 静态扫 `MacTests/*.swift` 里的 `final class X: XCTestCase` 与
+  `func testY()`，生成清单（真 XCTest 靠运行时反射，没有 XCTest 只能静态生成）
+- `tools/no-xcode/TestRunner.swift` 按 类级 `setUp()` → `setUp()` → `setUpWithError()` → 测试 →
+  `tearDownWithError()` 的顺序跑，抓 `XCTSkip` 记跳过
+
+```bash
+macos/tools/no-xcode/run-tests.sh              # 全部
+macos/tools/no-xcode/run-tests.sh Encoder      # 只跑名字含 Encoder 的
+```
+
+实测：`✅ 通过 246 / 失败 0 / 跳过 0 —— 共 246 个，3.35s`（25 个测试类、20 个文件）。
+
+三个必须知道的差异：
+
+1. **要带 `-D DEBUG`**。`VideoEncoder` 的 `sessionForTesting` / `specificationsForTesting` 在
+   `#if DEBUG` 里，不定义就找不到；上游 Xcode 的 Debug 配置本来就定义了。
+2. **要带 `-enable-testing`**，并且把被测源码直接编进来（上游 test target 是 hostless，
+   `TEST_HOST` 为空，源码是编进 bundle 的），所以这里不需要 `@testable import`。
+3. **不是真 XCTest**：并行执行、`measure {}`、UI 测试、`XCTNSNotificationExpectation` 都没有。
+   断言语义按 XCTest 写，但性能测量这类别指望。上游 CI 用真 XCTest，这里只做本地快筛。
+
+### 34.2 图标：直接用上游素材，`iconutil` 只负责打包
+
+`actool` 属于「素材目录编译」，确实在 Xcode 里。但 `.icns` 本身只是一个容器，
+系统的 `iconutil` 就能打。**图标本身不画**，唯一来源是上游已经放进仓库的设计资源：
+
+| 变体 | 素材目录 | 对应构建 |
+|---|---|---|
+| `AppIcon` | `macos/Mac/Assets.xcassets/AppIcon.appiconset/` | Release（彩色双屏笑脸） |
+| `AppIcon-Dev` | `macos/Mac/Assets.xcassets/AppIcon-Dev.appiconset/` | Debug（灰度反色，Dock 里一眼区分） |
+
+这个映射照抄上游 `project.yml`：`ASSETCATALOG_COMPILER_APPICON_NAME` 在 `Debug`
+配置下被覆盖为 `AppIcon-Dev`，其余用 `AppIcon`，注释写的是
+"Colour-inverted icon so the dev build is obvious in the Dock, cmd-tab and permission lists"。
+
+```bash
+macos/tools/no-xcode/make-icon.sh              # dev 构建：AppIcon-Dev（默认）
+macos/tools/no-xcode/make-icon.sh --release    # 正式构建：AppIcon
+macos/tools/no-xcode/make-icon.sh              # 产出 macos/build/Icon.icns（167 KB）
+```
+
+脚本按 `Contents.json` 的映射把 7 张官方 PNG 铺到 10 个 icns 槽位，再
+`iconutil -c icns`。素材缺任何一张、或 `icon_1024.png` 不是 1024×1024，**直接失败退出**，
+不会自己生成替代图标。`build.sh` 每次构建都重新跑一遍，再把 `Icon.icns` 塞进
+`Contents/Resources/` 并写 `CFBundleIconFile=Icon` —— 这样 `build/` 里不可能残留
+一张来源不明的旧图标。
+
+> 曾经在这一步手绘过一个「显示器 + 手机」的通用图标，跟 OpenDisplay 的双屏笑脸毫无关系。
+> 项目里本来就有官方素材，绕开它自造纯属多余，相关绘图代码已删除。
+
+
+### 34.3 调试与性能：`lldb` + `sample` / `heap` / `leaks`，都在系统里
+
+`lldb` 在 `/Library/Developer/CommandLineTools/usr/bin/lldb`，不需要 Xcode。
+但直接 `lldb -p` 会失败：
+
+```
+error: attach failed: attach failed (Not allowed to attach to process...)
+```
+
+这是 **hardened runtime** 在拒 `task_for_pid`，跟缺 Xcode 无关。`build.sh` 现在会基于上游
+entitlements 生成一份本地 `build/dev.entitlements` 并加上
+`com.apple.security.get-task-allow = true`（只影响本地构建，上游 release 不加），
+之后：
+
+```bash
+lldb -b -p $(pgrep -f "OpenDisplay Dev.app/Contents/MacOS/OpenDisplay") \
+     -o "thread list" -o "detach" -o quit
+```
+
+采样和内存三件套全部实测可用，等价于 Instruments 的常用面板：
+
+| 需求 | 命令 | 实测 |
+|---|---|---|
+| Time Profiler 式快照 | `sample <pid> 2` | 正常出调用栈 |
+| 内存分布 | `heap <pid>` | 正常 |
+| 泄漏 | `leaks <pid>` | 正常 |
+| 卡顿/挂起 | `spindump <pid>` 或 `sample` | 系统自带 |
+
+### 34.4 签名：本地自签，只为「不要每次重建都重新授权」
+
+ad-hoc 签名（`codesign --sign -`）的 designated requirement 是 **cdhash**：
+
+```
+# ad-hoc
+designated => cdhash H"17e4146605b4179c52e2ebf35ae90dc5b7eee639"
+# 上游 Developer ID
+designated => anchor apple generic and identifier "com.peetzweg.opensidecar.mac" and ...
+```
+
+cdhash 每次重建都变，所以 TCC 里「屏幕录制」的授权立刻作废 —— 这才是「勾了还是没画面 / 每次都要重勾」的根因。
+
+`tools/no-xcode/setup-local-signing.sh` 用一个**独立的钥匙串文件**（`macos/.local-signing/`，
+不是你登录钥匙串，也不存任何 App 凭据）生成自签证书，之后：
+
+```bash
+macos/tools/no-xcode/build.sh --stable-id
+```
+
+DR 变成 `identifier "com.peetzweg.opensidecar.mac.debug" and certificate leaf = H"417649d6..."`
+—— 实测两次重建**完全一致**，屏幕录制授权得以保留。
+
+两个关键细节，踩过才知道：
+
+- **PKCS12 要 `-legacy`**。OpenSSL 3 默认的 MAC 算法 macOS 的 `security import` 不认，
+  报 `MAC verification failed during PKCS12 import (wrong password?)`，跟密码无关。
+- **自签证书不受信任，`find-identity -p codesigning` 会是 0 个**。这时直接用证书
+  SHA-1 作为 `--sign` 的值 + `--keychain` 指定文件即可，**不需要**把钥匙串加进用户搜索列表
+  （加了会污染 `security list-keychains`）。
+
+本地默认仍是 ad-hoc；`--stable-id` 是可选项。切回 ad-hoc 会让那份授权失效，
+清旧记录用 `tccutil reset ScreenCapture com.peetzweg.opensidecar.mac.debug`。
+
+### 34.5 公证：本地开发不需要，这是分发问题不是开发问题
+
+`notarization` 只在「把 App 发给别人下载」时才有意义 —— Gatekeeper 检查的是
+**quarantine 属性**。本地构建出来的 bundle 没有这个属性，所以直接双击就能开。
+`build.sh` 末尾还会 `xattr -cr` 兜一下。等真要分发时，签名和公证都必须是
+**上游维护者的 Developer ID（FCL75KKM67）**，本地自签永远代替不了，也不该代替。
+
+### 34.6 边界：什么进分支，什么留本地
+
+`macos/` 是自己 `git clone` 下来的上游仓库，所以用 **`.git/info/exclude`**（只对这份 clone 生效、
+永不提交）而不是改上游 `.gitignore`：
+
+```
+tools/no-xcode/
+build/
+.local-signing/
+```
+
+于是 `git status` 永远只显示真正的功能改动：
+
+```
+hdc-transport 分支：
+ M Mac/OpenSidecarMacApp.swift   +166 −15
+?? Mac/Hdc.swift                 +353
+```
+
+已提交到 `hdc-transport` 分支（`d4ee85a`），**`main` 仍停在 `85644ad`（= origin/main）**，
+随时 `git fetch && git rebase origin/main` 干净重放。要提 PR 时：
+
+```bash
+cd macos
+git fetch origin && git rebase origin/main
+git push <你的 fork> hdc-transport
+```
+
+回并时会撞车的文件只有 `connect/disconnect/ConnectionTarget/DeviceEntry`
+（#129 ADB、#131 同改这批），和本次改动面一致 —— 这也是为什么把改动收在这两个文件里，
+而不是顺手去动 `project.yml`、图标、测试目录。
+
+### 34.7 为什么不装 Xcode 也行：一句话
+
+`swiftc`、`codesign`、`lldb`、`iconutil`、`sample`、`plutil`、`PlistBuddy` 全在系统或命令行工具链里。
+Xcode 提供的是便利（IDE、actool、XCTest 运行时、Instruments UI），不是能力。
+
+唯一必须注意的**坑**：本机 `swiftc` 来自 swiftly 装的 swift.org 工具链（6.3.3），
+默认 target 是 `macosx28.0`，而系统 SDK 最高 27.0；且 `MacOSX27.0.sdk` / `MacOSX.sdk`
+**是坏的**（`import SwiftUI` 解析不出 `App`/`Scene`，只会刷
+`unknown argument: '-target-arch-variant'`）。更坑的是：**这个工具链报几十个 error 时退出码还是 0**。
+
+所以 `tools/no-xcode/env.sh` 的 SDK 探测**不能看 `$?`**，必须抓输出里的 `error:`：
+
+```sh
+_out="$(swiftc -typecheck -swift-version 5 -sdk "$sdk" -target "$target" probe.swift 2>&1)"
+[ $? -eq 0 ] || return 1
+case "$_out" in *error:*) return 1 ;; esac
+```
+
+实测能干净解析 SwiftUI 的只有 `MacOSX26.5.sdk` 与 `MacOSX26.sdk`，脚本从高版本往下试、取第一个能用的。
+## 三十五、打 DMG 安装包（2026-12-10 15:37）
+
+### 35.1 一条命令
+
+```bash
+macos/tools/no-xcode/package-dmg.sh --build --stable-id
+# 产物：macos/build/dmg/OpenDisplay-Dev-1.32.0-arm64.dmg（1.2 MB）
+```
+
+参数：`--build` 先重建、`--stable-id` 用本地自签身份（屏幕录制授权跨重建保留）、
+`--open` 打完挂载、`--force` 覆盖同版本旧包。不带 `--force` 时同版本已存在会直接拒绝 ——
+一个版本号只对应一份安装包，出问题才追得到是哪个构建。
+
+### 35.2 布局不用 Finder 自动化，用 dmgbuild 直接写 .DS_Store
+
+参考项目 `NetDiskMount` 是把 Finder 排好的 `.DS_Store` 存成快照复用；它注释里那句
+「Finder automation needs a macOS TCC grant that no headless CI machine can ever obtain」
+在这台机器上是实测成立的：
+
+```
+$ osascript -e 'tell application "Finder" to get name of startup disk'
+execution error: … 发生权限违例。 (-10004)
+```
+
+所以这里换一条路：`dmgbuild`（pip 包）直接构造 `.DS_Store`，不碰 Finder、不要授权，
+布局是确定性的。它装在 `tools/no-xcode/.venv`（首次运行自动创建），不进仓库。
+
+窗口参数与 `macos/build/dmg-background.png` 严格对齐：
+
+| 项 | 值 |
+|---|---|
+| 窗口 | `((140, 170), (640, 380))` |
+| 背景图 | 640×380 px / 72 dpi（1:1，避免 Retina 上被放大一倍） |
+| 图标 | 104 px，`OpenDisplay Dev.app` 在 (160,182)，`Applications` 在 (480,182) |
+| 卷名 / 卷图标 | `OpenDisplay Dev` / 复用 `build/Icon.icns` |
+
+背景图是现画的（`make-dmg-background.swift`，AppKit + `NSBezierPath`），不是设计稿：
+标题、副标题、箭头、底注「arm64 · 本地开发构建」都按上面这套坐标算出来，改窗口尺寸不会错位。
+
+挂载后逐项复核过：
+
+```
+DS_Store: OpenDisplay Dev.app -> (160, 182)   Applications -> (480, 182)
+WindowBounds {{140,170},{640,380}}   iconSize 104   textSize 13
+背景别名: 卷名 OpenDisplay Dev  → 解析成功
+包内 App: cp 与 build/ 的可执行文件 sha256 完全一致；codesign --verify --strict 通过
+```
+
+### 35.3 验收：从 DMG 拷出来双击就能跑
+
+```
+[15:37:39.625] USB device attached: "HDC Device" (12d1:5000)
+[15:37:39.681] hdc forward: reusing 4VF0225722012322 tcp:49546 from a previous run
+[15:37:39.950] connection ready to 4VF0225722012322
+```
+
+`spctl` 会报 `source=no usable signature` —— 本地自签本来就不是 Developer ID，
+**这不是问题**：DMG 没有 quarantine 属性，双击直接开。等要真分发给别人，
+签名与公证必须归维护者的 Developer ID（FCL75KKM67），本地这套不代替、也不该代替。
+
+### 35.4 打包过程中撞出来的两个真 bug（已修，进了 `hdc-transport`）
+
+**① forward 会在设备上堆积。** 被 `pkill` 或被系统杀掉时 `stop()` 不会执行，hdc 的
+forward 表里那条规则就留下了；下次启动又 bind 一个新端口，五次启动攒出五条，
+每条都占着一个没人读的 loopback 监听。日志实证：
+
+```
+hdc forward: 49546 49895 50158 50832 52706（全部 -> tcp:9000）
+```
+
+修法：`fport ls` 解析保留 target key（否则只能知道「有一条 forward」，无法判断属不属于这台设备，
+误复用会把发送端指到别的设备）；watcher 发现同 serial 同目标端口的残留就**复用最小端口那条、
+其余删掉**。现在连开两次只有一条，且端口不变：
+
+```
+[15:34:42.965] hdc forward: reusing 4VF0225722012322 tcp:49546 from a previous run
+[15:34:42.994] hdc forward: dropped leftover tcp:50158 / 50832 / 52706
+```
+
+**② `fport rm` 只给本地端口删不掉。** 实测：
+
+```
+$ hdc -t <serial> fport rm tcp:49895
+[Fail]Remove forward ruler failed, ruler is not exist tcp:49895      ← 退出码仍是 0
+
+$ hdc -t <serial> fport rm tcp:49895 tcp:9000
+Remove forward ruler success, ruler:tcp:49895 tcp:9000
+```
+
+`Hdc.removeForward` 现在带两个端点，并且**只在实际成功后才记日志**（第一版用了 `try?`
+再无条件打「dropped」，日志说删了、表里还留着，这种假日志比不写日志更费时间）。
+
+新增 `MacTests/HdcTests.swift`（8 个用例）锁住 `fport ls` 带 key / 不带 key 两种形态、
+多设备 key 不串、`[Empty]` 与 `[Fail]` 诊断行不入设备列表。全量 **254 个测试通过**。
+
+### 35.5 为什么本地包比官方包小 1.2 MB（不是删了代码）
+
+官方 `OpenDisplay.dmg` 2,462,139 字节，本地 `OpenDisplay-Dev-*.dmg` 1,283,584。逐项拆开：
+
+| 项目 | 官方 v1.32.0 | 本地构建 | 差 |
+|---|---|---|---|
+| app 未压缩 | 5.0 MB | 3.2 MB | −1.8 MB |
+| 主二进制 | 2,130,080 B（universal x86_64+arm64，已 strip） | 3,204,720 B（仅 arm64，未 strip） | **+1.1 MB** |
+| `Contents/Frameworks/Sparkle.framework` | 2.7 MB（含 `Autoupdate.app` / `Updater.app` / `XPCServices`，2.10.1） | 无 | **−2.7 MB** |
+| 图标资源 | `AppIcon.icns` 23K + `Assets.car` 141K（actool 编译优化） | `Icon.icns` 167K（iconutil 直接封装） | 基本持平 |
+| `embedded.provisionprofile` | 16K | 无 | −16K |
+| DMG（UDZO） | 2.46 MB，压缩比 0.371 | 1.28 MB，压缩比 0.287 | −1.18 MB |
+
+**源码一行没少**：上游 `project.yml` 里 Mac target 的 `sources` 是 `Mac` + `Shared`，共 27 个
+Swift 文件；本地构建编了 28 个，多出来的是 `hdc-transport` 分支新增的 `Hdc.swift`。
+
+差额来自三处，都不是业务代码：
+
+1. **Sparkle 框架整块不在**（主因，压缩后约 1.0 MB）。它不是代码，是 SPM 依赖的预编译
+   framework；不装 Xcode 就没有 SPM 解析，`SparkleStub.swift` 以同名模块顶替。代价是
+   「检查更新」是空实现，`Info.plist` 也没有 `SUFeedURL` / `SUPublicEDKey` /
+   `SUEnableAutomaticChecks`。
+2. **主二进制反而更大**：官方 universal 双架构合计 2.13 MB 且 strip 过；本地单 arm64 但
+   保留全部符号（`nm -a` 12,150 条）。实测 `strip -x` 后 3,204,720 → 2,081,952。
+3. **图标封装方式不同**：`actool` 会把素材编成 `Assets.car` + 优化过的 icns，`iconutil`
+   只是把 PNG 塞进 icns 容器，所以单文件 167K vs 官方 164K 合计——总量打平，不算差异。
+
+现状是**有意保留**：本地私有构建不做自动更新（也避免 dev 版被官方 appcast 更新成正式版），
+所以不内嵌 Sparkle。要补齐时不需要 Xcode——Sparkle release 里有预编译 framework，
+解压进 `Contents/Frameworks`、编译加 `-F` 与 `@rpath`、连带签名即可，包会回到 2.3 MB 左右。
+要发正式版时这一块必须换回真 framework，见 34.3 的存根说明。
+
+## 三十六、插线自动连接：官方怎么做的，我们缺什么（2026-12-10 16:07）
+
+目标场景：Mac mini 当主机、没有主屏幕，手机/平板当唯一显示。用户主动打开移动端到主界面，
+**插上线就该自己连上，一次点击都不能有**。
+
+### 36.1 官方（macOS + iOS）的自动连接边界
+
+读 `Mac/OpenSidecarMacApp.swift` 的连接策略，官方是「双方 app 都开着的前提下自动」：
+
+| 场景 | 行为 | 位置 |
+|---|---|---|
+| USB 插上（usbmuxd） | 直接拨号，不等点击 | `autoConnect()` :523 / :540 |
+| 插线时正在 WiFi 串流 | 自动迁到 USB，虚拟显示器不重建、画面不闪 | `upgradeToUSB` :641 |
+| 拔线 | 自动回落到该设备的 WiFi 服务 | `failover` :655 |
+| WiFi | 只在启动后 2–12 秒窗口内重连「记住的设备」，窗口外一律手动 | :300 / :309 |
+| Android AOA | 首次必须手动点一次（拨号会切 USB 模式并打开 app），之后自动 | `connectsOnAttach` :579 |
+| 用户点过 Disconnect | 写入 `usbDisabled`，以后不再自动连 | :277 |
+
+官方**没有**做的两件事：开机自启（全仓无 `SMAppService`/`LaunchItem`/`launchd`），以及
+「iOS app 没开时被 Mac 拉起」——只有 Android AOA 拨号能打开接收端（:323-327 注释写明）。
+
+### 36.2 我们这边本来就有的
+
+- 移动端打开即注册 mDNS 并监听 9000（`harmony/.../Index.ets` 的 `autoStart`）
+- Mac 端 hdc watcher 每 2 秒轮询，设备 `Connected` 即建 forward 并拨号（`Hdc.swift`）
+
+实测（16:07:55）：App 启动 → `.604` 开始拨号 → `.607` 已连接（**3 毫秒**）→ `56.043` 虚拟显示器
+建好 → `56.703` 开始推流。两端都开着、线插着，零点击。
+
+### 36.3 两个会让无屏机器「永远连不上」的真 bug（已修，进了 `hdc-transport`）
+
+**① opt-out 被持久化。** `disconnect()` 把 `hdc:<serial>` 写进 `usbDisabled`（UserDefaults），
+下次启动照样不自动连。有屏用户点一下就能恢复，**无屏机器永远点不到**，只能去插显示器。
+修法：hdc 单独用内存态 `hdcOptOut`，重启即清空；usbmux/AOA 的持久化语义不变。
+
+**② 拔线后 session 不结束。** hdc 的连接跑在 loopback forward 上，设备消失后 hdc server 可能仍
+占着那个本地端口；而发送端 5 秒静默只会「保留 display」而不断开（`MacSender` 的 liveness 是容忍
+接收端后台/卡顿的，这个语义不能动）。于是 session 可能假装还活着，插回时
+`activeSession(coveringHDC:)` 命中「已有会话」，`autoConnect` 直接跳过 —— 表现就是**插回去再也不连，
+只能重启 App**。
+
+这里要修正一处早期的判断：当初以为真拔线**一定不会** RST，实测不是这样（见 36.5，拔线 3 秒后
+就收到 `Connection reset by peer`）。真拔线通常会 RST，session 于是走「retry 10 s」那条路；
+`HdcPresence` 是兜底，覆盖 RST 不到达的情况（hdc server 缓存了 forward、设备只是从 list 里消失
+却仍占着端口）。两者不冲突：RST 先到就由重连逻辑接管，RST 不来就由 presence 判死。
+
+修法：新增 `HdcPresence`（`Hdc.swift`），watcher 每次轮询喂一次 ready 集合，**连续两次缺席**
+（约 4 秒）才判定拔出——单次缺席可能是 `hdc kill` 后 server 重启，误判会让流白断一次。
+判定拔出即 `end(session)`，插回时 `autoConnect` 自然重建。
+
+单测 6 例（`MacTests/HdcTests.swift`）：单次缺席不算、两次判死、消失后恢复清零、同一次拔出只报一次、
+多设备互不影响、阈值生效。全量 **260 个测试通过**。
+
+### 36.4 开机自启
+
+`macos/tools/no-xcode/install-autostart.sh` 写一个 `LaunchAgent`
+（`~/Library/LaunchAgents/com.peetzweg.opensidecar.mac.debug.autostart.plist`），登录即启动，
+`KeepAlive = SuccessfulExit:false` 只做崩溃拉起（用户点 Quit 不再打扰）。
+
+不用 `SMAppService` 的原因：它注册后 macOS 13+ 会把开关放到「系统设置 → 登录项」等用户确认，
+**无屏机器没人能点**；LaunchAgent 由 launchd 直接接管，写文件即生效。
+
+```bash
+macos/tools/no-xcode/install-autostart.sh            # 安装
+macos/tools/no-xcode/install-autostart.sh --status   # 查状态
+macos/tools/no-xcode/install-autostart.sh --uninstall
+```
+
+App 路径优先 `/Applications/OpenDisplay Dev.app`（DMG 装出来的位置），找不到才用 `build/` 下的。
+
+### 36.5 拔插实测（真机，16:08:50 拔、16:08:53 插回）
+
+这次是人工拔线，不借助 `hdc kill`，所以能验证真实链路：
+
+```
+16:08:50.071  connection failed: POSIXErrorCode(rawValue: 54): Connection reset by peer
+16:08:50.074  status: Connection lost — retrying for 10s…
+16:08:51.076  status: Waiting for receiver at 4VF0225722012322…
+16:08:53.217  USB device attached: "HDC Device" (12d1:5000)
+16:08:53.567  hdc device 4VF0225722012322 gone — ending session hdc:4VF0225722012322
+16:08:57.682  hdc forward: 4VF0225722012322 tcp:58222 -> tcp:9000
+16:08:57.694  connection ready to 4VF0225722012322
+16:08:58.089  virtual display created: id=43 1424x638pt @2x
+16:08:59.269  status: Extending to HarmonyOS (2848×1276)
+```
+
+三点值得记下来：
+
+1. **真拔线会 RST**（`.071`），所以「拔了就假装连着」那个假设只在部分路径成立。`HdcPresence`
+   的价值因此从「主修复」降为「兜底」，但仍是必需的：没有它，一旦 RST 不到达就退化成必须重启。
+2. **`ending session` 确实必要**（`.567`）。它在插回的同一秒判死旧的，`autoConnect` 才可能在
+   4.5 秒后干净重建 forward —— 否则命中的是「已有会话」。
+3. **断开到恢复推流约 9 秒**，其中约 4 秒是 `HdcPresence` 的两轮判定。若想更快，只能把轮询从
+   2 s 调到 1 s，代价是 `hdc list targets` 调用翻倍（每次约 8 ms，可接受但没必要）。
+
+已知限制：`cursor channel: no ack after 3s — staying on TCP`。光标通道走 UDP 9001，而
+`hdc fport` 只转发 TCP，所以 hdc 路径上光标回落到 TCP 通道 —— 功能正常，只是没走那条优化路径。
+
+
+## 三十七、本地化：中/韩/日，跟随系统语言（2026-12-10 16:49）
+
+上游 v1.32.0 **完全没有本地化基础设施**：全仓 0 个 `.lproj`、0 个 `.xcstrings`、0 处
+`NSLocalizedString`，界面文案全是硬编码英文。所以这是一次从零加的能力，不是补翻译。
+
+### 37.1 不需要改 Xcode，也不需要 String Catalog
+
+SwiftUI 的 `Text("Devices")` / `Button("Connect")` / `Section("Devices")` / `.help("…")`
+接受的是 `LocalizedStringKey`，运行时查的就是
+`Contents/Resources/<lang>.lproj/Localizable.strings`。`.lproj` 本身就是运行时格式，
+不存在"必须用 actool 编译"这回事——那是 Xcode 的 String Catalog（`.xcstrings`）才需要的。
+
+所以：**字面量一条代码都不用改**，只要把 `.lproj` 放进 bundle。这一点用离屏渲染实测过
+（见 37.4）。
+
+### 37.2 但有两类文案必须改代码
+
+**① `Text(someString)` 不本地化。** 只有 `Text(LocalizedStringKey)` 查表，
+`Text(String)` 是原样显示。所以这些地方的查找必须写在来源处：
+
+| 位置 | 处理 |
+|---|---|
+| `StreamQuality.label` / `.explanation` | `String(localized:)` |
+| `AppPresentation.label` | 同上 |
+| `DisplaySize.title` | 同上 |
+| `DesktopPlan.caption`（"Looks like …"） | `String(format: String(localized:))` |
+| `permissionRow(title:help:)` 的实参 | 调用处 `String(localized:)` |
+| `MacSender` 的 16 处状态文案 | `String(localized:)` |
+| `SelectionError.errorDescription` | 同上 |
+
+**② 状态灯判色不能靠英文前缀。** 原来 `statusColor` 是：
+
+```swift
+if session.status.hasPrefix("Extending") || session.status.hasPrefix("Connected") { .green }
+if session.status.hasPrefix("Failed") { .red }
+```
+
+文案一翻译，`hasPrefix` 全部不匹配，**每个会话的灯都会变成橙色**——而且不报错，
+不崩，只是安静地错。修法是加一个与文案解耦的语义标记 `SessionPhase`
+（`info/connected/extending/mirroring/failed`），由 `MacSender.onStatus` 一起上报
+（签名从 `(String) -> Void` 变成 `(String, SessionPhase) -> Void`），灯只看 `phase`。
+`isLive` 覆盖 connected/extending/mirroring 三态。
+
+另外状态栏的"1 device connected"用两条 key 处理单复数（中文/日/韩无复数，两条译文相同），
+不引入 `.stringsdict`——那还得单独维护一套 XML。
+
+### 37.3 语言资源与声明
+
+```
+Mac/Resources/
+  zh-Hans.lproj/{Localizable.strings, InfoPlist.strings}
+  ko.lproj/     {同左}
+  ja.lproj/     {同左}
+```
+
+- **英文不建 `.lproj`**：key 就是英文原文，查不到自然回退，少一份要同步维护的空表。
+- `texts` 三条：86 条界面/状态文案，key 一律用英文原文，占位符用 `%@`（设备名/尺寸）
+  与 `%lld`（计数）。`InfoPlist.strings` 单独一条，本地化系统权限弹窗的
+  `NSLocalNetworkUsageDescription`。
+- `build.sh` 在组装 bundle 阶段把 `Mac/Resources/*.lproj` 整体拷进
+  `Contents/Resources/`，并在 `Info.plist` 写死：
+
+```xml
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key>
+<array><string>en</string><string>zh-Hans</string><string>ko</string><string>ja</string></array>
+```
+
+**跟随系统是自动的**：系统按用户首选语言列表逐项匹配，App 内没有语言开关，也不需要。
+
+### 37.4 验证：离屏渲染，四语实测
+
+没有屏幕录制权限的环境里截不了图，所以用 `ImageRenderer` 把同一段 SwiftUI 视图离屏渲染
+成 PNG，按 `-AppleLanguages` 逐语言出图比对。结论：
+
+| 传入语言 | 结果 |
+|---|---|
+| 系统默认（`AppleLanguages = (zh-CN)`） | 中文，与 `zh-Hans` 样本**逐字节相同**（sha256 `a461ff6c…`） |
+| `zh-Hans` | 中文正确，含长句与占位符替换 |
+| `ko` | 韩文正确 |
+| `ja` | 日文正确 |
+| `en` | 英文原文，无 `%@` 残留、无空行 |
+
+系统语言是 `zh-CN` 而目录叫 `zh-Hans`，**macOS 的语言匹配会自动规范化**——这条最容易翻车，
+所以专门用系统默认语言跑了一次而不是只测 `-AppleLanguages zh-Hans`。
+
+覆盖完整性用脚本比对：源码里 83 个 key 对三份表 **零缺失**；三份表 key 集合完全相同，
+占位符（`%@`/`%lld`）逐条与 key 对齐。
+
+`260` 个测试全过，新包 `eb7db10a…d41ca27`（1.2 MB）。
+
+### 37.5 术语选择
+
+与 macOS 系统设置对齐，不自己造词：屏幕录制 / 辅助功能 / 本地网络 / 系统设置 / 程序坞；
+韩文 화면 기록 / 손쉬운 사용 / 로컬 네트워크；日文 画面収録 / アクセシビリティ /
+ローカルネットワーク。显示尺寸沿用显示器设置的说法（更大文字 / 默认 / 更多空间 / 原生）。
+
+品牌名 `OpenDisplay` 与设备名、`HarmonyOS` 等专有名词不译。
+
+## 三十八、设备重挂、opt-out 生命周期与设备名（2026-12-10 17:46）
+
+一次真机操作暴露了三个各自独立的问题，都发生在「手机端改名」这个动作之后。
+
+### 38.1 forward 被重建时，旧 session 不会结束
+
+hdc 在设备重新枚举（改名、USB reset、hdc server 重启）时会重建 forward，**本地端口换一个**。
+但整个过程 `hdc list targets` 一直报 `Connected`，所以 `HdcPresence` 一次都不会触发——它看的是
+`Connected && localPort != nil`，而 `localPort` 在重建后立刻又有值了。
+
+后果是：session 的 MacSender 还指向旧端口，那个端口的监听已经没了，socket 也没收到 RST
+（不是拔线，是服务端换了转发目标），于是**推流看起来正常、实际发给了空气**，而且永远不会恢复。
+
+修法：`hdcPorts` 记录每个 serial 上次的本地端口，**端口变了就结束该设备的 session**。
+这是重新枚举留下的唯一信号，比任何状态字段都可靠。
+
+### 38.2 `hdcOptOut` 在一次运行内是永久的
+
+上一轮把它从 UserDefaults 挪到内存，解决了「重启后仍被拉黑」，但没解决「本次运行内被拉黑」：
+只有手动点「连接」才会清。无屏机器上没人点得到，插拔也不管用。
+现在设备消失时（`HdcPresence` 判定拔出）一并清掉——**拔出再插入视为一次新的接入**。
+留着线不动时点「断开」仍然有效，那是按钮本身的语义。
+
+### 38.3 列表显示的是序列号，因为三层回退全落空
+
+设备行的名字来源是：
+
+```
+mDNS 服务名  →  hello.device（接收端上报的名字）  →  HdcDevice.name
+```
+
+前两项都要「已经发现或已经连上」才有。未连接时两项皆空，而 `HdcDevice.name` 原本就是序列号，
+于是列表里是 `4VF0225722012322`——这也解释了为什么「连上之后名字才对」：
+状态栏那句「正在扩展到 HuaweiPura80Pro」来自 `hello.device`。
+
+现在 `HdcDevice.name` 改为读 `hdc -t <serial> shell param get const.product.name`，
+得到 `HUAWEI Pura 80 Pro`，按 serial 缓存一次（多一个进程，只读一次）。
+
+**用户自己在设置里改的设备名拿不到**，这一点实测确认：
+
+| 参数 | 结果 |
+|---|---|
+| `const.product.name` | `HUAWEI Pura 80 Pro`（机型名，可用） |
+| `const.product.model` | `LMR-AL00` |
+| `const.settings.device_name` | `fail! errNum is:1002` |
+| `persist.sys.device.name` | `fail! errNum is:1002` |
+| `const.product.devicename` | `fail! errNum is:106` |
+
+所以未连接时最多显示机型名；用户在接收端 App 里设的名字（`hello.device`）要等握手后才出现。
+
+### 38.4 自动连接的每次跳过都要留痕
+
+原来 `autoConnect` 的 hdc 分支是一个带 `where` 条件的 `for`，跳过时无任何输出——
+「没连上」和「轮询了但被拒绝」在日志里长得一模一样，只能靠猜。
+
+改成逐条 `continue` 并记录原因（`hdcOptOut` / 被哪个 session 覆盖 / 其 deviceID 与 live 状态），
+且**同一原因只打一次**，否则 2 秒一轮会把日志刷满：
+
+```
+hdc 4VF0225722012322: not auto-connecting — session hdc:4VF0225722012322
+  already covers it (deviceID 6e4ff62d…, failed=false, live=true)
+```
+
+实测：重启后 3 ms 连上，虚拟显示器 0.5 s 建好，1.4 s 开始推流。
+
+### 38.5 名字：为什么 iOS 随时是对的，hdc 不是
+
+iOS 那条路径可以**随时问名字**。`Mac/Usbmux.swift:104` 的 `deviceName(deviceID:)`
+经 usbmuxd 连到设备上的 lockdownd，发 `GetValue(DeviceName)`；而 usbmuxd 的 Listen
+事件会在每次 attach 时触发重读。iOS 改名会让设备重新枚举 USB → 触发 attach → 立刻读到新名字。
+所以 iOS 不需要缓存，它每次都问。
+
+hdc 没有等价接口。用户在接收端 App 里设的名字（`ReceiverSession.deviceName`，默认
+`'HarmonyOS'`）只存在 App 自己的配置里，只能靠 `hello.device` 带出来。于是「改名之后、
+下次握手之前」这段时间里，Mac 端**没有任何来源**能知道新名字——而这恰恰是用户会去看列表的时刻。
+
+**按「显示最后一次成功的名字」补齐**：`lastNameByHDCSerial` 持久化到 UserDefaults，
+由 `hello` 写入。设备行回退链变成：
+
+```
+当前会话的 hello.device → Bonjour 服务名 → 上次上报的名字 → 机型名 → 序列号
+```
+
+`hello.device` 排在最前是有意的：正在连接的这台设备是最新事实的唯一权威，
+Bonjour 记录可能还是改名前的旧名（mDNS 重新注册有延迟）。这样改名在**下一次握手**
+就落到界面上，而不是等 mDNS 追上来。
+
+行为：
+
+| 状态 | 显示 |
+|---|---|
+| 已连接 | 当前 `hello.device`（改名后下一次握手即更新） |
+| 改过名、当前未连接 | **上次成功握手时报的名字** |
+| 从未连过 | 机型名 `HUAWEI Pura 80 Pro` |
+| 机型名也读不到 | 序列号 |
+
+顺序抽成 `Hdc.displayName(...)`，两个单测覆盖完整改名路径：旧名下连接 → 改名并断开 →
+以新名重连。
+
+### 38.6 身份只认 install id，名字从不参与判断
+
+名字是给人看的，不是给机器判断的。这条规则之前被破坏了两次，症状就是「改个名，
+设备连不上了」。
+
+**先看事实。** 在这台设备（`4VF0225722012322`）上实测：
+
+| 查询 | 结果 |
+|---|---|
+| `hdc list targets -v` 的第一列 | `4VF0225722012322` |
+| `param get const.product.serial` | `fail! errNum is: 106` |
+| `param get const.settings.device_name` | `fail! errNum is: 1002` |
+| `param get persist.sys.device.name` | `fail! errNum is: 1002` |
+| `param get const.product.name` | `HUAWEI Pura 80 Pro` |
+
+用户自定义的名字在系统里根本读不到，hdc 的 connect key 也不由它生成——它来自 USB
+层的设备序列号。改名之后 67 分钟里，日志中的 key 一直是同一个字符串，一次没变。
+所以「同一个 serial 就是同一台设备」不仅成立，而且是**唯一**能成立的判据：
+机型名同型号两台手机完全相同，服务名是用户随手改的字符串。
+
+**之前错在哪。** 两处拿名字当身份：
+
+```swift
+// 旧代码：同型号的两台手机必然被认成一台
+if let name = serviceName(of: result), name == device.name { return true }
+
+// 旧代码：改名后 WiFi 会话不再"覆盖"这台 hdc 设备，于是重复拨号
+return serviceName(of: result) == device.name
+```
+
+`device.name` 是机型名（`HUAWEI Pura 80 Pro`），`serviceName` 是转发后的服务名
+（`HuaweiPura80Pro`，空格被替换）——两者**永远不相等**，所以第二处在真实设备上从来
+没生效过，等于每次都在说「这台 hdc 设备没被任何会话覆盖」。
+
+**现在只有一个判据**，抽成可单测的纯函数：
+
+```swift
+Hdc.sameHardware(installID: installIDByHDCSerial[serial],
+                 advertisedID: txtID(of: result))
+```
+
+- 两个 install id 相等 → 同一台设备。
+- 任一侧为空（从没握过手，或老版本接收端没有 TXT 记录）→ **不合并**，宁可多一行。
+  多一行是诚实的，合并错了不是。
+
+**会话 ID 也统一到 install id（38.8）。** 上面这段只解决了「怎么判断是同一台」，
+会话本身仍按传输命名（`hdc:<serial>` / `wifi:<服务名>`），所以同一台手机换条通道就是
+另一个会话。见下一节。
+
+iOS 侧同理：`udid` 是身份，`device.name` 只用来跟老接收端的 Bonjour 服务名兜底匹配。
+
+### 38.8 会话 ID 必须是设备 ID：`d:<installID>`
+
+> 「同一个设备，USB 和 WiFi 的 id 现在都认的是
+> `6e4ff62d-18a5-4151-959c-8ca117a439b9`，那你的 hdc 会话 id 为何是
+> `4VF0225722012322`？为什么不统一？」
+
+原因是一段历史，不是设计：会话是在**拨号那一刻**建的，而那一刻每种传输只能吐出一个
+字符串——`hdc list targets` 给 serial，Bonjour 给服务名。install id 要等握手（`hello`）
+或读 TXT 记录才知道，所以键就跟着传输走了。三个症状全部来源于此：
+
+| 症状 | 原因 |
+|---|---|
+| 同一台手机两条会话记录 | 键不同，`session(for:)` 认为它们是两台 |
+| 拔线重连后窗口位置丢 | 会话结束再新建，新键 → 新显示器序列号 |
+| 改名后「不认识这台设备」 | 键里含服务名 |
+
+换谁当键？名字不行（改名就变，同型号还能重名）；serial 也不行——**WiFi 通道拿不到**：
+
+```
+$ dns-sd -L HuaweiPura80Pro _opensidecar._tcp local
+  ... can be reached at localhost3160774077.local.:9000 (interface 15)
+  id=6e4ff62d-18a5-4151-959c-8ca117a439b9 pv=3     ← 只有 id，没有 serial
+```
+
+hdc 侧反过来读不到名字（38.6 的表）。两边唯一都有的，就是 install id。所以键是
+`d:<installID>`：
+
+```
+hdc 会话   → d:6e4ff62d-18a5-4151-959c-8ca117a439b9
+WiFi 会话  → d:6e4ff62d-18a5-4151-959c-8ca117a439b9   ← 同一串
+```
+
+**第一次连接怎么办。** 从未连过的设备没有任何缓存，只能先用传输串当占位符
+（`hdc:4VF0225722012322`）。`hello` 一到，`DeviceKey.adopted` 把它换成规范键，
+显示器、socket、列表行都不动，只换标识字符串。以下情形保持占位符不动：
+
+- id 为空或全空白；
+- 已经是规范键（改名不会触发任何 rekey）；
+- 另一个活会话已经占着这个键——那说明硬件重复了两行，交给 `dedupeSessions` 先合并，
+  两个对象同一个键会让其中一个查不到。
+
+命名上分成两层，避免再混：
+
+```swift
+session.key           // 设备身份，跨传输不变，所有判断都用它
+session.transportKey  // 传输身份，只回答「这条通道能不能用」
+```
+
+`usbDisabled` / `hdcOptOut` 这类「别再自动连这根线」的开关仍然按传输记；`wifiOptOut`、
+`wifiRemembered`、屏幕位置这些按设备记。`disconnect` 两边都写，`connect` 两边都清。
+
+实测（`session d:6e4ff62d-… — display identity hdc:4VF0225722012322`）：重启四次，
+显示器序列号恒为 `1202088664`，位置恒为 `(-1424, 0)`；hdc 与 WiFi 两个会话共用同一条
+记录，`wifiRemembered` 里也从服务名迁到了 `d:6e4ff62d-…`。
+
+
+### 38.7 传输切换：拔线不停、布局不动、重开自连
+
+iOS 上实测出来的那条链，是这部分的设计目标：
+
+1. 线插着且 WiFi 通 → 自动走 USB。
+2. 线被拔掉 → 立刻切 WiFi，**同一个会话**继续跑，屏幕还挂在原来的位置。
+3. 手机上杀掉接收端再打开 → 也自动连回来（这时走 WiFi）。
+
+鸿蒙这边原来三步全断，三处原因各不一样。
+
+**第一步：hdc 没有 attach/detach 回调。** `HdcDeviceWatcher` 每 2 秒跑一次
+`hdc list targets`，`HdcPresence` 要连续两次缺poll才判定设备消失——这是为了扛住
+`hdc kill` 那类一次性空列表。但拔线时 WiFi 就在广播，等 4 秒没有任何意义。现在：
+
+```
+第一次缺席 → 立刻尝试 failover 到 WiFi（2 秒内）
+第二次缺席 → 仍然找不到 WiFi 才结束会话（4 秒）
+```
+
+`failoverToWiFi` 走的是 `switchTransport`，和 iOS 拔线那条路径完全同一个函数。
+
+**第二步：会话 identity 跟着传输跑，布局就跟着丢。** `switchTransport` 只换 socket，
+虚拟显示器、它的位置、采集管线都留着——所以只要**会话还是原来那个**，布局天然不变。
+真正丢布局的是「会话被结束、重新建了一个」：
+
+- hdc 会话的 id 是 `hdc:4VF0225722012322`，WiFi 会话的 id 是 `wifi:HuaweiPura80Pro`，
+  `displaySerial` 由 id 哈希而来，两个不同的哈希就是两块新显示器，macOS 只好重新排。
+  现在会话 id 也统一成 `d:<installID>`（38.8），这条隐患从根上去掉了。
+
+修法是让**布局身份的键跟着设备而不是传输**（`Hdc.displayIdentityKey`）：
+
+| 看到它的方式 | 键 |
+|---|---|
+| hdc | `hdc:<serial>` |
+| WiFi，TXT id 能反查出 serial | `hdc:<serial>`（同一个键） |
+| WiFi，从没在 hdc 上见过 | `wifi:<服务名>` |
+
+反查用的是 `installIDByHDCSerial`（serial → install id，本来就有）。
+实测这台设备：`4VF0225722012322 = 6e4ff62d-18a5-4151-959c-8ca117a439b9`，
+所以 WiFi 行拿到的是 `hdc:4VF0225722012322`，与线缆会话逐字节相同。
+
+**第三步：WiFi 自动连只在开机 12 秒内有效。** 无屏 Mac 先开机、手机几分钟后才打开，
+这个窗口早就过了，于是永远等一个人来点连接。现在改成「认得的设备，什么时候出现就什么时候连」：
+
+```swift
+// 认识的判据是 install id，不是名字：
+//   在这个 Mac 上串流过的 WiFi 服务（wifiRemembered）
+//   或者 install id 出现在 installIDByUDID / installIDByHDCSerial 的值里
+private func isKnownDevice(_ result: NWBrowser.Result) -> Bool
+```
+
+`wifiAutoConnectArmed` / `wifiAutoConnectDeadline` 随之删除——它们存在的理由（"窗口外的
+设备是用户临时凑近的，不该抢"）已经不成立：能进来的都是有过交情的设备。
+
+手动断开必须仍然有效，否则这条规则会把手动断开的手机会立刻拉回来。所以新增
+`wifiOptOut`（持久化，键是 install id），`disconnect()` 一律写入，用户点连接时清除。
+用 install id 而不是服务名，是因为服务名会被改名改掉，opt-out 会跟着失效。
+
+**反向也要通。** 线插回来时，`autoConnect` 的 hdc 循环找到「同一 install id 的 WiFi 会话」
+就调 `upgradeToHDC` 把它挪回线缆，规则与 iOS 的 `upgradeToUSB` 对称。为了让「WiFi 会话
+后来才上的线」也能被下一次拔线找到，`DeviceSession.homeHDCSerial` 记录归属的 serial——
+`target` 是会话创建时的身份，不能用来承载迁移。
+
+**手机端不需要改。** 这套流程只依赖两件已经存在的事：
+
+1. 接收端在 WiFi 广播的 TXT 里带 `id=<install id>`（日志实测 `id=6e4ff62d-…`，与 `hello.id` 相同）。
+2. 插着 USB 时 WiFi 广播照样在（接收端同时监听，不是二选一）。
+
+**怎么验证：**
+
+| 动作 | 期望日志 |
+|---|---|
+| 拔线 | `hdc 4VF0225722012322 left the wire for hdc:… — failing over to WiFi`，**没有** `session … stopped`，画面不断 |
+| 插回 | `hdc 4VF0225722012322 back on the wire for … — migrating to hdc` |
+| 杀掉手机 App 再打开 | `status[wifi:…]: 已连接到 …`，无需点击 |
+| 任何一次重连后 | 系统设置 → 显示器 里，OpenDisplay 屏仍在原来的位置 |
+
+**一个环境坑，修好了但要知道。** `preferNoProxies` 对 Bonjour 端点无效。实测：
+
+```
+connection path to HuaweiPura80Pro: en1 remote=192.168.10.100%en1:9000   ← 正常
+connection path to HuaweiPura80Pro: lo0 remote=127.0.0.1:1080            ← 被代理劫持
+```
+
+同一台手机、同一个服务，解析出来是 `192.168.10.100`，拨过去却落在本机 1080 端口。
+代理连不到设备，5 秒 watchdog 就断——表现就是「WiFi 时好时坏」，而 WiFi 正是拔线后唯一的
+退路。现在 `.service` 端点直接禁掉 loopback 接口（`prohibitedInterfaceTypes = [.loopback]`），
+hdc 的转发是 `127.0.0.1`，不走这条规则，互不影响。
+
+顺带把 `connection path` 日志加上 `remote=`：`availableInterfaces` 在路径刚 ready 时会给
+出 `lo0` 这种误导性结果，判断有没有走代理只能看解析后的远端地址。
+
+
