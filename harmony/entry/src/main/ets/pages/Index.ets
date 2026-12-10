@@ -1864,7 +1864,12 @@ struct Index {
     .width('100%')
     .height('100%')
     .backgroundColor('#000000')
-    .mode(NavigationMode.Auto)          // >=600vp splits on tablet/foldable
+    // Stack, never Split. Auto flips to Split at >=600vp — which is any phone
+    // held in landscape, not just tablets — and Split turns this page into the
+    // nav-bar pane: the home Stack collapses into a 240vp column on the left
+    // while the empty destination pane shows the black background. The home
+    // page IS the product here, so it must always own the full window.
+    .mode(NavigationMode.Stack)
     .hideTitleBar(true)                 // each destination uses its own header
     .hideNavBar(false)                  // home page stays visible at the root
     // The @Builder must be passed BY REFERENCE. Wrapping it in an arrow
