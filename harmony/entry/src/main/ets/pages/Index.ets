@@ -1,4 +1,4 @@
-import { common, Want } from '@kit.AbilityKit';
+import { bundleManager, common, Want } from '@kit.AbilityKit';
 import { t } from '../common/I18n';
 import { window } from '@kit.ArkUI';
 import { display } from '@kit.ArkUI';
@@ -101,6 +101,12 @@ class TimerGestureScheduler implements GestureScheduler {
 struct Index {
   @State private surfaceId: string = '';
   @State private hevcSupported: boolean = false;
+  /**
+   * Read from the installed bundle, never from a literal: the hero badge and the
+   * About row both quote it, and both have to agree with AppScope/app.json5.
+   */
+  @State private appVersion: string = '';
+  @State private appVersionCode: number = 0;
   @State private probeNote: string = '';
   @State private mdnsState: MdnsProbeState = {
     registered: false, serviceType: '-', serviceName: '-', message: ''
@@ -234,6 +240,7 @@ struct Index {
     this.probeNote = t($r('app.string.probe_not_probed'));
     this.cursorNote = t($r('app.string.cursor_no_sprite'));
     this.mdnsState.message = t($r('app.string.mdns_not_registered'));
+    this.loadAppVersion();
     EventLog.append('app', t($r('app.string.log_app_launch')));
     this.allowRotation();
     this.loadRecentHosts();
@@ -248,6 +255,40 @@ struct Index {
     // Set the idle chrome once on cold start; it is also restored whenever
     // streaming ends.
     this.setImmersive(false);
+  }
+
+  /**
+   * Pull `versionName` / `versionCode` out of the installed bundle.
+   *
+   * Never a literal: AppScope/app.json5 is what the package filename, the
+   * release tag and any issue report quote, so the two have to agree by
+   * construction rather than by remembering to edit both.
+   */
+  private loadAppVersion(): void {
+    try {
+      const info = bundleManager.getBundleInfoForSelfSync(
+        bundleManager.BundleFlag.GET_BUNDLE_INFO_DEFAULT);
+      this.appVersion = info.versionName;
+      this.appVersionCode = info.versionCode;
+    } catch (err) {
+      // A diagnostics page must never take the app down: show a placeholder and
+      // leave the reason in hilog.
+      hilog.error(0x4f44, 'ODAbout', 'getBundleInfoForSelfSync failed: %{public}s',
+        JSON.stringify(err));
+      this.appVersion = '-';
+      this.appVersionCode = 0;
+    }
+  }
+
+  /**
+   * `1.0.0 (100100)` for the About row. The code is shown next to the name on
+   * purpose: two builds can share a versionName while differing by versionCode,
+   * and the code is what decides whether an install counts as an update.
+   */
+  private versionLabel(): string {
+    return this.appVersionCode > 0
+      ? `${this.appVersion} (${this.appVersionCode})`
+      : this.appVersion;
   }
 
   aboutToDisappear(): void {
@@ -1408,6 +1449,7 @@ struct Index {
           StatusHero({
             connected: this.sessionState.connected,
             listening: this.sessionState.listening,
+            versionText: this.appVersion,
             streamText: this.sessionState.streamWidth > 0
               ? `${this.sessionState.streamWidth}×${this.sessionState.streamHeight}`
               : '—'
@@ -1497,7 +1539,7 @@ struct Index {
             title: t($r('app.string.about')),
             footer: t($r('app.string.about_footer'))
           }) {
-            InfoRow({ label: t($r('app.string.version')), value: '1.0.0', rowHeight: 44, showDivider: false })
+            InfoRow({ label: t($r('app.string.version')), value: this.versionLabel(), rowHeight: 44, showDivider: false })
             InfoRow({ label: t($r('app.string.upstream_project')), value: 'peetzweg / opendisplay',
               rowHeight: 44, showDivider: false })
             SettingItem({

@@ -1,7 +1,7 @@
 {
   "modelVersion": "6.1.0",
   "name": "opendisplay.harmonypoc",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "OpenDisplay HarmonyOS receiver POC - mDNS / HEVC decode / latency probes",
   "main": "",
   "author": "opendisplay-poc",

@@ -11,6 +11,8 @@ export struct StatusHero {
   @Prop connected: boolean = false;
   @Prop listening: boolean = false;
   @Prop streamText: string = '—';
+  /** versionName, read from the bundle by the page — never a literal here. */
+  @Prop versionText: string = '';
 
   build() {
     Column() {
@@ -39,7 +41,7 @@ export struct StatusHero {
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
 
-        Text('1.0.0')
+        Text(this.versionText)
           .fontSize(11)
           .fontColor($r('app.color.od_text_3'))
           .padding({ left: 8, right: 8, top: 3, bottom: 3 })
