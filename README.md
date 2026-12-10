@@ -219,6 +219,11 @@ App 打开后自动注册 mDNS 并监听 9000，无需手动点按钮；按钮�
 
 **方向纠正**：UDP 9001 是 **Mac（sender）→ 鸿蒙（receiver）**，不是回传。接收端绑定监听并在 `hello` 里广播端口；sender 不可达时自动回退到 TCP 光标通道。
 
+**hdc 通道没有 UDP**：`hdc fport` 只转发 TCP，所以线缆下 `127.0.0.1:9001` 永远收不到 `cursorAck`。
+早期实现每次 `hello`（接收端几秒一次）都重拨一遍，等满 3 秒 ack 超时再关，日志里就是
+`cursor channel ready` / `no ack after 3s` 无限交替。现在 `openCursorChannel` 认出环回拨号目标
+（`isLoopbackHost`）就直接跳过，光标继续走 TCP，只在切换时写一行说明。
+
 ### 真机实测（`/tmp/mock_sender2.py` + `uinput -T` 触摸注入）
 
 | 项目 | 实测 | 判定 |
