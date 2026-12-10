@@ -22,6 +22,35 @@ cp harmony/build-profile.json5.example harmony/build-profile.json5
 
 然后用 DevEco 打开 `harmony/` 生成签名，见下节。
 
+## 安装（Release 提供未签名 HAP，需自签）
+
+每个版本在 [Releases](https://github.com/mengyuefeitian/opendisplay-harmony/releases) 提供
+`opendisplay-harmony-<version>-unsigned.hap`。**未签名 HAP 不能直接安装**：HarmonyOS 的签名档
+（`.p7b`）同时绑定 bundleName 和调试设备 UDID，随手找个证书签一下装不上。
+
+两条路：
+
+**A. 从源码自签（推荐，最省事）**
+
+```bash
+git clone https://github.com/mengyuefeitian/opendisplay-harmony.git
+cd opendisplay-harmony
+cp harmony/build-profile.json5.example harmony/build-profile.json5
+```
+
+DevEco 打开 `harmony/` → `File > Project Structure > Signing Configs` → 勾选
+**Automatically generate signature** → 登录华为开发者账号。DevEco 会为**你自己的设备**生成
+p7b，然后 `Build > Build Hap(s)` 装机即可。
+
+**B. 对已下载的 HAP 重签**
+
+需要一份与你设备 UDID 匹配、且 bundleName 为 `com.opendisplay.harmonypoc` 的 profile。
+若该包名已被其他账号在 AppGallery Connect 占用、无法建记录，先改
+`harmony/AppScope/app.json5` 的 `bundleName` 再签名构建。
+
+环境要求：HarmonyOS 26.0.0（API 26）及以上，仅 `arm64-v8a`。POC 阶段不做分发合规工作
+（隐私政策、权限声明、应用市场上架均未准备），仅供开发者自行安装试用。
+
 ## 当前状态
 
 已签名、已装机、已启动：
