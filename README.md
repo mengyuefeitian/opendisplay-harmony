@@ -2589,7 +2589,6 @@ private func isKnownDevice(_ result: NWBrowser.Result) -> Bool
 | 任何一次重连后 | 系统设置 → 显示器 里，OpenDisplay 屏仍在原来的位置 |
 
 **一个环境坑，修好了但要知道。** `preferNoProxies` 对 Bonjour 端点无效。实测：
-
 ```
 connection path to HuaweiPura80Pro: en1 remote=192.168.10.100%en1:9000   ← 正常
 connection path to HuaweiPura80Pro: lo0 remote=127.0.0.1:1080            ← 被代理劫持
@@ -2602,5 +2601,35 @@ hdc 的转发是 `127.0.0.1`，不走这条规则，互不影响。
 
 顺带把 `connection path` 日志加上 `remote=`：`availableInterfaces` 在路径刚 ready 时会给
 出 `lo0` 这种误导性结果，判断有没有走代理只能看解析后的远端地址。
+
+### 38.9 拔掉的线不等于有线：`ready` 必须参与判断
+
+拔线实测（`18:58:18.396 → 18:58:19.518`，共 1.1 秒）通过了，但紧接着重开 App 时
+**一台设备都连不上**，日志里只有 Bonjour 发现，没有任何会话。
+
+hdc 不会因为拔线就忘掉设备：
+
+```
+$ hdc list targets -v
+4VF0225722012322    USB    Offline    localhost    hdc
+
+$ hdc fport ls
+[Empty]
+```
+
+它仍是 `Offline` 且还带同一个 serial，`cabled()` 只看 serial，于是判为「有线会接手」→
+WiFi 拨号被跳过；而 hdc 循环又要求 `ready` → 也不连。**两条通道都看得见，一条都不连。**
+
+修法是把判断抽成纯函数，把「有没有可用的目标」写进签名：
+
+```swift
+Hdc.cableOwnsDial(ready:hasForward:optedOut:)   // ready && hasForward && !optedOut
+```
+
+WiFi 循环也补上了跳过原因（`wifiSkipNote`，同因只记一次）。之前这段是静默 `continue`，
+和 38.4 里 hdc 侧犯的是同一个错：什么都没发生，也什么都没说。
+
+**一条通用教训**：任何「另一个通道会处理这件事」的判断，必须同时确认那个通道**当下**
+可用。两个守卫各自都认为自己不用动，就是谁都不动。
 
 
