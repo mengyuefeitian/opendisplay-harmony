@@ -311,6 +311,7 @@ struct Index {
     setTimeout(() => { this.session.stop(); }, 120);
     this.decoder.stop();
     this.decoder.reset();
+    this.mdns.stopNetworkWatch();
     this.mdns.unregister();
   }
 
@@ -332,6 +333,12 @@ struct Index {
   onPageShow(): void {
     this.gestures.cancel();
     EventLog.append('wake', t($r('app.string.log_back_to_foreground')));
+    // Coming back from the system settings is the common way to end up with a
+    // new network underneath a running app; re-announce so the sender's browse
+    // list catches up without a restart.
+    if (this.autoStarted) {
+      this.mdns.refresh();
+    }
   }
 
   // ---------- path B navigation ----------
@@ -712,7 +719,13 @@ struct Index {
     if (this.autoStarted) return;
     this.autoStarted = true;
     const context = getContext(this) as common.UIAbilityContext;
+    this.mdns.onState = (state: MdnsProbeState) => {
+      this.mdnsState = state;
+    };
     this.mdnsState = await this.mdns.register(context, this.settings.deviceName);
+    // Discovery has to follow the interfaces, not the launch: starting with
+    // Wi-Fi off used to leave the service unpublished until the next restart.
+    this.mdns.startNetworkWatch(context);
     EventLog.append('mdns', this.mdnsState.registered
       ? t($r('app.string.log_mdns_ok'), this.mdnsState.serviceName)
       : t($r('app.string.log_mdns_fail'), this.mdnsState.serviceName, this.mdnsState.message));
