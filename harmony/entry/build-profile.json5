@@ -8,7 +8,22 @@
       "cppFlags": "-std=c++17"
     }
   },
+  // 这里的 artifactName 只决定 .hap 名（签名的那份是裸名，未签名那份带 -unsigned）。
+  // 故意不写 -signed：这样未签名 hap 正好是 OpenDisplay-appgallery-unsigned.hap，
+  // 送合规检测/加固时能直接用。.app 的名字由根目录 build-profile.json5 的
+  // products[].output.artifactName 单独控制。
   "targets": [
-    { "name": "default" }
+    {
+      "name": "default",
+      "output": {
+        "artifactName": "OpenDisplay-default"
+      }
+    },
+    {
+      "name": "appgallery",
+      "output": {
+        "artifactName": "OpenDisplay-appgallery"
+      }
+    }
   ]
 }

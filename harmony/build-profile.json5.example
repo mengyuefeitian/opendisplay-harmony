@@ -1,20 +1,50 @@
 // 首次构建前执行：cp build-profile.json5.example build-profile.json5
-// 然后在 DevEco Studio 中 File > Project Structure > Signing Configs
-// 勾选 "Automatically generate signature"，DevEco 会把 signingConfigs
-// 段（含证书路径与口令）写回 build-profile.json5。
+// 然后在 DevEco Studio 中 File > Project Structure > Signing Configs 建两条配置：
+//   default → 调试证书（Development）+ debug profile，用于日常 Run / 真机自测
+//   release → 发布证书（Release）+ release profile，用于上架 AppGallery
+// DevEco 会把 signingConfigs 段（含证书路径、keyAlias 与加密口令）写回
+// build-profile.json5。真实的 build-profile.json5 已被 .gitignore 忽略，因为它
+// 包含本机签名口令与绝对路径，不能进仓库。
 //
-// 真实的 build-profile.json5 已被 .gitignore 忽略，因为它包含本机
-// 签名口令与 ~/.ohos/config 下的绝对路径，不能进仓库。
-// 注意：app.products[].signingConfig 必须引用 signingConfigs 的 name，
-// 否则只产出 entry-default-unsigned.hap，装机报 9568320。
+// 两个 product / 两个 target 的作用：
+//   default    + target default    → HAP OpenDisplay-default.hap，debug 签名
+//   appgallery + target appgallery → HAP OpenDisplay-appgallery.hap
+//                                    APP OpenDisplay-appgallery-signed.app，release 签名
+// .app 与 .hap 的名字由两级配置分别控制，互不影响：
+//   products[].output.artifactName → 只决定 .app 名
+//   targets[].output.artifactName  → 只决定 .hap 名
+// 签名按 product 绑定，不按 buildMode：只把 buildMode 设成 release 而 product 仍是
+// default 时，产出的依旧是 debug 证书签名的包。
+//
+// output.artifactName 的命名规则（hvigor 硬编码，改不了）：
+//   签名产物   = <artifactName>.hap / .app      ← 签名是默认态，不加 -signed
+//   未签名产物 = <artifactName>-unsigned.hap / .app
+// 所以 appgallery 的 .app 把 -signed 写进 artifactName（未签名那份会变成
+// OpenDisplay-appgallery-signed-unsigned.app，不用即可）；.hap 不写，未签名那份
+// 正好是 OpenDisplay-appgallery-unsigned.hap，要送合规检测/加固时直接用。
 {
   "app": {
     "products": [
       {
         "name": "default",
+        "signingConfig": "default",
         "compatibleSdkVersion": "26.0.0",
         "runtimeOS": "HarmonyOS",
         "targetSdkVersion": "26.0.0",
+        "output": {
+          "artifactName": "OpenDisplay-default"
+        },
+        "buildOption": {}
+      },
+      {
+        "name": "appgallery",
+        "signingConfig": "release",
+        "compatibleSdkVersion": "26.0.0",
+        "runtimeOS": "HarmonyOS",
+        "targetSdkVersion": "26.0.0",
+        "output": {
+          "artifactName": "OpenDisplay-appgallery-signed"
+        },
         "buildOption": {}
       }
     ],
@@ -36,6 +66,12 @@
           "name": "default",
           "applyToProducts": [
             "default"
+          ]
+        },
+        {
+          "name": "appgallery",
+          "applyToProducts": [
+            "appgallery"
           ]
         }
       ]

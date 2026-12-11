@@ -22,6 +22,12 @@ export interface AppSettings {
   hasConnectedBefore: boolean;
   onboardingDismissed: boolean;
   rateAppTapped: boolean;
+  /**
+   * 已同意的那一版隐私政策/用户协议。存版本号而不是布尔值：政策改版后
+   * 提高 PRIVACY_VERSION，老用户的旧同意记录自动失效，会重新看到首启弹窗，
+   * 不需要另外维护一份"哪些版本需要重签"的清单。
+   */
+  privacyAcceptedVersion: number;
 }
 
 export class AppPrefs {
@@ -32,6 +38,7 @@ export class AppPrefs {
   private static readonly KEY_HAS_CONNECTED: string = 'hasConnectedBefore';
   private static readonly KEY_ONBOARDING: string = 'onboardingDismissed';
   private static readonly KEY_RATE: string = 'rateAppTapped';
+  private static readonly KEY_PRIVACY: string = 'privacyAcceptedVersion';
   private static readonly DEFAULT_DEVICE: string = 'HarmonyOS';
 
   /**
@@ -46,7 +53,8 @@ export class AppPrefs {
       showAnalytics: false,
       hasConnectedBefore: false,
       onboardingDismissed: false,
-      rateAppTapped: false
+      rateAppTapped: false,
+      privacyAcceptedVersion: 0
     };
   }
 
@@ -60,6 +68,7 @@ export class AppPrefs {
       d.hasConnectedBefore = store.getSync(AppPrefs.KEY_HAS_CONNECTED, false) as boolean;
       d.onboardingDismissed = store.getSync(AppPrefs.KEY_ONBOARDING, false) as boolean;
       d.rateAppTapped = store.getSync(AppPrefs.KEY_RATE, false) as boolean;
+      d.privacyAcceptedVersion = store.getSync(AppPrefs.KEY_PRIVACY, 0) as number;
     } catch (error) {
       // preferences unavailable: keep defaults for this run
     }
@@ -74,6 +83,7 @@ export class AppPrefs {
       store.putSync(AppPrefs.KEY_HAS_CONNECTED, s.hasConnectedBefore);
       store.putSync(AppPrefs.KEY_ONBOARDING, s.onboardingDismissed);
       store.putSync(AppPrefs.KEY_RATE, s.rateAppTapped);
+      store.putSync(AppPrefs.KEY_PRIVACY, s.privacyAcceptedVersion);
       store.flush();
     } catch (error) {
       // best effort, same as recent-hosts persistence

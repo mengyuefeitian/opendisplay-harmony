@@ -293,6 +293,50 @@
       "value": "GitHub 저장소"
     },
     {
+      "name": "about_email",
+      "value": "이메일"
+    },
+    {
+      "name": "about_wechat",
+      "value": "고객센터 WeChat"
+    },
+    {
+      "name": "privacy_policy",
+      "value": "개인정보 처리방침"
+    },
+    {
+      "name": "terms_of_service",
+      "value": "이용약관"
+    },
+    {
+      "name": "privacy_gate_title",
+      "value": "개인정보 및 약관"
+    },
+    {
+      "name": "privacy_gate_body",
+      "value": "OpenDisplay는 로컬 화면 미러링 수신기입니다. 개인정보를 수집하지 않고 데이터를 전송하지 않으며 모든 처리를 기기에서 수행합니다. 사용 전에 아래 내용을 읽고 동의해 주세요."
+    },
+    {
+      "name": "privacy_gate_agree",
+      "value": "동의하고 계속"
+    },
+    {
+      "name": "privacy_gate_decline",
+      "value": "동의하지 않음"
+    },
+    {
+      "name": "log_privacy_accepted",
+      "value": "개인정보 처리방침 및 이용약관에 동의함"
+    },
+    {
+      "name": "perm_internet_reason",
+      "value": "같은 로컬 네트워크의 컴퓨터에 연결해 화면과 제어 데이터를 수신하는 데 사용합니다."
+    },
+    {
+      "name": "perm_network_info_reason",
+      "value": "네트워크 상태를 읽어 서비스 광고 시점과 네트워크 전환 안내에 사용합니다."
+    },
+    {
       "name": "got_it",
       "value": "확인"
     },

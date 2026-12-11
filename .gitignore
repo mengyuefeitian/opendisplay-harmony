@@ -18,6 +18,8 @@ harmony/oh_modules/
 *.hsp
 *.har
 *.o
+# 打包交付目录：几十 MB 的安装包不进仓库（体积与历史污染），改由 Release 分发。
+dist/
 
 # ---- DevEco / 编辑器 / 系统 ----
 .idea/

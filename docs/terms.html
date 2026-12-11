@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="OpenDisplay 鸿蒙接收端用户协议：本地投屏客户端的使用许可、使用规范、开源许可与责任说明。">
+<title>用户协议 · OpenDisplay 鸿蒙接收端</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#161b27; --line:#262e40; --text:#e8ecf4;
+    --muted:#98a3b8; --dim:#6b768c; --accent:#5b8cff; --cyan:#3fd0c9; --amber:#f0b35b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text); line-height:1.75;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{border-bottom:1px solid var(--line); background:rgba(11,13,18,.9); backdrop-filter:blur(14px); position:sticky; top:0; z-index:10}
+  .nav{max-width:820px; margin:0 auto; padding:0 22px; height:60px; display:flex; align-items:center; gap:14px; font-size:14px}
+  .nav .back{color:var(--muted)}
+  .nav .spacer{flex:1}
+  .nav .cur{color:var(--dim)}
+  main{max-width:820px; margin:0 auto; padding:44px 22px 24px}
+  h1{font-size:30px; line-height:1.3; margin:0 0 12px; letter-spacing:-.3px}
+  .meta{color:var(--dim); font-size:13px; margin:0 0 26px}
+  .meta span{display:inline-block; margin-right:16px}
+  .lead{
+    background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--amber);
+    border-radius:10px; padding:16px 18px; margin:0 0 34px; font-size:14.5px; color:#cfd7e6;
+  }
+  h2{font-size:18px; margin:36px 0 12px; padding-top:6px; border-top:1px solid var(--line)}
+  h2:first-of-type{border-top:none}
+  p,li{font-size:14.5px; color:#c3cbdb}
+  ul,ol{padding-left:20px; margin:8px 0}
+  li{margin:5px 0}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; color:var(--cyan); background:rgba(63,208,201,.08); padding:1px 5px; border-radius:4px}
+  .note{border-left:2px solid var(--accent); padding-left:12px; color:var(--muted); font-size:13.5px; margin:14px 0}
+  footer{max-width:820px; margin:20px auto 60px; padding:20px 22px 0; border-top:1px solid var(--line); color:var(--dim); font-size:13px}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="back" href="./index.html">← OpenDisplay</a>
+    <span class="spacer"></span>
+    <span class="cur">用户协议</span>
+  </div>
+</header>
+
+<main>
+  <h1>用户协议</h1>
+  <p class="meta">
+    <span>适用应用：OpenDisplay 鸿蒙接收端（<code>com.OpenDisplay.xiaoan</code>）</span>
+    <span>生效日期：2026-12-11</span>
+    <span>版本：v1.0</span>
+  </p>
+
+  <div class="lead">
+    本应用是一个本地投屏<b>接收端</b>：把同一局域网或 USB 连接下的电脑画面显示到本机。
+    它不提供任何内容，也不设账号，所有数据留在你的设备上。
+  </div>
+
+  <h2>一、协议的接受与适用范围</h2>
+  <p>本协议是你与 OpenDisplay 鸿蒙接收端开发者（以下称"开发者"）之间就下载、安装、使用本应用所达成的约定。安装或使用本应用，即视为你已阅读并同意本协议；如不同意，请停止安装或卸载应用。</p>
+  <p>本协议适用于 HarmonyOS（手机、平板）版本的接收端。电脑端的发送应用另有其自身的许可协议，不适用本协议。</p>
+
+  <h2>二、服务说明</h2>
+  <ol>
+    <li>本应用为免费客户端软件，需<b>配合电脑端发送应用</b>才能使用，单独安装无法显示画面。</li>
+    <li>连接方式：Wi-Fi（同一局域网内自动发现）或 USB（通过开发者调试通道）。</li>
+    <li>本应用不提供、不托管、不分发任何音视频内容，画面来源为你自己的电脑。</li>
+    <li>本应用不含账号、付费、内购、广告与内容推荐功能。</li>
+  </ol>
+
+  <h2>三、使用许可</h2>
+  <p>在遵守本协议的前提下，开发者授予你个人的、不可转让的、非独占的许可，允许你在自有设备上安装并使用本应用。</p>
+  <p>本应用以 <b>GPL-3.0</b> 许可证开源发布，源代码公开于
+    <a href="https://github.com/mengyuefeitian/opendisplay-harmony">github.com/mengyuefeitian/opendisplay-harmony</a>。
+    你可以依照 GPL-3.0 的条款复制、修改与再分发。</p>
+  <p class="note">本协议中的任何内容，均不限制或减损你依据 GPL-3.0 已经取得的权利；两者冲突时，以 GPL-3.0 为准。</p>
+
+  <h2>四、使用规范</h2>
+  <p>使用本应用时，你不得：</p>
+  <ul>
+    <li>利用本应用传输、展示违反法律法规或公序良俗的内容；</li>
+    <li>未经授权将他人的设备画面投送到你无法合法访问的设备上，或窃取、录制他人屏幕内容；</li>
+    <li>对本应用进行反向工程以获取他人数据、绕过安全机制，或将连接端口暴露到公网用于未经许可的访问；</li>
+    <li>干扰、破坏他人网络与设备的正常运行；</li>
+    <li>删除或篡改应用内的版权、许可与来源标识。</li>
+  </ul>
+  <p>你应对通过本应用展示的内容及其后果自行负责。</p>
+
+  <h2>五、知识产权</h2>
+  <ul>
+    <li>本应用基于 <a href="https://github.com/peetzweg/opendisplay">peetzweg/opendisplay</a> 的协议实现（OpenDisplay 协议 pv3），上游项目版权归其作者所有。</li>
+    <li>本分支的修改与打包由开发者完成，同样以 GPL-3.0 发布。</li>
+    <li>"OpenDisplay" 名称及相关标识仅用于说明来源与兼容性，不代表上游作者对本分支的认可或背书。</li>
+  </ul>
+
+  <h2>六、免责与责任限制</h2>
+  <ol>
+    <li>本应用按<b>"现状"</b>提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性与不侵权担保。</li>
+    <li>开发者不保证应用运行不中断、无错误，也不保证与所有型号的电脑端、所有网络环境兼容。</li>
+    <li>因网络环境、系统版本、设备性能等原因导致的连接失败、画面卡顿、延迟，开发者不承担赔偿责任。</li>
+    <li>长时间投屏会导致设备发热与电量消耗加快，请自行注意散热与供电。</li>
+    <li>在法律允许的最大范围内，开发者对你使用或无法使用本应用所产生的间接损失、数据损失、利润损失不承担责任。</li>
+  </ol>
+
+  <h2>七、个人信息保护</h2>
+  <p>本应用不收集、不上传你的个人信息，具体处理方式见
+    <a href="./privacy.html">《隐私政策》</a>。该政策是本协议的组成部分。</p>
+
+  <h2>八、服务的变更与终止</h2>
+  <p>开发者可能因功能迭代、上游协议变更或合规要求而更新、暂停或停止本应用的分发。应用停止维护时，已安装的版本仍可在本机继续使用，但不再获得更新与支持。</p>
+
+  <h2>九、协议的更新</h2>
+  <p>本协议更新后将在本页面与 GitHub 仓库同步发布，并更新页面顶部的生效日期。更新后继续使用本应用，即视为接受修订后的协议。</p>
+
+  <h2>十、法律适用与争议解决</h2>
+  <p>本协议的订立、效力、解释与争议解决适用<b>中华人民共和国法律</b>（不含冲突法）。因本协议产生的争议，双方应友好协商解决；协商不成的，可向开发者所在地有管辖权的人民法院提起诉讼。</p>
+
+  <h2>十一、联系我们</h2>
+  <ul>
+    <li>邮箱：<a href="mailto:mengyuefeitian@live.cn">mengyuefeitian@live.cn</a></li>
+    <li>客服微信：xiaoanhome925</li>
+    <li>GitHub Issues：<a href="https://github.com/mengyuefeitian/opendisplay-harmony/issues">mengyuefeitian/opendisplay-harmony/issues</a></li>
+  </ul>
+</main>
+
+<footer>
+  <p>OpenDisplay 鸿蒙接收端 · 开发者 安卫宁 · 本应用基于 <a href="https://github.com/peetzweg/opendisplay">peetzweg/opendisplay</a> 的协议实现（GPL-3.0）。</p>
+  <p><a href="./privacy.html">隐私政策</a> · <a href="./index.html">返回首页</a></p>
+</footer>
+</body>
+</html>

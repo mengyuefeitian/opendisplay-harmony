@@ -293,6 +293,50 @@
       "value": "GitHub repository"
     },
     {
+      "name": "about_email",
+      "value": "Email"
+    },
+    {
+      "name": "about_wechat",
+      "value": "WeChat support"
+    },
+    {
+      "name": "privacy_policy",
+      "value": "Privacy Policy"
+    },
+    {
+      "name": "terms_of_service",
+      "value": "Terms of Service"
+    },
+    {
+      "name": "privacy_gate_title",
+      "value": "Privacy and Terms"
+    },
+    {
+      "name": "privacy_gate_body",
+      "value": "OpenDisplay is a local screen-mirroring receiver. It collects no personal data, uploads nothing, and does all processing on this device. Please read and accept the following before you continue."
+    },
+    {
+      "name": "privacy_gate_agree",
+      "value": "Agree and continue"
+    },
+    {
+      "name": "privacy_gate_decline",
+      "value": "Decline"
+    },
+    {
+      "name": "log_privacy_accepted",
+      "value": "Privacy policy and terms accepted"
+    },
+    {
+      "name": "perm_internet_reason",
+      "value": "Connect to your computer on the same local network to receive screen frames and control messages."
+    },
+    {
+      "name": "perm_network_info_reason",
+      "value": "Read network status to decide when to advertise the service and when to prompt a network switch."
+    },
+    {
       "name": "got_it",
       "value": "Got it"
     },

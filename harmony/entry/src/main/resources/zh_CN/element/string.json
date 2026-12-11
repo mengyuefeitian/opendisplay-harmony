@@ -293,6 +293,50 @@
       "value": "GitHub 仓库"
     },
     {
+      "name": "about_email",
+      "value": "邮箱"
+    },
+    {
+      "name": "about_wechat",
+      "value": "客服微信"
+    },
+    {
+      "name": "privacy_policy",
+      "value": "隐私政策"
+    },
+    {
+      "name": "terms_of_service",
+      "value": "用户协议"
+    },
+    {
+      "name": "privacy_gate_title",
+      "value": "隐私与用户协议"
+    },
+    {
+      "name": "privacy_gate_body",
+      "value": "OpenDisplay 是一款本地投屏接收端：不收集你的个人信息，不上传任何数据，所有处理都在本机完成。开始使用前，请阅读并同意以下条款。"
+    },
+    {
+      "name": "privacy_gate_agree",
+      "value": "同意并继续"
+    },
+    {
+      "name": "privacy_gate_decline",
+      "value": "不同意"
+    },
+    {
+      "name": "log_privacy_accepted",
+      "value": "已同意隐私政策与用户协议"
+    },
+    {
+      "name": "perm_internet_reason",
+      "value": "用于和同一局域网内的电脑建立连接，接收投屏画面与控制数据。"
+    },
+    {
+      "name": "perm_network_info_reason",
+      "value": "用于读取网络连接状态，判断何时广播服务、何时提示切换网络。"
+    },
+    {
       "name": "got_it",
       "value": "知道了"
     },

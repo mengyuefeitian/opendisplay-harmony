@@ -14,12 +14,24 @@
         "value": "6917624150341352740"
       }
     ],
+    // 两个权限都是 normal 级、不弹窗，但 AppGallery 上架要求写明用途（reason）
+    // 与使用场景（usedScene），否则审核会以「权限用途不明确」驳回。
     "requestPermissions": [
       {
-        "name": "ohos.permission.INTERNET"
+        "name": "ohos.permission.INTERNET",
+        "reason": "$string:perm_internet_reason",
+        "usedScene": {
+          "abilities": ["EntryAbility"],
+          "when": "inuse"
+        }
       },
       {
-        "name": "ohos.permission.GET_NETWORK_INFO"
+        "name": "ohos.permission.GET_NETWORK_INFO",
+        "reason": "$string:perm_network_info_reason",
+        "usedScene": {
+          "abilities": ["EntryAbility"],
+          "when": "inuse"
+        }
       }
     ],
     "abilities": [

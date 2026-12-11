@@ -22,6 +22,7 @@ import { DeviceNameField } from '../view/DeviceNameField';
 import { SettingsGroup } from '../view/SettingsGroup';
 import { SettingItem } from '../view/SettingItem';
 import { StatusHero } from '../view/StatusHero';
+import { MarkdownView } from '../view/MarkdownView';
 import {
   TouchGestures, GesturePoint, GestureOutput, GestureScheduler
 } from '../protocol/TouchGestures';
@@ -51,6 +52,14 @@ const DEST_SETTINGS: string = 'settings';
 const DEST_LOG: string = 'log';
 const DEST_METRICS: string = 'metrics';
 const DEST_DEBUG: string = 'debug';
+const DEST_DOC_PRIVACY: string = 'doc_privacy';
+const DEST_DOC_TERMS: string = 'doc_terms';
+
+/**
+ * 隐私政策的版次。政策改版时加一，老用户的同意记录随即失效并重新看到首启
+ * 弹窗（AppPrefs 存的是"同意过的版次"，不是布尔值）。
+ */
+const PRIVACY_VERSION: number = 1;
 
 /**
  * ArkTS rejects untyped object literals (arkts-no-untyped-obj-literals), so
@@ -162,6 +171,22 @@ struct Index {
   @State private settings: AppSettings = AppPrefs.defaults();
   @State private showAnalytics: boolean = false;   // @State so Toggle re-renders
   @State private deviceNameDraft: string = '';
+  /**
+   * 首启隐私闸门。未同意前：不广播 mDNS、不建 TCP、不解码 —— AppGallery
+   * 首启前 30 秒的红线是"未同意前不初始化任何数据相关能力、不发业务请求"，
+   * 而本应用的广播和连接恰恰是这两条，所以 gate 必须挡在 autoStart 之前，
+   * 不能只做一层"看不看得见"的遮罩。
+   * gateReady 用来避免读 prefs 的那一帧闪一下弹窗（老用户不该看到它）。
+   */
+  @State private privacyAccepted: boolean = false;
+  @State private privacyGateReady: boolean = false;
+  /**
+   * 首启弹窗里正在阅读的那份文本（'' / 'privacy' / 'terms'）。
+   * 阅读态刻意做在弹窗内部而不是 push 一个 destination：闸门是压住整页的
+   * 覆盖层，任何压在它下面的 NavDestination 都会被盖住，用户点了"隐私政策"
+   * 却看到白屏。自包含切换既保证读得到，也保证读完仍然回得来同意。
+   */
+  @State private gateDoc: string = '';
   // Debug console state (only meaningful on the debug destination).
   @State private replaying: boolean = false;
   @State private streamAus: number = 0;
@@ -249,6 +274,8 @@ struct Index {
     this.settings = AppPrefs.load(context);
     this.showAnalytics = this.settings.showAnalytics;
     this.deviceNameDraft = this.settings.deviceName;
+    this.privacyAccepted = this.settings.privacyAcceptedVersion >= PRIVACY_VERSION;
+    this.privacyGateReady = true;
     // One probe at startup so 调试控制台 always reports a real answer
     // instead of "never asked".
     this.hevcSupported = this.decoder.probeHevcSupport();
@@ -374,6 +401,34 @@ struct Index {
     this.pathStack.pop(true);
   }
 
+  /**
+   * 同意首启协议：记下版次、撤掉闸门、这才开始广播与监听。
+   * 顺序不能反 —— 先落盘再置位，否则落盘失败时用户下次进来又要重签。
+   */
+  private acceptPrivacy(): void {
+    this.settings.privacyAcceptedVersion = PRIVACY_VERSION;
+    const context = getContext(this) as common.UIAbilityContext;
+    AppPrefs.save(context, this.settings);
+    this.privacyAccepted = true;
+    EventLog.append('app', t($r('app.string.log_privacy_accepted')));
+    this.autoStart();
+  }
+
+  /**
+   * 不同意：直接退出应用，不留后台。
+   * 不用"关闭弹窗继续用"的写法 —— 那等于没有取得同意，反而会成为驳回理由。
+   */
+  private declinePrivacy(): void {
+    const context = getContext(this) as common.UIAbilityContext;
+    context.terminateSelf().catch(() => {});
+  }
+
+  /** 应用内打开法务文本。不跳浏览器：断网也必须读得到。 */
+  private openDoc(route: string): void {
+    EventLog.append('nav', route);
+    this.pushDestination(route);
+  }
+
   private openSettings(): void {
     EventLog.append('nav', t($r('app.string.log_open_settings')));
     this.pushDestination(DEST_SETTINGS);
@@ -437,6 +492,10 @@ struct Index {
         this.MetricsPanel()
       } else if (name === DEST_DEBUG) {
         this.DebugDestination()
+      } else if (name === DEST_DOC_PRIVACY) {
+        this.DocPanel(t($r('app.string.privacy_policy')), 'privacy')
+      } else if (name === DEST_DOC_TERMS) {
+        this.DocPanel(t($r('app.string.terms_of_service')), 'terms')
       } else {
         // Fail loud instead of a silent blank page: if a route name ever
         // drifts, show it so it can be read on-device.
@@ -717,6 +776,14 @@ struct Index {
   // A receiver should be discoverable and listening as soon as it opens.
   private async autoStart(): Promise<void> {
     if (this.autoStarted) return;
+    // 首启闸门：未同意前既不广播也不连网。这里 return 而不是延后 guard，
+    // 是因为 autoStart 只由 surfaceReady 触发一次，闸门之后再调一次即可。
+    if (!this.privacyAccepted) return;
+    // surface 未就绪时不置 autoStarted。新增的"同意"路径会主动调 autoStart，
+    // 而它可能早于 VideoLayer 的 surfaceReady；如果这时就置位，之后真正的
+    // surfaceReady 回调会被 autoStarted 直接挡回，广播与监听永远不会启动。
+    // 让 onSurfaceReady 那条路径来接这一棒。
+    if (this.surfaceId.length === 0) return;
     this.autoStarted = true;
     const context = getContext(this) as common.UIAbilityContext;
     this.mdns.onState = (state: MdnsProbeState) => {
@@ -1072,6 +1139,21 @@ struct Index {
       context.startAbility(want).catch(() => {});
     } catch (error) {
       // no browser / not allowed: the URL stays visible as text
+    }
+  }
+
+  /**
+   * 联系方式一行点击即复制：邮箱和微信号都太长，让用户手抄不现实，
+   * 也不假设系统里一定装了邮件客户端，所以统一走剪贴板 + toast。
+   */
+  private async copyValue(value: string): Promise<void> {
+    try {
+      const data: pasteboard.PasteData = pasteboard.createData(
+        pasteboard.MIMETYPE_TEXT_PLAIN, value);
+      await pasteboard.getSystemPasteboard().setData(data);
+      promptAction.showToast({ message: t($r('app.string.copied')), duration: 1500 });
+    } catch (error) {
+      promptAction.showToast({ message: t($r('app.string.copy_failed')), duration: 1500 });
     }
   }
 
@@ -1541,9 +1623,10 @@ struct Index {
             })
             SettingItem({
               icon: 'monitor', tone: 'violet', title: t($r('app.string.get_desktop_app')),
-              subtitle: 'opendisplay.app',
+              // 官网尚未适配本分支，先指向本项目的落地页；上游合并后再换回 opendisplay.app
+              subtitle: 'mengyuefeitian.github.io/opendisplay-harmony',
               showDivider: false,
-              onTap: () => { this.openUrl('https://opendisplay.app'); }
+              onTap: () => { this.openUrl('https://mengyuefeitian.github.io/opendisplay-harmony'); }
             })
           }
 
@@ -1557,15 +1640,34 @@ struct Index {
             footer: t($r('app.string.about_footer'))
           }) {
             InfoRow({ label: t($r('app.string.version')), value: this.versionLabel(), rowHeight: 44 })
+            // 联系方式与法务文本：邮箱/微信号点击复制（值太长不适合手抄），
+            // 两份文本托管在本项目 GitHub Pages，官网适配后再考虑迁移。
+            SettingItem({
+              title: t($r('app.string.about_email')), subtitle: 'mengyuefeitian@live.cn',
+              rowHeight: 48, trailing: 'none',
+              onTap: () => { this.copyValue('mengyuefeitian@live.cn'); }
+            })
+            SettingItem({
+              title: t($r('app.string.about_wechat')), subtitle: 'xiaoanhome925',
+              rowHeight: 48, trailing: 'none',
+              onTap: () => { this.copyValue('xiaoanhome925'); }
+            })
+            // 两份文本在应用内阅读（rawfile/legal/*.md）。不再跳 GitHub Pages：
+            // 审核要求政策入口在应用内可打开，外链一旦 404 或断网就是一次驳回。
+            SettingItem({
+              title: t($r('app.string.privacy_policy')),
+              rowHeight: 48,
+              onTap: () => { this.openDoc(DEST_DOC_PRIVACY); }
+            })
+            SettingItem({
+              title: t($r('app.string.terms_of_service')),
+              rowHeight: 48,
+              onTap: () => { this.openDoc(DEST_DOC_TERMS); }
+            })
             SettingItem({
               title: t($r('app.string.github_repo')), subtitle: 'mengyuefeitian/opendisplay-harmony',
               rowHeight: 48,
               onTap: () => { this.openUrl('https://github.com/mengyuefeitian/opendisplay-harmony'); }
-            })
-            SettingItem({
-              title: t($r('app.string.get_desktop_app')), subtitle: 'mengyuefeitian.github.io/opendisplay-harmony',
-              rowHeight: 48,
-              onTap: () => { this.openUrl('https://mengyuefeitian.github.io/opendisplay-harmony'); }
             })
             InfoRow({ label: t($r('app.string.upstream_project')), value: 'peetzweg / opendisplay',
               rowHeight: 44 })
@@ -1591,6 +1693,165 @@ struct Index {
     .width('100%')
     .height('100%')
     .backgroundColor($r('app.color.od_page'))
+  }
+
+  /**
+   * 法务文本页（设置 → 隐私政策 / 用户协议）。
+   * 正文来自 rawfile/legal/*.md，纯本地渲染：不联网、不依赖 GitHub Pages
+   * 部署状态，断网也读得到，审核员在飞行模式下复测同样成立。
+   */
+  @Builder
+  DocPanel(title: string, doc: string) {
+    Column() {
+      this.PanelHeader(title, true)
+      MarkdownView({ doc: doc })
+        .layoutWeight(1)
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('app.color.od_page'))
+  }
+
+  /**
+   * 首启隐私闸门。
+   *
+   * 合规依据（AppGallery 审核）：首次启动必须显性提示阅读并同意隐私政策与
+   * 用户协议，用户点"同意"后才允许进入主界面；未同意前不得初始化任何数据
+   * 相关能力（本应用对应 mDNS 广播与 TCP 监听，两者都在 autoStart 里）。
+   *
+   * 因此这层做得比"一张遮罩"更硬：
+   *   1. 未同意时 autoStart 直接 return，广播与监听都不会发生；
+   *   2. 两份文本在弹窗内部阅读，不跳浏览器、不 push destination；
+   *   3. 没有"关闭"按钮，只有"同意"与"不同意"；不同意即退出应用。
+   */
+  @Builder
+  PrivacyGate() {
+    Column() {
+      if (this.gateDoc.length > 0) {
+        // ---- 阅读态：铺满全屏，顶部返回，底部保留同意入口 ----
+        Row() {
+          Button() {
+            Text('‹').fontSize(28).fontColor($r('app.color.od_accent'))
+          }
+          .type(ButtonType.Normal)
+          .backgroundColor(Color.Transparent)
+          .width(40)
+          .height(40)
+          .margin({ left: -8 })
+          .onClick(() => { this.gateDoc = ''; })
+
+          Text(this.gateDoc === 'privacy'
+            ? t($r('app.string.privacy_policy'))
+            : t($r('app.string.terms_of_service')))
+            .fontSize(17)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.od_text_1'))
+            .margin({ left: 4 })
+          Blank()
+        }
+        .width('100%')
+        .height(44)
+        .padding({ left: 20, right: 20 })
+
+        MarkdownView({ doc: this.gateDoc })
+          .layoutWeight(1)
+
+        Column() {
+          this.GatePrimaryButton()
+        }
+        .width('100%')
+        .padding({ left: 20, right: 20, top: 10, bottom: 24 })
+      } else {
+        // ---- 同意态：居中卡片压在暗色遮罩上 ----
+        Blank()
+
+        Column() {
+          Text(t($r('app.string.privacy_gate_title')))
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.od_text_1'))
+            .width('100%')
+
+          Text(t($r('app.string.privacy_gate_body')))
+            .fontSize(14)
+            .lineHeight(22)
+            .fontColor($r('app.color.od_text_2'))
+            .width('100%')
+            .margin({ top: 12 })
+
+          Row() {
+            Button() {
+              Text(t($r('app.string.privacy_policy')))
+                .fontSize(14)
+                .fontColor($r('app.color.od_accent'))
+                .decoration({ type: TextDecorationType.Underline, color: $r('app.color.od_accent') })
+            }
+            .type(ButtonType.Normal)
+            .backgroundColor(Color.Transparent)
+            .padding(0)
+            .onClick(() => { this.gateDoc = 'privacy'; })
+
+            Text('·')
+              .fontSize(14)
+              .fontColor($r('app.color.od_text_3'))
+              .margin({ left: 10, right: 10 })
+
+            Button() {
+              Text(t($r('app.string.terms_of_service')))
+                .fontSize(14)
+                .fontColor($r('app.color.od_accent'))
+                .decoration({ type: TextDecorationType.Underline, color: $r('app.color.od_accent') })
+            }
+            .type(ButtonType.Normal)
+            .backgroundColor(Color.Transparent)
+            .padding(0)
+            .onClick(() => { this.gateDoc = 'terms'; })
+          }
+          .width('100%')
+          .margin({ top: 14 })
+
+          this.GatePrimaryButton()
+
+          Button(t($r('app.string.privacy_gate_decline')))
+            .fontSize(14)
+            .fontColor($r('app.color.od_text_3'))
+            .backgroundColor(Color.Transparent)
+            .width('100%')
+            .height(38)
+            .margin({ top: 2 })
+            .onClick(() => { this.declinePrivacy(); })
+        }
+        .width('86%')
+        .backgroundColor($r('app.color.od_card'))
+        .borderRadius(20)
+        .padding({ left: 22, right: 22, top: 24, bottom: 12 })
+
+        Blank()
+      }
+    }
+    .width('100%')
+    .height('100%')
+    // 遮罩不透出背后的首页：同意之前用户看到的只应该是这份协议。
+    .backgroundColor(this.gateDoc.length > 0
+      ? $r('app.color.od_page')
+      : '#E6000000')
+    // 闸门出现在冷启第一帧，此时 topInsetVp 可能还是 0（沉浸式设置尚未回
+    // 调），给一个最小内边距，避免阅读态标题被状态栏压住。
+    .padding({ top: Math.max(this.topInsetVp, 24) })
+  }
+
+  /** 弹窗与阅读态共用的主按钮，避免两处文案和样式各写一遍。 */
+  @Builder
+  GatePrimaryButton() {
+    Button(t($r('app.string.privacy_gate_agree')))
+      .fontSize(16)
+      .fontWeight(FontWeight.Medium)
+      .fontColor('#FFFFFF')
+      .backgroundColor(ACCENT)
+      .width('100%')
+      .height(46)
+      .margin({ top: 18 })
+      .onClick(() => { this.acceptPrivacy(); })
   }
 
   /** Connection log, styled after the design mockup's 连接日志 page. */
@@ -1888,84 +2149,93 @@ struct Index {
   }
 
   build() {
-    Navigation(this.pathStack) {
-      Stack({ alignContent: Alignment.Center }) {
-        // Video surface. Mounted once at the stream's aspect ratio so its size
-        // is the same in both states: no surface teardown when streaming starts.
-        // It lives in VideoLayer so page-level state churn (the 500ms poll, the
-        // HUD, the destinations) never reaches the surface node.
-        VideoLayer({
-          track: this.cursorTrack,
-          ratio: this.videoRatio(),
-          onSurfaceReady: (id: string) => {
-            this.surfaceId = id;
-            this.autoStart();
-          },
-          onBox: (w: number, h: number) => {
-            if (w > 0) {
-              this.viewW = w;
-            }
-            if (h > 0) {
-              this.viewH = h;
-            }
-            this.applyCursorMetrics();
-          },
-          onTouchSurface: (event: TouchEvent) => this.handleTouch(event)
-        })
+    Stack() {
+      Navigation(this.pathStack) {
+        Stack({ alignContent: Alignment.Center }) {
+          // Video surface. Mounted once at the stream's aspect ratio so its size
+          // is the same in both states: no surface teardown when streaming starts.
+          // It lives in VideoLayer so page-level state churn (the 500ms poll, the
+          // HUD, the destinations) never reaches the surface node.
+          VideoLayer({
+            track: this.cursorTrack,
+            ratio: this.videoRatio(),
+            onSurfaceReady: (id: string) => {
+              this.surfaceId = id;
+              this.autoStart();
+            },
+            onBox: (w: number, h: number) => {
+              if (w > 0) {
+                this.viewW = w;
+              }
+              if (h > 0) {
+                this.viewH = h;
+              }
+              this.applyCursorMetrics();
+            },
+            onTouchSurface: (event: TouchEvent) => this.handleTouch(event)
+          })
 
-        IdleView({
-          paused: this.paused,
-          listening: this.sessionState.listening,
-          serviceName: this.mdnsState.serviceName,
-          recentHosts: this.recentHosts,
-          isLandscape: this.rootW > this.rootH,
-          onResume: () => { this.resume(); },
-          onShowSettings: () => { this.openSettings(); }
-        })
-          .visibility(this.streaming || this.replaying ?
-            Visibility.None : Visibility.Visible)
+          IdleView({
+            paused: this.paused,
+            listening: this.sessionState.listening,
+            serviceName: this.mdnsState.serviceName,
+            recentHosts: this.recentHosts,
+            isLandscape: this.rootW > this.rootH,
+            onResume: () => { this.resume(); },
+            onShowSettings: () => { this.openSettings(); }
+          })
+            .visibility(this.streaming || this.replaying ?
+              Visibility.None : Visibility.Visible)
 
-        if (this.streaming || this.replaying) {
-          this.StreamingHud()
-          if (this.showAnalytics) {
-            this.PerfOverlay()
+          if (this.streaming || this.replaying) {
+            this.StreamingHud()
+            if (this.showAnalytics) {
+              this.PerfOverlay()
+            }
           }
         }
+        .width('100%')
+        .height('100%')
+        // Full-screen layout starts at the physical top, under the visible
+        // status bar. Pad the home content down by exactly the status-bar
+        // height so the top looks unchanged; in streaming this is 0.
+        .padding({ top: this.topInsetVp })
       }
       .width('100%')
       .height('100%')
-      // Full-screen layout starts at the physical top, under the visible
-      // status bar. Pad the home content down by exactly the status-bar
-      // height so the top looks unchanged; in streaming this is 0.
-      .padding({ top: this.topInsetVp })
+      .backgroundColor('#000000')
+      // Stack, never Split. Auto flips to Split at >=600vp — which is any phone
+      // held in landscape, not just tablets — and Split turns this page into the
+      // nav-bar pane: the home Stack collapses into a 240vp column on the left
+      // while the empty destination pane shows the black background. The home
+      // page IS the product here, so it must always own the full window.
+      .mode(NavigationMode.Stack)
+      .hideTitleBar(true)                 // each destination uses its own header
+      .hideNavBar(false)                  // home page stays visible at the root
+      // The @Builder must be passed BY REFERENCE. Wrapping it in an arrow
+      // function (as path B first did to dodge arkts-no-any-unknown) makes ArkUI
+      // call it as an ordinary function instead of a builder: no UI is mounted,
+      // push still succeeds, and the OS shows an empty NavDestination with only
+      // its system back arrow — exactly the "blank settings page" symptom.
+      // A method with fewer params is assignable to (name, param: unknown).
+      .navDestination(this.DestinationBuilder)
+      .onAreaChange((_old: Area, newValue: Area) => {
+        const w: number = Number(newValue.width);
+        const h: number = Number(newValue.height);
+        if (w > 0) {
+          this.rootW = w;
+        }
+        if (h > 0) {
+          this.rootH = h;
+        }
+      })
+
+      // 首启闸门压在最上层：未同意前首页不可交互，也就不会被当成"已进入"。
+      if (this.privacyGateReady && !this.privacyAccepted) {
+        this.PrivacyGate()
+      }
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#000000')
-    // Stack, never Split. Auto flips to Split at >=600vp — which is any phone
-    // held in landscape, not just tablets — and Split turns this page into the
-    // nav-bar pane: the home Stack collapses into a 240vp column on the left
-    // while the empty destination pane shows the black background. The home
-    // page IS the product here, so it must always own the full window.
-    .mode(NavigationMode.Stack)
-    .hideTitleBar(true)                 // each destination uses its own header
-    .hideNavBar(false)                  // home page stays visible at the root
-    // The @Builder must be passed BY REFERENCE. Wrapping it in an arrow
-    // function (as path B first did to dodge arkts-no-any-unknown) makes ArkUI
-    // call it as an ordinary function instead of a builder: no UI is mounted,
-    // push still succeeds, and the OS shows an empty NavDestination with only
-    // its system back arrow — exactly the "blank settings page" symptom.
-    // A method with fewer params is assignable to (name, param: unknown).
-    .navDestination(this.DestinationBuilder)
-    .onAreaChange((_old: Area, newValue: Area) => {
-      const w: number = Number(newValue.width);
-      const h: number = Number(newValue.height);
-      if (w > 0) {
-        this.rootW = w;
-      }
-      if (h > 0) {
-        this.rootH = h;
-      }
-    })
   }
 }

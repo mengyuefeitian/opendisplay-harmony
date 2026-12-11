@@ -25,11 +25,14 @@ fi
 mkdir -p "$OUT"
 cp "$SRC_DIR/TouchGestures.ets" "$OUT/TouchGestures.ts"
 cp "$SRC_DIR/FrameTelemetry.ets" "$OUT/FrameTelemetry.ts"
+# 法务文本的 markdown 解析器同样是纯逻辑，离线编译后与真实文档一起测。
+cp "$ROOT/harmony/entry/src/main/ets/common/Markdown.ets" "$OUT/Markdown.ts"
 
 # --strict is deliberate: type errors in production logic fail the test run
 # instead of surfacing later as an ArkTS build error on a real device.
 node "$TSC" --target es2020 --module commonjs --strict --noEmitOnError \
-  --outDir "$OUT" "$OUT/TouchGestures.ts" "$OUT/FrameTelemetry.ts" || exit 1
+  --outDir "$OUT" "$OUT/TouchGestures.ts" "$OUT/FrameTelemetry.ts" "$OUT/Markdown.ts" || exit 1
 
 OD_TS_BUILD="$OUT" node "$ROOT/tests/touch-gestures.test.cjs" || exit 1
-OD_TS_BUILD="$OUT" node "$ROOT/tests/frame-telemetry.test.cjs"
+OD_TS_BUILD="$OUT" node "$ROOT/tests/frame-telemetry.test.cjs" || exit 1
+OD_TS_BUILD="$OUT" OD_ROOT="$ROOT" node "$ROOT/tests/markdown.test.cjs"
