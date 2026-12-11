@@ -18,7 +18,7 @@ ROOT="${0:A:h:h}"
 SIGN_DIR="$ROOT/macos/.local-signing"
 SIGN_TOOL="$ROOT/macos/.sparkle/bin/sign_update"
 FEED_URL="${OD_FEED_URL:-https://mengyuefeitian.github.io/opendisplay-harmony/appcast.xml}"
-RELEASE_TAG="${OD_RELEASE_TAG:-v1.0.0}"
+RELEASE_TAG="${OD_RELEASE_TAG:-v1.2.0}"
 
 if [ "$#" -lt 2 ]; then
   echo "用法：$0 <version> <dmg-path>" >&2

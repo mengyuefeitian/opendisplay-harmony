@@ -27,7 +27,7 @@
         <h2>OpenDisplay Dev 1.32.3</h2>
         <p>セルフホスト自動更新ビルドです。HarmonyOS HDC 転送、安定した自己署名 identities、画面ロック後の描画停止の修正を含みます。</p>
       ]]></description>
-      <enclosure url="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/v1.0.0/OpenDisplay-Dev-1.32.3-arm64.dmg"
+      <enclosure url="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/v1.2.0/OpenDisplay-Dev-1.32.3-arm64.dmg"
                  length="2251776"
                  type="application/octet-stream"
                  sparkle:edSignature="0ylgJV9yJb2q6eeMBiZgltcEGb0+j+/inwPSN4BVYfQ4BxRZlTTFjbBP+GhAT1NCmrIpZT5G52bSP9M7cxNiDQ=="/>

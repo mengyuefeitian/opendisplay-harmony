@@ -6,7 +6,7 @@
 # 检查三处占用：
 #   1. 本地 DMG 产物  macos/build/dmg/OpenDisplay-Dev-<version>-*.dmg
 #   2. 更新源          docs/appcast.xml 是否已含该版本
-#   3. GitHub Release  v1.0.0 资产是否已含该版本
+#   3. GitHub Release  v1.2.0 资产是否已含该版本
 #
 # 任一处占用即 exit 1，并打印建议的下一个第三位版本号。
 # 不传版本参数时，从 build.sh 的 CFBundleShortVersionString 读取。
@@ -14,7 +14,7 @@
 # 环境变量：
 #   OD_SKIP_REMOTE=1   跳过 GitHub Release 检查（离线 / 单测用）
 #   OD_SKIP_FEED=1     跳过 appcast 检查
-#   OD_RELEASE_TAG     要检查的 Release tag（默认 v1.0.0）
+#   OD_RELEASE_TAG     要检查的 Release tag（默认 v1.2.0）
 #   OD_REPO            要检查的仓库（默认 mengyuefeitian/opendisplay-harmony）
 set -uo pipefail
 
@@ -24,7 +24,7 @@ ROOT="${MACOS_DIR:h}"
 DMG_DIR="$MACOS_DIR/build/dmg"
 BUILD_SH="$HERE/build.sh"
 APPCAST="$ROOT/docs/appcast.xml"
-RELEASE_TAG="${OD_RELEASE_TAG:-v1.0.0}"
+RELEASE_TAG="${OD_RELEASE_TAG:-v1.2.0}"
 REPO="${OD_REPO:-mengyuefeitian/opendisplay-harmony}"
 SKIP_REMOTE="${OD_SKIP_REMOTE:-0}"
 SKIP_FEED="${OD_SKIP_FEED:-0}"
