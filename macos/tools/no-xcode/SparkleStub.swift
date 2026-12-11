@@ -19,3 +19,21 @@ public final class SPUStandardUpdaterController: NSObject {
                 updaterDelegate: AnyObject?,
                 userDriverDelegate: AnyObject?) {}
 }
+
+// 真 framework 里这两类是 appcast 条目与更新状态；发送端只用它们做
+// delegate 回调的参数类型，不读任何属性，所以空实现足够。
+public final class SUAppcastItem: NSObject {}
+public final class SPUUserUpdateState: NSObject {
+    public var userInitiated = false
+}
+
+// 真 framework 里这些回调是 @optional；这里的实现全部落地了，因此把它们
+// 声明成 required 也能编译。真实构建用真 framework，不受影响。
+public protocol SPUStandardUserDriverDelegate: AnyObject {
+    var supportsGentleScheduledUpdateReminders: Bool { get }
+    func standardUserDriverWillHandleShowingUpdate(
+        _ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem,
+        state: SPUUserUpdateState)
+    func standardUserDriverWillFinishUpdateSession()
+}
+

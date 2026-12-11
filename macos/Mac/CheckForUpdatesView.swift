@@ -25,7 +25,14 @@ struct CheckForUpdatesView: View {
     }
 
     var body: some View {
-        Button("Check for Updates…") { updater.checkForUpdates() }
+        Button("Check for Updates…") {
+            // Sparkle shows the "Checking for updates…" window before any
+            // appcast item exists, so its user-driver delegate cannot promote
+            // the app in time — a dockless app would render that progress
+            // behind the menu-bar panel. Promote first, then check.
+            UpdaterPresentation.shared.promote(userInitiated: true)
+            updater.checkForUpdates()
+        }
             .controlSize(.small)
             .disabled(!viewModel.canCheckForUpdates)
     }

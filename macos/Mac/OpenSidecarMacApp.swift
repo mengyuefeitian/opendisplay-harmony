@@ -22,19 +22,14 @@ enum AppPresentation: String, CaseIterable {
 @main
 struct OpenSidecarMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var controller = SenderController.shared
 
+    // No SwiftUI scene drives the UI: both presentations (menu-bar panel and
+    // control window) are AppKit objects owned by the delegate. `MenuBarExtra`
+    // used to host the panel, but its window sits above Sparkle's update alert
+    // and its icon went dead after the "Show app in" switch — see
+    // `MenuBarPanel` for the full story.
     var body: some Scene {
-        MenuBarExtra(isInserted: Binding(
-            get: { controller.presentation == .menuBar },
-            set: { _ in }
-        )) {
-            ContentView(controller: controller, updater: appDelegate.updater)
-        } label: {
-            Image(systemName: controller.running
-                  ? "rectangle.on.rectangle.fill" : "rectangle.on.rectangle")
-        }
-        .menuBarExtraStyle(.window)
+        Settings { EmptyView() }
     }
 }
 
@@ -44,8 +39,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // run; the menu item drives manual "Check for Updates…". Held for the
     // app's lifetime here so every window (menu bar + control window) shares
     // one updater instance.
-    let updater = SPUStandardUpdaterController(
-        startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+    //
+    // The user-driver delegate is stored here because Sparkle only references
+    // it weakly. It promotes the app to `.regular` while update UI is on
+    // screen — a dockless app otherwise renders Sparkle's alert and its
+    // "checking" progress behind the control window, where they cannot be
+    // reached without closing it first.
+    private let updateUserDriverDelegate: UpdateUserDriverDelegate
+    let updater: SPUStandardUpdaterController
+
+    override init() {
+        let delegate = UpdateUserDriverDelegate()
+        updateUserDriverDelegate = delegate
+        updater = SPUStandardUpdaterController(
+            startingUpdater: true, updaterDelegate: nil, userDriverDelegate: delegate)
+        super.init()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Hand the updater to the control window, which is built outside the
@@ -53,16 +62,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainWindow.updater = updater
         let presentation = SenderController.shared.presentation
         NSApp.setActivationPolicy(presentation == .dock ? .regular : .accessory)
-        if presentation != .menuBar {
+        if presentation == .menuBar {
+            MenuBarPanel.shared.install(updater: updater)
+        } else {
             MainWindow.show()
         }
     }
 
     // Background/Dock modes: opening the app again (Spotlight, Finder, Dock
-    // click) brings up the control window — Hammerspoon-style.
+    // click) brings up the control window — Hammerspoon-style. In menu-bar
+    // mode the same gesture pops the panel open instead of adding a *second*
+    // window with the same content next to it.
     func applicationShouldHandleReopen(_ sender: NSApplication,
                                        hasVisibleWindows: Bool) -> Bool {
-        MainWindow.show()
+        if SenderController.shared.presentation == .menuBar {
+            MenuBarPanel.shared.show()
+        } else {
+            MainWindow.show()
+        }
         return false
     }
 
@@ -99,6 +116,16 @@ enum MainWindow {
         window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
+
+    /// Menu-bar mode shows the same content in the status-item panel; keeping
+    /// this window around as well is what gave users two identical windows.
+    static func hide() {
+        window?.orderOut(nil)
+    }
+
+    /// The window, if this session ever built one — used to tell our own
+    /// windows apart from Sparkle's while lifting the update UI.
+    static var existing: NSWindow? { window }
 }
 
 enum ConnectionTarget: Hashable {
@@ -264,6 +291,15 @@ final class SenderController: ObservableObject {
         didSet {
             UserDefaults.standard.set(presentation.rawValue, forKey: "presentation")
             NSApp.setActivationPolicy(presentation == .dock ? .regular : .accessory)
+            // Rebuild the menu-bar presence from scratch on every switch: a
+            // status item that is only toggled off and on is what used to leave
+            // the icon unresponsive until relaunch.
+            if presentation == .menuBar {
+                MenuBarPanel.shared.install(updater: MainWindow.updater)
+                MainWindow.hide()
+            } else {
+                MenuBarPanel.shared.uninstall()
+            }
             // Never strand the user without UI: leaving menu-bar mode opens
             // the window immediately.
             if presentation != .menuBar { MainWindow.show() }
