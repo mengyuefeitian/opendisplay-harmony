@@ -11,7 +11,7 @@
 [![Platform](https://img.shields.io/badge/HarmonyOS-API%2026%2B-0A59F7?style=for-the-badge)](#环境要求)
 
 <!-- versions:start -->
-<a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/macos-1.32.6/OpenDisplay-Dev-1.32.6-arm64.dmg"><img alt="macOS Dev v1.32.6" src="https://img.shields.io/badge/macOS_Dev-v1.32.6-2ea44f?style=for-the-badge&logo=apple&logoColor=white"></a>
+<a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/macos-1.32.6/OpenDisplay-Dev-1.32.6-arm64.dmg"><img alt="macOS Dev v1.32.6" src="https://img.shields.io/badge/macOS_Dev-v1.32.9-2ea44f?style=for-the-badge&logo=apple&logoColor=white"></a>
 <a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/v1.2.0/OpenDisplay-1.2.0-100120-unsigned.hap"><img alt="HarmonyOS HAP v1.2.0" src="https://img.shields.io/badge/HarmonyOS_HAP-v1.2.0-0A59F7?style=for-the-badge"></a>
 <!-- versions:end -->
 
