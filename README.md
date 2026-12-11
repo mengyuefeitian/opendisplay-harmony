@@ -153,7 +153,7 @@ node tools/pv3-probe.cjs --hdc --mbps 40 --seconds 20   # 定速吞吐压测
 |---|---|
 | 版本 | v1.0.0（`100100`），bundleName `com.OpenDisplay.xiaoan`（AGC app_id `6917624150341352740`） |
 | 端到端 | 真实 Mac OpenDisplay v1.31.0 真机联调通过（2026-12-08） |
-| 发布物 | Releases 提供未签名 HAP；v1.0.0 另附 ad-hoc 签名的 macOS Dev DMG 供联调 |
+| 发布物 | Releases 提供未签名 HAP；macOS Dev DMG 随对应版本发布：v1.2.0 附 1.32.3（带自动更新），v1.0.0 附 1.32.2 |
 | 离线单测 | 25/25 PASS |
 
 已真机验证的链路：mDNS 发现 → `hello` / `welcome` / `streamConfig` 握手 → HEVC 1024×2288@60fps → 解码器 running、解码错误 0、显示真实 Mac 桌面；`cursorImg` 与 UDP 9001 光标通道被真实客户端确认。
@@ -162,7 +162,7 @@ node tools/pv3-probe.cjs --hdc --mbps 40 --seconds 20   # 定速吞吐压测
 
 - 仅 HEVC（`hello.videoCaps` 只声明 `hevc`），H.264 回退未实现
 - 仅 `arm64-v8a` + API 26+；未签名发布需自签，暂无应用市场分发（隐私政策、权限声明、上架材料均未准备），仅供开发者自行安装试用
-- USB / hdc 有线通道依赖 Mac 发送端新增传输支持，上游提案见 [peetzweg/opendisplay#148](https://github.com/peetzweg/opendisplay/issues/148)。v1.0.0 Release 里的 `OpenDisplay-Dev-1.32.2-arm64.dmg` 是 **ad-hoc 签名的本地开发版**（arm64 / macOS 14+），不是正式发行版，正式分发仍需上游 Developer ID 签名与公证
+- USB / hdc 有线通道依赖 Mac 发送端新增传输支持，上游提案见 [peetzweg/opendisplay#148](https://github.com/peetzweg/opendisplay/issues/148)。macOS 发送端随对应版本的 Release 发布：**v1.2.0 附 `OpenDisplay-Dev-1.32.3-arm64.dmg`（当前推荐，内置自托管自动更新）**，v1.0.0 附 `OpenDisplay-Dev-1.32.2-arm64.dmg`；两者都是 **ad-hoc 签名的本地开发版**（arm64 / macOS 14+），不是正式发行版，正式分发仍需上游 Developer ID 签名与公证
 - 未做：手写笔压感 / 悬停事件源、后台长时保活、画质与分辨率档位、镜像模式、多设备、`.onMouse` 间接指针
 - 没有音频转发——上游本身就把它列为 *Out of scope*；硬件键盘透传、右键 / 多指手势同样上游未做，需要先与上游确认再动协议，不建议单方面扩展 wire format
 - **关于键鼠**：Mac 本地的键盘 / 鼠标 / 触控板由 macOS 原生路由到扩展屏窗口，本来就不经过本协议；接收端只负责触摸与滚动回传。协议里没有键盘消息 ≠ 不能用键盘
