@@ -7,25 +7,25 @@
     <language>zh-Hans</language>
     <item>
       <title>OpenDisplay Dev 1.32.6</title>
-      <sparkle:version>1.32.6</sparkle:version>
+      <sparkle:version>7</sparkle:version>
       <sparkle:shortVersionString>1.32.6</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <pubDate>Fri, 11 Dec 2026 11:38:46 +0000</pubDate>
+      <pubDate>Fri, 11 Dec 2026 11:55:54 +0000</pubDate>
       <description xml:lang="en"><![CDATA[
         <h2>OpenDisplay Dev 1.32.6</h2>
-        <p>Same code as 1.32.5 with the version number bumped, so an installed 1.32.5 can exercise the self-hosted update path end to end. What it fixes: the menu-bar panel and the update alert no longer hide each other — the update dialog always comes to the front, and the menu-bar icon keeps working after switching "Show app in" between Dock and menu bar. Also includes HDC transport for HarmonyOS (USB and WiFi), the stable local signing identity, and the screen-lock capture recovery fix.</p>
+        <p>Updates no longer get stuck behind the menu-bar panel: the progress window and the "new version" alert stay in front and remain clickable. The menu-bar icon keeps opening its panel after switching "Show app in" between Dock and menu bar, and menu-bar mode no longer adds a Dock icon or a second identical window. This build also fixes the version marker in the update feed, which made the app report "you're up to date" while a newer build was published. Includes HDC transport for HarmonyOS (USB and WiFi), the stable local signing identity, and the screen-lock capture recovery fix.</p>
       ]]></description>
       <description xml:lang="zh-Hans"><![CDATA[
         <h2>OpenDisplay Dev 1.32.6</h2>
-        <p>代码与 1.32.5 相同，仅提升版本号，便于已安装 1.32.5 的机器完整验证一次自动更新。修复内容：菜单栏面板与更新弹窗不再互相遮挡，检查更新的弹窗永远浮在最前面；「App 显示于」在程序坞与菜单栏之间来回切换后，菜单栏图标也照样点得开。另含鸿蒙 HDC 传输（USB 与 WiFi）、稳定自签名身份，以及锁屏后画面冻结的修复。</p>
+        <p>检查更新不再卡在菜单栏面板后面：更新进度与「发现新版本」窗口始终浮在最前，可以直接点击安装。菜单栏图标在「App 显示于」于程序坞与菜单栏之间来回切换后仍能正常打开面板，菜单栏模式下也不会多出 Dock 图标或第二个相同窗口。本版同时修正了更新源里的版本标识——此前会导致 App 明明有新版却提示「已是最新」。另含鸿蒙 HDC 传输（USB 与 WiFi）、稳定自签名身份，以及锁屏后画面冻结的修复。</p>
       ]]></description>
       <description xml:lang="ko"><![CDATA[
         <h2>OpenDisplay Dev 1.32.6</h2>
-        <p>1.32.5와 코드가 같고 버전 번호만 올린 빌드로, 1.32.5가 설치된 기기에서 자체 호스팅 자동 업데이트 경로를 끝까지 검증하기 위한 것입니다. 수정 내용: 메뉴 막대 패널과 업데이트 대화상자가 더 이상 서로를 가리지 않으며, 업데이트 창은 항상 맨 앞에 표시되고, "앱 표시 위치"를 Dock과 메뉴 막대 사이에서 바꾼 뒤에도 메뉴 막대 아이콘이 정상 동작합니다. HarmonyOS HDC 전송(USB 및 WiFi), 안정적인 자체 서명 신원, 화면 잠금 후 화면 정지 수정도 포함되어 있습니다.</p>
+        <p>업데이트 확인이 더 이상 메뉴 막대 패널 뒤에 가려지지 않습니다. 진행 창과 "새 버전" 알림은 항상 맨 앞에 표시되고 바로 설치할 수 있습니다. "앱 표시 위치"를 Dock과 메뉴 막대 사이에서 바꾼 뒤에도 메뉴 막대 아이콘이 정상 동작하며, 메뉴 막대 모드에서 Dock 아이콘이나 똑같은 두 번째 창이 생기지 않습니다. 이 빌드는 업데이트 피드의 버전 표기도 고쳤습니다. 이전에는 새 빌드가 게시되어도 앱이 "최신 버전입니다"라고 잘못 표시했습니다. HarmonyOS HDC 전송(USB 및 WiFi), 안정적인 자체 서명 신원, 화면 잠금 후 화면 정지 수정도 포함되어 있습니다.</p>
       ]]></description>
       <description xml:lang="ja"><![CDATA[
         <h2>OpenDisplay Dev 1.32.6</h2>
-        <p>1.32.5 とコードは同じでバージョン番号だけを上げたビルドです。1.32.5 をインストール済みの環境で自ホスト自動アップデートの経路を最後まで検証するためのものです。修正内容：メニューバーパネルとアップデートダイアログが互いに隠れなくなり、アップデート画面は常に最前面に表示され、「アプリの表示先」を Dock とメニューバーで切り替えた後もメニューバーのアイコンが正常に動きます。HarmonyOS の HDC 転送（USB / WiFi）、安定した自己署名 ID、画面ロック後の描画停止の修正も含みます。</p>
+        <p>アップデート確認がメニューバーパネルの後ろに隠れなくなりました。進行ウィンドウと「新しいバージョン」の通知は常に最前面に表示され、そのままインストールできます。「アプリの表示先」を Dock とメニューバーで切り替えた後もメニューバーのアイコンが正常に動き、メニューバーモードで Dock アイコンや同じ二つ目のウィンドウが増えることもありません。このビルドでは更新フィードのバージョン表記も修正しました。以前は新しいビルドが公開されていても「最新バージョンです」と誤って表示していました。HarmonyOS の HDC 転送（USB / WiFi）、安定した自己署名 ID、画面ロック後の描画停止の修正も含みます。</p>
       ]]></description>
       <enclosure url="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/macos-1.32.6/OpenDisplay-Dev-1.32.6-arm64.dmg"
                  length="2281472"
