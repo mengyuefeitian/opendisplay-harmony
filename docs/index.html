@@ -211,8 +211,11 @@
           <b>Wi-Fi 下 Mac 端无需改动</b>，USB 有线则由本项目增强的发送端提供插线即连。
         </p>
         <div class="btns">
-          <a class="btn primary" href="#install">下载 macOS + 鸿蒙安装包</a>
+          <!-- versions:start -->
+          <a class="btn primary" href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/macos-1.32.6/OpenDisplay-Dev-1.32.6-arm64.dmg">下载 macOS Dev v1.32.6</a>
+          <a class="btn ghost" href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/v1.2.0/OpenDisplay-1.2.0-100120-unsigned.hap">下载鸿蒙 HAP v1.2.0</a>
           <a class="btn ghost" href="https://github.com/mengyuefeitian/opendisplay-harmony">查看 GitHub 源码 ↗</a>
+          <!-- versions:end -->
         </div>
       </div>
       <div class="combo">
@@ -368,13 +371,15 @@
       <h2>开始使用</h2>
       <p class="sub">从 Releases 获取两端安装包。注意两端目前都是开发者自签版本，首次安装需手动授权。</p>
       <div class="steps">
-        <div class="step2"><div><b>下载 macOS 发送端 DMG</b><p>Apple Silicon（arm64）、macOS 14+。当前带自动更新能力的版本为 <code>1.32.6</code>。ad-hoc / 本地自签，首次运行需在「系统设置 → 隐私与安全性 → 屏幕录制」勾选并重启 App；升级后 Sparkle 会自动检查与下载。</p></div></div>
-        <div class="step2"><div><b>下载鸿蒙接收端 HAP 并自签</b><p>API 26+ / arm64-v8a。发布的是未签名 HAP，需用绑定你设备 UDID 的调试签名档自签后安装；最省事的方式是克隆仓库用 DevEco「自动生成签名」构建。详见 README。</p></div></div>
+        <!-- installs:start -->
+        <div class="step2"><div><b>macOS 发送端 DMG · v1.32.6</b><p>Apple Silicon（arm64）、macOS 14+。ad-hoc / 本地自签，首次运行需在「系统设置 → 隐私与安全性 → 屏幕录制」勾选并重启 App；之后由 Sparkle 自动检查与下载。 <a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/macos-1.32.6/OpenDisplay-Dev-1.32.6-arm64.dmg">直接下载 ↗</a></p></div></div>
+        <div class="step2"><div><b>鸿蒙接收端 HAP · v1.2.0</b><p>API 26+ / arm64-v8a。发布的是未签名 HAP，需用绑定你设备 UDID 的调试签名档自签后安装；最省事的方式是克隆仓库用 DevEco「自动生成签名」构建。 <a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/v1.2.0/OpenDisplay-1.2.0-100120-unsigned.hap">直接下载 ↗</a></p></div></div>
+        <!-- installs:end -->
         <div class="step2"><div><b>连接</b><p>打开鸿蒙 App 即自动注册 mDNS 并监听 9000，无需点按钮。Wi-Fi 模式在官方 Mac 端菜单选一次设备即可；USB / hdc 有线通道用本项目增强的发送端可插线即连。把窗口拖到新出现的扩展屏。</p></div></div>
         <div class="step2"><div><b>看不到设备？</b><p>确认两端同一 Wi-Fi、双方「本地网络」权限、Mac 代理旁路包含设备网段，并用 <code>dns-sd -B _opensidecar._tcp</code> 检查服务是否被发现。详细排错见 README。</p></div></div>
       </div>
       <div class="btns" style="margin-top:26px">
-        <a class="btn primary" href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/macos-1.32.6/OpenDisplay-Dev-1.32.6-arm64.dmg">下载 macOS DMG（1.32.6）↗</a>
+        <a class="btn primary" href="#install">回到下载区</a>
         <a class="btn ghost" href="https://github.com/mengyuefeitian/opendisplay-harmony/releases">全部 Releases ↗</a>
       </div>
     </div>

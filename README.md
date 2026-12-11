@@ -7,9 +7,15 @@
 **把鸿蒙手机 / 平板变成 Mac 的第二块扩展屏 —— 遵循 OpenDisplay pv3 协议，Wi-Fi 下 Mac 端无需改动。**
 
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg?style=for-the-badge)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/mengyuefeitian/opendisplay-harmony?style=for-the-badge)](https://github.com/mengyuefeitian/opendisplay-harmony/releases/latest)
 [![Protocol](https://img.shields.io/badge/protocol-pv3-2ea44f?style=for-the-badge)](https://github.com/peetzweg/opendisplay/blob/main/PROTOCOL.md)
 [![Platform](https://img.shields.io/badge/HarmonyOS-API%2026%2B-0A59F7?style=for-the-badge)](#环境要求)
+
+<!-- versions:start -->
+<a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/macos-1.32.6/OpenDisplay-Dev-1.32.6-arm64.dmg"><img alt="macOS Dev v1.32.6" src="https://img.shields.io/badge/macOS_Dev-v1.32.6-2ea44f?style=for-the-badge&logo=apple&logoColor=white"></a>
+<a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/v1.2.0/OpenDisplay-1.2.0-100120-unsigned.hap"><img alt="HarmonyOS HAP v1.2.0" src="https://img.shields.io/badge/HarmonyOS_HAP-v1.2.0-0A59F7?style=for-the-badge"></a>
+<!-- versions:end -->
+
+<sub>点徽章直接下载对应安装包 · 全部版本见 <a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases">Releases</a></sub>
 
 [这是什么](#这是什么) · [功能](#功能) · [工作原理](#工作原理) · [快速开始](#快速开始) · [构建与测试](#构建与测试) · [已知限制](#当前状态与已知限制) · [与上游的关系](#与上游的关系) · [许可](#许可)
 
