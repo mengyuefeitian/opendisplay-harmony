@@ -3,9 +3,15 @@
 #
 #   macos/tools/no-xcode/package-dmg.sh                 # 用现有构建产物打包
 #   macos/tools/no-xcode/package-dmg.sh --build         # 先重建再打包
-#   macos/tools/no-xcode/package-dmg.sh --build --stable-id
+#   macos/tools/no-xcode/package-dmg.sh --build --sparkle
 #   macos/tools/no-xcode/package-dmg.sh --open          # 打完自动挂载查看
-#   macos/tools/no-xcode/package-dmg.sh --force         # 覆盖同版本旧包
+#   macos/tools/no-xcode/package-dmg.sh --force         # 重画背景图（不再绕过版本门禁）
+#   macos/tools/no-xcode/package-dmg.sh --allow-overwrite-published
+#                                                       # 显式逃生口：覆盖已占用版本
+#
+# 版本门禁：打包前调用 assert-version-fresh.sh 检查版本号是否已被本地 DMG、
+# appcast.xml 或 GitHub Release 占用；占用则拒绝，必须先提升版本号（默认第三位 +1）。
+# 这是硬性要求：一个版本号只对应一份安装包，否则出问题无法回溯是哪个构建。
 #
 # 产物：macos/build/dmg/OpenDisplay-Dev-<version>-arm64.dmg
 #
@@ -29,6 +35,7 @@ STABLE_ID=0
 SPARKLE=0
 OPEN_AFTER=0
 FORCE=0
+ALLOW_OVERWRITE=0
 for arg in "$@"; do
   case "$arg" in
     --build) DO_BUILD=1 ;;
@@ -36,7 +43,8 @@ for arg in "$@"; do
     --sparkle) SPARKLE=1 ;;
     --open) OPEN_AFTER=1 ;;
     --force) FORCE=1 ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    --allow-overwrite-published) ALLOW_OVERWRITE=1 ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "未知参数：$arg" >&2; exit 2 ;;
   esac
 done
@@ -54,16 +62,32 @@ elif [ ! -d "$APP" ]; then
 fi
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
+
+# 陈旧 bundle 校验：build.sh 是版本号唯一真源。若 bundle 版本落后于 build.sh，
+# 说明这是改版本前的旧产物，直接打包会悄悄倒退版本号、绕过占用检查，必须拒绝。
+DECLARED="$(sed -n 's/.*CFBundleShortVersionString<\/key><string>\([^<]*\)<\/string>.*/\1/p' "$HERE/build.sh" | head -1)"
+if [ -n "$DECLARED" ] && [ "$VERSION" != "$DECLARED" ]; then
+  echo "✗ bundle 版本 $VERSION 与 build.sh 声明的 $DECLARED 不一致。" >&2
+  echo "  这是陈旧构建产物。加 --build 重建后再打包。" >&2
+  exit 1
+fi
+
 ARCH="$(lipo -archs "$APP/Contents/MacOS/OpenDisplay" 2>/dev/null | awk '{print $1}')"
 [ -n "$ARCH" ] || ARCH="arm64"
 mkdir -p "$DMG_DIR"
 DMG="$DMG_DIR/OpenDisplay-Dev-$VERSION-$ARCH.dmg"
 
-if [ -e "$DMG" ] && [ "$FORCE" = "0" ]; then
-  echo "同版本 DMG 已存在：$DMG" >&2
-  echo "要么加 --force 覆盖，要么先把 build/OpenDisplay 的 CFBundleShortVersionString 往上加。" >&2
-  echo "（沿用上游规矩：一个版本号只对应一份安装包，出问题才追得到是哪个构建。）" >&2
-  exit 1
+# 版本门禁（硬要求）：检查版本号是否已被本地 DMG / appcast / Release 占用。
+# --force 不再绕过；只有显式 --allow-overwrite-published 才放行，且会醒目警告。
+if [ "$ALLOW_OVERWRITE" = "1" ]; then
+  echo "⚠️  --allow-overwrite-published：跳过版本占用门禁，将覆盖已发布版本 $VERSION。" >&2
+  echo "   仅用于紧急修复；正常迭代请提升版本号（默认第三位 +1）。" >&2
+else
+  "$HERE/assert-version-fresh.sh" "$VERSION" || {
+    echo >&2
+    echo "打包已中止。请先提升 build.sh 的版本号，再重新执行。" >&2
+    exit 1
+  }
 fi
 
 # 参考脚本没有把版本写进 app 之外的任何地方，这里也一样：DMG 名里的版本号
