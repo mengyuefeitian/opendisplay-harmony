@@ -1,0 +1,2 @@
+/* 시스템 권한 대화상자 문구 (Info.plist의 NSLocalNetworkUsageDescription). */
+"NSLocalNetworkUsageDescription" = "OpenDisplay는 Wi-Fi 모드에서 로컬 네트워크를 통해 기기에 연결합니다.";

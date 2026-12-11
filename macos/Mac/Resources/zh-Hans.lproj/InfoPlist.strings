@@ -1,0 +1,2 @@
+/* 系统权限弹窗文案（Info.plist 里的 NSLocalNetworkUsageDescription）。 */
+"NSLocalNetworkUsageDescription" = "OpenDisplay 在 WiFi 模式下通过本地网络连接你的设备。";

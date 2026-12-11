@@ -1,0 +1,118 @@
+/*
+  OpenDisplay (macOS) — 日本語
+  キーは英語原文のままです。未登録の項目は英語で表示されます。
+  用語はmacOSのシステム設定に合わせています: 画面収録 / アクセシビリティ / ローカルネットワーク / システム設定 / Dock。
+  %@ と %lld のプレースホルダーは必ず残してください。
+*/
+
+/* タイトル */
+"OpenDisplay" = "OpenDisplay";
+"Your iPads, iPhones and Macs as extra displays" = "iPad、iPhone、Macを追加ディスプレイとして使う";
+
+/* ボタン */
+"Disconnect All" = "すべて切断";
+"Connect" = "接続";
+"Retry" = "再試行";
+"Disconnect" = "切断";
+"Logs" = "ログ";
+"Quit" = "終了";
+"Grant…" = "許可…";
+"Open Settings" = "設定を開く";
+"Arrange Displays…" = "ディスプレイを配置…";
+"Shut Down" = "システム終了";
+"Check for Updates…" = "アップデートを確認…";
+
+/* セクションとラベル */
+"Devices" = "デバイス";
+"Mode" = "モード";
+"Extend" = "拡張";
+"Mirror" = "ミラーリング";
+"Quality" = "画質";
+"Show app in" = "アプリの表示先";
+"Display layout" = "ディスプレイの配置";
+"Permissions" = "権限";
+"Display size" = "ディスプレイサイズ";
+
+/* 説明 */
+"No devices found — plug one in via USB, or open the OpenDisplay app on a device on this WiFi network." = "デバイスが見つかりません — USBで接続するか、このWi-Fiネットワーク上のデバイスでOpenDisplayアプリを開いてください。";
+"HarmonyOS USB needs hdc from the DevEco Studio SDK. Install DevEco Studio (or put hdc on PATH); OpenDisplay finds it automatically." = "HarmonyOSのUSB接続にはDevEco Studio SDKのhdcが必要です。DevEco Studioをインストールするか、hdcをPATHに追加してください。OpenDisplayが自動的に見つけます。";
+"No menu bar or Dock icon — streaming keeps running. Open the OpenDisplay app again (Spotlight/Finder) to show this window." = "メニューバーとDockにアイコンは表示されませんが、ストリーミングは継続します。このウインドウを再表示するには、SpotlightまたはFinderからOpenDisplayアプリをもう一度開いてください。";
+
+/* ヘルプ */
+"Opens System Settings → Displays, where you can position the extended displays relative to your Mac screen (Arrange…). Each device shows up as its own display, named after the device." = "システム設定 → ディスプレイを開きます。ここで拡張ディスプレイをMacの画面に対して配置できます（配置…）。各デバイスはデバイス名の付いた独立したディスプレイとして表示されます。";
+"Reveal the OpenDisplay log files in Finder" = "FinderでOpenDisplayのログファイルを表示";
+"Ask macOS for this permission. If the system dialog was already dismissed once, this registers the app under %@ in System Settings — flip the toggle there." = "macOSにこの権限を要求します。システムのダイアログをすでに閉じている場合、この操作でシステム設定の「%@」にアプリが登録されるので、そちらでスイッチを入れてください。";
+"Start this connection over" = "この接続をやり直す";
+"Shut down %@" = "%@をシステム終了";
+"Display size of %@" = "%@のディスプレイサイズ";
+
+/* 確認ダイアログ */
+"Shut down %@ now?" = "%@を今すぐシステム終了しますか？";
+"Apps on it with unsaved changes can still stop the shutdown." = "保存されていない変更のあるアプリがあると、システム終了が中止される場合があります。";
+
+/* ステータスバー */
+"%lld device connected" = "%lld台のデバイスが接続中";
+"%lld devices connected" = "%lld台のデバイスが接続中";
+"Idle" = "待機中";
+
+/* 権限 */
+"Screen Recording" = "画面収録";
+"Required to capture the display." = "画面をキャプチャするために必要です。";
+"Accessibility" = "アクセシビリティ";
+"Required for touch input from the device." = "デバイスからのタッチ入力に必要です。";
+"Local Network" = "ローカルネットワーク";
+"Off for OpenDisplay on this Mac, so WiFi mode finds no devices. Allow OpenDisplay under Privacy & Security → Local Network." = "このMacでOpenDisplayのローカルネットワークがオフになっているため、Wi-Fiモードでデバイスが見つかりません。プライバシーとセキュリティ → ローカルネットワークでOpenDisplayを許可してください。";
+"Required for WiFi mode. If no device appears in the Devices list, allow OpenDisplay under Privacy & Security → Local Network on this Mac AND on the device — and keep the OpenDisplay app open there." = "Wi-Fiモードに必要です。デバイスリストにデバイスが表示されない場合は、このMacとそのデバイスの両方でプライバシーとセキュリティ → ローカルネットワークのOpenDisplayを許可し、デバイス側でOpenDisplayアプリを開いたままにしてください。";
+
+/* 画質 */
+"Best" = "最高";
+"Balanced" = "バランス";
+"Fast" = "高速";
+"Highest safe detail for this sender and display." = "この送信側とディスプレイで安全に得られる最高の画質です。";
+"Lower capture resolution for less latency and bandwidth." = "キャプチャ解像度を下げて、遅延と帯域を抑えます。";
+"Lowest latency and bandwidth, with a softer image. Good for WiFi." = "遅延と帯域が最小で、画質はややソフトになります。Wi-Fiに適しています。";
+
+/* アプリの表示方法 */
+"Menu bar" = "メニューバー";
+"Dock" = "Dock";
+"Background only" = "バックグラウンドのみ";
+
+/* ディスプレイサイズ */
+"Larger Text" = "大きいテキスト";
+"Default" = "デフォルト";
+"More Space" = "スペースを拡大";
+"Native (1x)" = "ネイティブ(1x)";
+"Looks like %@ × %@" = "%@ × %@として表示";
+" (same as Default)" = "（「デフォルト」と同じ）";
+
+/* 接続状態 */
+"device" = "デバイス";
+"Waiting for a USB device — plug in the iPhone or iPad…" = "USBデバイスを待機中 — iPhoneまたはiPadを接続してください…";
+"Waiting for the Android device — plug it in…" = "Androidデバイスを待機中 — 接続してください…";
+"Unlock the Android device to connect over USB…" = "USBで接続するにはAndroidデバイスのロックを解除してください…";
+"Device found — open the OpenDisplay app on it…" = "デバイスが見つかりました — そのデバイスでOpenDisplayアプリを開いてください…";
+"Install OpenDisplay on the Android device and allow it to use the USB accessory" = "AndroidデバイスにOpenDisplayをインストールし、USBアクセサリの使用を許可してください";
+"USB connection failed: %@" = "USB接続に失敗: %@";
+"Starting…" = "起動中…";
+"Preparing virtual display…" = "仮想ディスプレイを準備中…";
+"Connected to %@" = "%@に接続しました";
+"Waiting for the device to connect…" = "デバイスの接続を待機中…";
+"Waiting for receiver at %@…" = "%@の受信側を待機中…";
+"%@ is asleep — reconnects when it wakes…" = "%@はスリープ中です — 復帰すると再接続します…";
+"%@ is silent — keeping the display (app in background or brief stall)" = "%@が応答しません — ディスプレイを維持します（アプリがバックグラウンドまたは一時的な停止）";
+"Connection lost — retrying for %llds…" = "接続が切れました — %lld秒間再試行中…";
+"Extending to %@ (%@)" = "%@に拡張中（%@）";
+"Mirroring to %@ (%@)" = "%@にミラーリング中（%@）";
+"Extending — grant Accessibility for touch input" = "拡張中 — タッチ入力にはアクセシビリティを許可してください";
+"Screen Recording permission needed — see Permissions below" = "画面収録の権限が必要です — 下の「権限」を参照してください";
+"Video encoder unavailable — reconnect" = "ビデオエンコーダーを利用できません — 再接続してください";
+"Display blocked by saved macOS state — trying a fresh identity…" = "保存されたmacOSの状態によりディスプレイがブロックされています — 新しいIDで試行中…";
+"Stream reconfiguration failed: %@" = "ストリームの再設定に失敗: %@";
+"Capture stopped: %@" = "キャプチャ停止: %@";
+"Capture could not be restarted" = "キャプチャを再開できませんでした";
+"Failed: %@" = "失敗: %@";
+
+/* ビデオ構成エラー */
+"The display reported an invalid video size." = "ディスプレイが無効なビデオサイズを報告しました。";
+"The receiver does not support the selected video codec." = "受信側が選択したビデオコーデックに対応していません。";
+"The receiver did not advertise a usable video configuration." = "受信側が使用可能なビデオ構成を通知しませんでした。";

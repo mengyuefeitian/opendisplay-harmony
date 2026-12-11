@@ -1,0 +1,118 @@
+/*
+  OpenDisplay (macOS) — 简体中文
+  key 一律用英文原文，缺失的条目自动回退英文，不会显示空串。
+  术语与 macOS 系统设置保持一致：屏幕录制 / 辅助功能 / 本地网络 / 系统设置 / 程序坞。
+  带占位符的条目必须保留 %@ 与 %lld（%lld 是计数，%@ 是设备名或尺寸）。
+*/
+
+/* 标题与品牌 */
+"OpenDisplay" = "OpenDisplay";
+"Your iPads, iPhones and Macs as extra displays" = "把你的 iPad、iPhone 和 Mac 变成扩展显示器";
+
+/* 按钮 */
+"Disconnect All" = "全部断开";
+"Connect" = "连接";
+"Retry" = "重试";
+"Disconnect" = "断开连接";
+"Logs" = "日志";
+"Quit" = "退出";
+"Grant…" = "授权…";
+"Open Settings" = "打开系统设置";
+"Arrange Displays…" = "排列显示器…";
+"Shut Down" = "关机";
+"Check for Updates…" = "检查更新…";
+
+/* 分区与标签 */
+"Devices" = "设备";
+"Mode" = "模式";
+"Extend" = "扩展";
+"Mirror" = "镜像";
+"Quality" = "画质";
+"Show app in" = "App 显示于";
+"Display layout" = "显示器布局";
+"Permissions" = "权限";
+"Display size" = "显示尺寸";
+
+/* 说明文字 */
+"No devices found — plug one in via USB, or open the OpenDisplay app on a device on this WiFi network." = "未发现设备 —— 请用 USB 连接一台设备，或在同一 WiFi 网络下的设备上打开 OpenDisplay。";
+"HarmonyOS USB needs hdc from the DevEco Studio SDK. Install DevEco Studio (or put hdc on PATH); OpenDisplay finds it automatically." = "HarmonyOS 的 USB 连接需要 DevEco Studio SDK 中的 hdc。请安装 DevEco Studio，或把 hdc 加入 PATH；OpenDisplay 会自动找到它。";
+"No menu bar or Dock icon — streaming keeps running. Open the OpenDisplay app again (Spotlight/Finder) to show this window." = "不显示菜单栏或程序坞图标，串流仍会继续。想重新打开此窗口，请在聚焦搜索或访达中再次打开 OpenDisplay。";
+
+/* 帮助提示（鼠标悬停） */
+"Opens System Settings → Displays, where you can position the extended displays relative to your Mac screen (Arrange…). Each device shows up as its own display, named after the device." = "打开「系统设置 → 显示器」，你可以在那里把扩展显示器相对 Mac 屏幕排列（排列…）。每台设备都会作为一个独立显示器出现，并以设备名命名。";
+"Reveal the OpenDisplay log files in Finder" = "在访达中显示 OpenDisplay 的日志文件";
+"Ask macOS for this permission. If the system dialog was already dismissed once, this registers the app under %@ in System Settings — flip the toggle there." = "向 macOS 申请此权限。如果系统弹窗此前已被关闭过，此操作会在系统设置中把 App 注册到「%@」下 —— 请到那里打开开关。";
+"Start this connection over" = "重新发起此连接";
+"Shut down %@" = "关闭 %@";
+"Display size of %@" = "「%@」的显示尺寸";
+
+/* 确认对话 */
+"Shut down %@ now?" = "现在关闭 %@ 吗？";
+"Apps on it with unsaved changes can still stop the shutdown." = "其上有未保存改动的 App 仍可能阻止关机。";
+
+/* 状态栏 */
+"%lld device connected" = "%lld 台设备已连接";
+"%lld devices connected" = "%lld 台设备已连接";
+"Idle" = "空闲";
+
+/* 权限名称与说明 */
+"Screen Recording" = "屏幕录制";
+"Required to capture the display." = "截取屏幕内容所需。";
+"Accessibility" = "辅助功能";
+"Required for touch input from the device." = "接收设备触摸输入所需。";
+"Local Network" = "本地网络";
+"Off for OpenDisplay on this Mac, so WiFi mode finds no devices. Allow OpenDisplay under Privacy & Security → Local Network." = "此 Mac 上 OpenDisplay 的本地网络权限已关闭，因此 WiFi 模式找不到任何设备。请在「隐私与安全性 → 本地网络」中允许 OpenDisplay。";
+"Required for WiFi mode. If no device appears in the Devices list, allow OpenDisplay under Privacy & Security → Local Network on this Mac AND on the device — and keep the OpenDisplay app open there." = "WiFi 模式所需。如果设备列表中没有出现设备，请在此 Mac 和该设备上分别于「隐私与安全性 → 本地网络」中允许 OpenDisplay，并在设备上保持 OpenDisplay 处于打开状态。";
+
+/* 画质 */
+"Best" = "最佳";
+"Balanced" = "均衡";
+"Fast" = "流畅";
+"Highest safe detail for this sender and display." = "在此发送端与显示器下尽可能高的画质。";
+"Lower capture resolution for less latency and bandwidth." = "降低采集分辨率，以减少延迟和带宽占用。";
+"Lowest latency and bandwidth, with a softer image. Good for WiFi." = "延迟和带宽占用最低，画面较柔和，适合 WiFi。";
+
+/* App 显示方式 */
+"Menu bar" = "菜单栏";
+"Dock" = "程序坞";
+"Background only" = "仅后台";
+
+/* 显示尺寸档位 */
+"Larger Text" = "更大文字";
+"Default" = "默认";
+"More Space" = "更多空间";
+"Native (1x)" = "原生（1x）";
+"Looks like %@ × %@" = "类似于 %@ × %@";
+" (same as Default)" = "（与「默认」相同）";
+
+/* 连接状态 */
+"device" = "设备";
+"Waiting for a USB device — plug in the iPhone or iPad…" = "正在等待 USB 设备 —— 请插入 iPhone 或 iPad…";
+"Waiting for the Android device — plug it in…" = "正在等待 Android 设备 —— 请插入…";
+"Unlock the Android device to connect over USB…" = "请解锁 Android 设备以通过 USB 连接…";
+"Device found — open the OpenDisplay app on it…" = "已找到设备 —— 请在该设备上打开 OpenDisplay…";
+"Install OpenDisplay on the Android device and allow it to use the USB accessory" = "请在 Android 设备上安装 OpenDisplay，并允许它使用 USB 配件";
+"USB connection failed: %@" = "USB 连接失败：%@";
+"Starting…" = "正在启动…";
+"Preparing virtual display…" = "正在准备虚拟显示器…";
+"Connected to %@" = "已连接到 %@";
+"Waiting for the device to connect…" = "等待设备连接…";
+"Waiting for receiver at %@…" = "正在等待 %@ 的接收端…";
+"%@ is asleep — reconnects when it wakes…" = "%@ 已休眠 —— 唤醒后会自动重连…";
+"%@ is silent — keeping the display (app in background or brief stall)" = "%@ 无响应 —— 保留显示器（App 在后台或短暂卡顿）";
+"Connection lost — retrying for %llds…" = "连接已断开 —— 正在重试（%lld 秒）…";
+"Extending to %@ (%@)" = "正在扩展到 %@（%@）";
+"Mirroring to %@ (%@)" = "正在镜像到 %@（%@）";
+"Extending — grant Accessibility for touch input" = "正在扩展 —— 请授予「辅助功能」以支持触摸输入";
+"Screen Recording permission needed — see Permissions below" = "需要屏幕录制权限 —— 见下方「权限」";
+"Video encoder unavailable — reconnect" = "视频编码器不可用 —— 请重新连接";
+"Display blocked by saved macOS state — trying a fresh identity…" = "显示器被 macOS 保存的状态阻塞 —— 正在尝试新的标识…";
+"Stream reconfiguration failed: %@" = "串流重新配置失败：%@";
+"Capture stopped: %@" = "采集已停止：%@";
+"Capture could not be restarted" = "无法重新启动采集";
+"Failed: %@" = "失败：%@";
+
+/* 视频配置错误 */
+"The display reported an invalid video size." = "显示器上报了无效的视频尺寸。";
+"The receiver does not support the selected video codec." = "接收端不支持所选的视频编码格式。";
+"The receiver did not advertise a usable video configuration." = "接收端未提供可用的视频配置。";

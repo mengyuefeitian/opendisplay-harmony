@@ -38,5 +38,13 @@ node_modules/
 *.orig
 *.rej
 
-# ---- 上游 macOS 客户端（独立 clone，自带 .git，禁止嵌入本仓库）----
-macos/
+# ---- macOS 发送端源码（2026-12-11 起纳入本仓库主线）----
+# 上游未合并 HDC 分支，先把完整基准 + 我们的改动放进本仓库迭代。
+# 源码纳入，但排除本地密钥、Sparkle 二进制缓存、构建产物与 Python venv。
+macos/.local-signing/
+macos/.sparkle/
+macos/build/
+macos/tools/no-xcode/.venv/
+
+# ---- 历史讨论草稿归档（本地备份，不推送 GitHub）----
+archive/
