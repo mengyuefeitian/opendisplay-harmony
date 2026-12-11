@@ -1,0 +1,85 @@
+OpenDisplay HarmonyOS Receiver — NOTICE
+========================================
+
+Attribution and licence notices for this repository.
+Last updated: 2026-12-11.
+
+1. UPSTREAM WORK
+----------------
+This project is an independent, unofficial HarmonyOS receiver implementing
+the OpenDisplay wire protocol (protocol version 3, "pv3") published by:
+
+    OpenDisplay
+    https://github.com/peetzweg/opendisplay
+    Copyright (c) 2026 Philip Poloczek
+    Licence: GNU General Public License v3.0 (GPL-3.0)
+
+Normative references used by this implementation:
+    PROTOCOL.md       (pv 3)
+    COMPATIBILITY.md  (protocol evolution policy)
+
+All rights, title and interest in the original OpenDisplay project, its name
+and its trademarks remain with the upstream author. This repository is not
+affiliated with, endorsed by, reviewed by, maintained by, or supported by the
+upstream author. Report issues with this implementation in this repository,
+not in the upstream one.
+
+2. LICENCE OF THIS REPOSITORY
+-----------------------------
+This repository as a whole is distributed under the GNU General Public
+License v3.0 (GPL-3.0), the SAME licence as upstream, in accordance with the
+upstream README's requirement that modified / derivative distributions stay
+open source under the same licence with the original attribution intact.
+
+    Full licence text: LICENSE (verbatim GNU GPL v3.0, identical to upstream)
+    Upstream copyright: Copyright (c) 2026 Philip Poloczek
+    New code in this repository:
+        Copyright (c) 2026 opendisplay-harmony contributors
+
+No additional terms or restrictions are imposed on the upstream work.
+Versions of OpenDisplay up to v0.4.x were MIT-licensed; this project targets
+the pv3-era GPL-3.0 release.
+
+3. NATURE OF THE WORK AND CHANGES
+---------------------------------
+This repository does NOT contain verbatim copies of upstream Swift or Kotlin
+source files. It is a fresh ArkTS + HarmonyOS NDK implementation written
+against the published pv3 specification; some state-machine and geometry
+designs (touch gestures, cursor sprite, persisted device identity) follow the
+upstream Android / iOS receivers, which are GPL-3.0 as well.
+
+Changes / additions relative to upstream, first published 2026-12-10
+(GPL-3.0 section 5(a) prominent notice):
+
+  * harmony/            New HarmonyOS receiver application (ArkTS, ArkUI,
+                        DevEco / hvigor build), including Bonjour/mDNS
+                        advertisement, the pv3 session state machine,
+                        touch and scroll injection, cursor sprite overlay,
+                        telemetry, settings UI, dark/light themes and
+                        zh / en / ja / ko localisation.
+  * harmony/.../cpp/    Native HEVC decode path via OH_VideoDecoder /
+                        AVCodec NDK, rendering to an XComponent surface.
+  * tests/              Offline unit tests for the production gesture and
+                        telemetry state machines.
+  * tools/              pv3-probe.cjs, a link probe for loopback / hdc
+                        transports.
+  * design/,            Visual design drafts and the early feasibility
+    feasibility-        report.
+    report.html
+
+The "receiver listens, sender connects" topology of pv3 is unchanged; the
+unmodified upstream macOS sender interoperates with this receiver.
+
+4. BINARIES AND CORRESPONDING SOURCE
+------------------------------------
+Prebuilt, unsigned HAP packages attached to Releases, and the ad-hoc signed
+macOS development DMG attached to v1.0.0, are binaries of this GPL-3.0 work.
+Their Corresponding Source is the source tree of this repository; for the
+macOS sender component, the Corresponding Source is the upstream repository
+peetzweg/opendisplay (the local macos/ clone is excluded from this repository
+by .gitignore and is not distributed here).
+
+5. NO WARRANTY
+--------------
+This program is distributed WITHOUT ANY WARRANTY, to the extent permitted by
+applicable law. See LICENSE sections 15 and 16.
