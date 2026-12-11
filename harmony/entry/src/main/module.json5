@@ -8,6 +8,12 @@
     "deliveryWithInstall": true,
     "installationFree": false,
     "pages": "$profile:main_pages",
+    "metadata": [
+      {
+        "name": "app_id",
+        "value": "6917624150341352740"
+      }
+    ],
     "requestPermissions": [
       {
         "name": "ohos.permission.INTERNET"

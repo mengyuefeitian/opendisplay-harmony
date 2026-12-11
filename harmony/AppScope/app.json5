@@ -1,6 +1,6 @@
 {
   "app": {
-    "bundleName": "com.opendisplay.harmonypoc",
+    "bundleName": "com.OpenDisplay.xiaoan",
     "vendor": "opendisplay",
     "versionCode": 100100,
     "versionName": "1.0.0",

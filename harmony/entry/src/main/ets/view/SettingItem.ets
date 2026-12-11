@@ -21,6 +21,9 @@ export struct SettingItem {
   @Prop showDivider: boolean = true;
   // 关于 group uses the mockup's 48vp .row rows; other groups keep 52vp.
   @Prop rowHeight: number = 52;
+  // 二级菜单：上游项目的附属链接缩进一级、字号更小、颜色更淡，避免喧宾夺主。
+  @Prop indent: number = 0;
+  @Prop subtle: boolean = false;
   onTap: () => void = () => {};
   onToggle: (on: boolean) => void = () => {};
 
@@ -59,12 +62,12 @@ export struct SettingItem {
       }
       Column() {
         Text(this.title)
-          .fontSize(16)
-          .fontColor($r('app.color.od_text_1'))
+          .fontSize(this.subtle ? 14 : 16)
+          .fontColor(this.subtle ? $r('app.color.od_text_2') : $r('app.color.od_text_1'))
           .width('100%')
         if (this.subtitle.length > 0) {
           Text(this.subtitle)
-            .fontSize(12)
+            .fontSize(this.subtle ? 11 : 12)
             .fontColor($r('app.color.od_text_3'))
             .width('100%')
             .margin({ top: 2 })
@@ -88,7 +91,7 @@ export struct SettingItem {
     .width('100%')
     .height(this.rowHeight)
     .alignItems(VerticalAlign.Center)
-    .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+    .padding({ left: 12 + this.indent, right: 12, top: 6, bottom: 6 })
   }
 
   build() {
@@ -109,7 +112,7 @@ export struct SettingItem {
           .width('100%')
           .height(1)
           .backgroundColor($r('app.color.od_divider'))
-          .margin({ left: this.icon.length > 0 ? 52 : 12 })
+          .margin({ left: (this.icon.length > 0 ? 52 : 12) + this.indent })
       }
     }
     .width('100%')

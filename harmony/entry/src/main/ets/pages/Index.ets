@@ -1548,19 +1548,35 @@ struct Index {
           }
 
           // ---- 关于 ----
+          // Two levels on purpose: this fork's own links are first-class rows;
+          // the upstream project is a parent row with its two links indented and
+          // toned down, so the upstream work is credited without dominating the
+          // page that ships this build.
           SettingsGroup({
             title: t($r('app.string.about')),
             footer: t($r('app.string.about_footer'))
           }) {
-            InfoRow({ label: t($r('app.string.version')), value: this.versionLabel(), rowHeight: 44, showDivider: false })
-            InfoRow({ label: t($r('app.string.upstream_project')), value: 'peetzweg / opendisplay',
-              rowHeight: 44, showDivider: false })
+            InfoRow({ label: t($r('app.string.version')), value: this.versionLabel(), rowHeight: 44 })
             SettingItem({
-              title: 'OpenDisplay.app', rowHeight: 48, showDivider: true,
+              title: t($r('app.string.github_repo')), subtitle: 'mengyuefeitian/opendisplay-harmony',
+              rowHeight: 48,
+              onTap: () => { this.openUrl('https://github.com/mengyuefeitian/opendisplay-harmony'); }
+            })
+            SettingItem({
+              title: t($r('app.string.get_desktop_app')), subtitle: 'mengyuefeitian.github.io/opendisplay-harmony',
+              rowHeight: 48,
+              onTap: () => { this.openUrl('https://mengyuefeitian.github.io/opendisplay-harmony'); }
+            })
+            InfoRow({ label: t($r('app.string.upstream_project')), value: 'peetzweg / opendisplay',
+              rowHeight: 44 })
+            SettingItem({
+              title: 'opendisplay.app', subtitle: 'peetzweg/opendisplay',
+              rowHeight: 48, indent: 24, subtle: true,
               onTap: () => { this.openUrl('https://opendisplay.app'); }
             })
             SettingItem({
-              title: t($r('app.string.github_repo')), rowHeight: 48, showDivider: false,
+              title: t($r('app.string.github_repo')), subtitle: 'peetzweg/opendisplay',
+              rowHeight: 48, indent: 24, subtle: true, showDivider: false,
               onTap: () => { this.openUrl('https://github.com/peetzweg/opendisplay'); }
             })
           }

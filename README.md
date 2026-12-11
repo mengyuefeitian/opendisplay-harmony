@@ -101,7 +101,9 @@ CGVirtualDisplay → ScreenCaptureKit
 两条自签路径：
 
 1. **从源码自签（推荐）**：克隆仓库 → `cp harmony/build-profile.json5.example harmony/build-profile.json5` → DevEco 打开 `harmony/` → `File > Project Structure > Signing Configs` 勾选 **Automatically generate signature** → `Build > Build Hap(s)` → `hdc install -r <entry-default-signed.hap>`。注意 `products[].signingConfig` 必须引用 `signingConfigs` 的 name，否则只产出 unsigned 包并报 `9568320`。
-2. **对已下载 HAP 重签**：需要 bundleName 为 `com.opendisplay.harmonypoc` 且包含你设备 UDID 的 profile；若该包名已被其他账号占用，先改 `harmony/AppScope/app.json5` 的 `bundleName` 再构建。
+2. **对已下载 HAP 重签**：需要 bundleName 为 `com.OpenDisplay.xiaoan` 且包含你设备 UDID 的 profile；若该包名已被其他账号占用，先改 `harmony/AppScope/app.json5` 的 `bundleName` 再构建。
+
+> 包名自 v1.0.0 起为 `com.OpenDisplay.xiaoan`，对应 AGC app_id `6917624150341352740`（写在 `entry/src/main/module.json5` 的 metadata）。重新生成证书 / profile 时，bundleName 必须与这里逐字符一致，包括大小写；AGC 侧的应用也要用同一包名创建。
 
 > 从 v0.1.0 升级必须先卸载旧版：v0.1.0 的 versionCode 是 `1000000`，v1.0.0 是 `100100`，直接覆盖安装会报 `9568263 install version downgrade`。
 
@@ -149,7 +151,7 @@ node tools/pv3-probe.cjs --hdc --mbps 40 --seconds 20   # 定速吞吐压测
 
 | 项 | 状态 |
 |---|---|
-| 版本 | v1.0.0（`100100`），bundleName `com.opendisplay.harmonypoc` |
+| 版本 | v1.0.0（`100100`），bundleName `com.OpenDisplay.xiaoan`（AGC app_id `6917624150341352740`） |
 | 端到端 | 真实 Mac OpenDisplay v1.31.0 真机联调通过（2026-12-08） |
 | 发布物 | Releases 提供未签名 HAP；v1.0.0 另附 ad-hoc 签名的 macOS Dev DMG 供联调 |
 | 离线单测 | 25/25 PASS |
