@@ -6,15 +6,18 @@
 # 检查三处占用：
 #   1. 本地 DMG 产物  macos/build/dmg/OpenDisplay-Dev-<version>-*.dmg
 #   2. 更新源          docs/appcast.xml 是否已含该版本
-#   3. GitHub Release  v1.2.0 资产是否已含该版本
+#   3. GitHub Release  任一条 release 的资产是否已含该版本
 #
 # 任一处占用即 exit 1，并打印建议的下一个第三位版本号。
 # 不传版本参数时，从 build.sh 的 CFBundleShortVersionString 读取。
 #
+# macOS 每个版本发自己独立的 release（tag 形如 macos-1.32.6），同时历史上
+# 也有把 DMG 附在 v1.2.0 下的包，所以远程检查扫描**所有** release 的资产，
+# 不再只认一个固定 tag —— 否则换个 tag 上传同名 DMG 就能绕过门禁。
+#
 # 环境变量：
 #   OD_SKIP_REMOTE=1   跳过 GitHub Release 检查（离线 / 单测用）
 #   OD_SKIP_FEED=1     跳过 appcast 检查
-#   OD_RELEASE_TAG     要检查的 Release tag（默认 v1.2.0）
 #   OD_REPO            要检查的仓库（默认 mengyuefeitian/opendisplay-harmony）
 set -uo pipefail
 
@@ -58,13 +61,14 @@ if [ "$SKIP_FEED" != "1" ] && [ -f "$APPCAST" ]; then
   fi
 fi
 
-# 3) GitHub Release（gh 可用且未跳过远程检查时）
+# 3) GitHub Release（gh 可用且未跳过远程检查时）—— 扫描所有 release 的资产
 if [ "$SKIP_REMOTE" != "1" ] && command -v gh >/dev/null 2>&1; then
-  REMOTE="$(gh release view "$RELEASE_TAG" -R "$REPO" --json assets -q '.assets[].name' 2>/dev/null || true)"
+  REMOTE="$(gh api "repos/$REPO/releases?per_page=100" --paginate \
+              --jq '.[].assets[].name' 2>/dev/null || true)"
   if [ -n "$REMOTE" ]; then
     if printf '%s\n' "$REMOTE" | grep -q "^OpenDisplay-Dev-$VERSION-"; then
       OCCUPIED=1
-      REASONS+=("GitHub Release $RELEASE_TAG 已含版本 $VERSION")
+      REASONS+=("GitHub Release 已含版本 $VERSION（扫描了全部 release 的资产）")
     fi
   else
     echo "警告：无法查询 GitHub Release（gh 未登录或网络不通），远程占用检查已跳过" >&2
