@@ -59,19 +59,19 @@ cat > "$ROOT/docs/appcast.xml" <<XML
       <pubDate>$PUBDATE</pubDate>
       <description xml:lang="en"><![CDATA[
         <h2>OpenDisplay Dev $VERSION</h2>
-        <p>Automatic update build with self-hosted Sparkle updates. Includes HDC transport for HarmonyOS, stable signing identity, and the screen-lock capture recovery fix.</p>
+        <p>The menu-bar panel and the update alert no longer hide each other: the update dialog always comes to the front, and the menu-bar icon keeps working after switching "Show app in" between Dock and menu bar. Also includes HDC transport for HarmonyOS (USB and WiFi), the stable local signing identity, and the screen-lock capture recovery fix.</p>
       ]]></description>
       <description xml:lang="zh-Hans"><![CDATA[
         <h2>OpenDisplay Dev $VERSION</h2>
-        <p>自托管自动更新版本。包含鸿蒙 HDC 传输、稳定自签名身份，以及锁屏后画面冻结的修复。</p>
+        <p>菜单栏面板与更新弹窗不再互相遮挡：检查更新的弹窗永远浮在最前面；「App 显示于」在程序坞与菜单栏之间来回切换后，菜单栏图标也照样点得开。另含鸿蒙 HDC 传输（USB 与 WiFi）、稳定自签名身份，以及锁屏后画面冻结的修复。</p>
       ]]></description>
       <description xml:lang="ko"><![CDATA[
         <h2>OpenDisplay Dev $VERSION</h2>
-        <p>자체 호스팅 자동 업데이트 빌드입니다. HarmonyOS HDC 전송, 안정적인 자체 서명 신원, 화면 잠금 후 화면 정지 수정이 포함되어 있습니다.</p>
+        <p>메뉴 막대 패널과 업데이트 대화상자가 더 이상 서로를 가리지 않습니다. 업데이트 창은 항상 맨 앞에 표시되고, "앱 표시 위치"를 Dock과 메뉴 막대 사이에서 바꾼 뒤에도 메뉴 막대 아이콘이 정상 동작합니다. HarmonyOS HDC 전송(USB 및 WiFi), 안정적인 자체 서명 신원, 화면 잠금 후 화면 정지 수정도 포함되어 있습니다.</p>
       ]]></description>
       <description xml:lang="ja"><![CDATA[
         <h2>OpenDisplay Dev $VERSION</h2>
-        <p>セルフホスト自動更新ビルドです。HarmonyOS HDC 転送、安定した自己署名 identities、画面ロック後の描画停止の修正を含みます。</p>
+        <p>メニューバーパネルとアップデートダイアログが互いに隠れなくなりました。アップデート画面は常に最前面に表示され、「アプリの表示先」を Dock とメニューバーで切り替えた後もメニューバーのアイコンが正常に動きます。HarmonyOS の HDC 転送（USB / WiFi）、安定した自己署名 ID、画面ロック後の描画停止の修正も含みます。</p>
       ]]></description>
       <enclosure url="$DOWNLOAD_URL"
                  length="$LENGTH"
