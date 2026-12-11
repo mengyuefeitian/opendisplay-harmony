@@ -26,6 +26,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Self-test the asset → platform mapping
+        run: python3 .github/scripts/sync_versions.py --self-test
+
       - name: Write latest versions into README and docs/index.html
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

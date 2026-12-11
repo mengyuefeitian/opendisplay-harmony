@@ -15,7 +15,7 @@
 <a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/v1.2.0/OpenDisplay-1.2.0-100120-unsigned.hap"><img alt="HarmonyOS HAP v1.2.0" src="https://img.shields.io/badge/HarmonyOS_HAP-v1.2.0-0A59F7?style=for-the-badge"></a>
 <!-- versions:end -->
 
-<sub>点徽章直接下载对应安装包 · 全部版本见 <a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases">Releases</a></sub>
+<sub>点徽章直接下载对应安装包 · 全部版本见 <a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases">Releases</a> · 逐版明细见 <a href="docs/changelog.md">更新日志</a></sub>
 
 [这是什么](#这是什么) · [功能](#功能) · [工作原理](#工作原理) · [快速开始](#快速开始) · [构建与测试](#构建与测试) · [已知限制](#当前状态与已知限制) · [与上游的关系](#与上游的关系) · [许可](#许可)
 
@@ -157,12 +157,20 @@ node tools/pv3-probe.cjs --hdc --mbps 40 --seconds 20   # 定速吞吐压测
 
 | 项 | 状态 |
 |---|---|
-| 版本 | v1.0.0（`100100`），bundleName `com.OpenDisplay.xiaoan`（AGC app_id `6917624150341352740`） |
+| 版本 | 鸿蒙端 v1.2.0（`100120`），bundleName `com.OpenDisplay.xiaoan`（AGC app_id `6917624150341352740`） |
 | 端到端 | 真实 Mac OpenDisplay v1.31.0 真机联调通过（2026-12-08） |
 | 发布物 | 两端安装包见页面顶部徽章，点开即直链下载；历史版本在 [Releases](https://github.com/mengyuefeitian/opendisplay-harmony/releases)。macOS DMG 每个版本一个独立 release，鸿蒙为未签名 HAP |
+| 发布命名 | tag 与标题统一为 `MacOS-V1.32.6` / `Harmony-V1.2.0`，标题只写版本号；正文只写总结，逐版明细见 [更新日志](docs/changelog.md) |
 | 离线单测 | 25/25 PASS |
 
 已真机验证的链路：mDNS 发现 → `hello` / `welcome` / `streamConfig` 握手 → HEVC 1024×2288@60fps → 解码器 running、解码错误 0、显示真实 Mac 桌面；`cursorImg` 与 UDP 9001 光标通道被真实客户端确认。
+
+**发布约定**（2026-12-11 起）
+
+- **tag 与标题**：`MacOS-V1.32.6` / `Harmony-V1.2.0`，标题只有版本号，不加功能描述 —— 列表里一眼能扫完；
+- **正文只写总结**：新增 / 修复 / 变更，一条一句，不写"上一步改错、这一步修回来"这类中间反复；
+- **逐版明细进 changelog**：[`docs/changelog.md`](docs/changelog.md) 记录每个版本的提交级变更与原因；
+- **两端可分开发布**：一个 release 里也可能同时带另一端的包，所以网页上的最新版由 workflow 按**资产类型**识别（`.dmg` / `.hap`），不看 tag、不看标题。
 
 **已知限制（如实列出）**
 

@@ -11,7 +11,7 @@
 # 任一处占用即 exit 1，并打印建议的下一个第三位版本号。
 # 不传版本参数时，从 build.sh 的 CFBundleShortVersionString 读取。
 #
-# macOS 每个版本发自己独立的 release（tag 形如 macos-1.32.6），同时历史上
+# macOS 每个版本发自己独立的 release（tag 与标题形如 MacOS-V1.32.6），同时历史上
 # 也有把 DMG 附在 v1.2.0 下的包，所以远程检查扫描**所有** release 的资产，
 # 不再只认一个固定 tag —— 否则换个 tag 上传同名 DMG 就能绕过门禁。
 #
@@ -27,7 +27,6 @@ ROOT="${MACOS_DIR:h}"
 DMG_DIR="$MACOS_DIR/build/dmg"
 BUILD_SH="$HERE/build.sh"
 APPCAST="$ROOT/docs/appcast.xml"
-RELEASE_TAG="${OD_RELEASE_TAG:-v1.2.0}"
 REPO="${OD_REPO:-mengyuefeitian/opendisplay-harmony}"
 SKIP_REMOTE="${OD_SKIP_REMOTE:-0}"
 SKIP_FEED="${OD_SKIP_FEED:-0}"
