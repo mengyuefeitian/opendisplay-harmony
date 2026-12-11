@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="OpenDisplay 鸿蒙扩展屏：把鸿蒙手机/平板变成 Mac 的第二块扩展屏。macOS 发送端 + HarmonyOS 接收端完整一套，遵循 pv3 协议，支持 Wi-Fi 与 USB (hdc) 连接。">
+<title>OpenDisplay · 鸿蒙扩展屏 — Mac + HarmonyOS 完整一套</title>
+<style>
+  :root{
+    --bg:#0b0d12; --bg-soft:#121620; --panel:#161b27; --panel-2:#1b2231;
+    --line:#262e40; --text:#e8ecf4; --muted:#98a3b8; --dim:#6b768c;
+    --accent:#5b8cff; --accent-2:#7c6bff; --cyan:#3fd0c9; --green:#3ecf8e;
+    --amber:#f0b35b; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 24px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  /* header */
+  header{
+    position:sticky; top:0; z-index:20; backdrop-filter:blur(14px);
+    background:rgba(11,13,18,.78); border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex; align-items:center; gap:20px; height:64px}
+  .brand{display:flex; align-items:center; gap:11px; font-weight:700; letter-spacing:.2px}
+  .brand img{width:30px; height:30px; border-radius:8px}
+  .nav .spacer{flex:1}
+  .nav a{color:var(--muted); font-size:14px}
+  .nav a:hover{color:var(--text); text-decoration:none}
+  .nav .cta{
+    color:#fff; background:var(--accent); padding:8px 15px; border-radius:9px;
+    font-size:13px; font-weight:600;
+  }
+  .nav .cta:hover{background:#6f9aff; text-decoration:none}
+  /* hero */
+  .hero{padding:76px 0 60px; position:relative; overflow:hidden}
+  .hero:before{
+    content:""; position:absolute; top:-160px; left:50%; transform:translateX(-50%);
+    width:900px; height:520px; pointer-events:none;
+    background:radial-gradient(ellipse at center, rgba(91,140,255,.16), transparent 68%);
+  }
+  .hero-inner{position:relative; display:grid; grid-template-columns:1.15fr .85fr; gap:44px; align-items:center}
+  .tag{
+    display:inline-block; font-size:12px; color:var(--cyan); border:1px solid rgba(63,208,201,.35);
+    background:rgba(63,208,201,.07); padding:5px 12px; border-radius:100px; margin-bottom:20px;
+  }
+  h1{font-size:46px; line-height:1.22; margin:0 0 18px; letter-spacing:-.5px}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .lede{font-size:17px; color:var(--muted); max-width:560px; margin:0 0 28px}
+  .lede b{color:var(--text); font-weight:600}
+  .btns{display:flex; gap:12px; flex-wrap:wrap}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:10px;
+    font-size:14px; font-weight:600; border:1px solid var(--line); color:var(--text); background:var(--panel);
+  }
+  .btn:hover{text-decoration:none; border-color:#3a4560}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2)); border:none; color:#fff}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent}
+  .btn.ghost:hover{border-color:var(--accent)}
+
+  /* combo visual */
+  .combo{display:flex; flex-direction:column; gap:16px}
+  .device{
+    background:linear-gradient(160deg,var(--panel),var(--panel-2)); border:1px solid var(--line);
+    border-radius:var(--radius); padding:15px 16px; display:flex; align-items:center; gap:14px;
+  }
+  .device .ic{width:40px; height:40px; border-radius:10px; display:grid; place-items:center; font-size:20px; flex:none}
+  .device.mac .ic{background:rgba(91,140,255,.14)}
+  .device.phone .ic{background:rgba(124,107,255,.14)}
+  .device .t{font-weight:650; font-size:15px}
+  .device .s{font-size:12.5px; color:var(--muted)}
+  .device .pill{
+    margin-left:auto; font-size:11px; color:var(--green); border:1px solid rgba(62,207,142,.35);
+    background:rgba(62,207,142,.08); padding:3px 9px; border-radius:100px; white-space:nowrap;
+  }
+  .linkline{display:flex; align-items:center; gap:10px; color:var(--dim); font-size:12px; padding:0 18px}
+  .linkline .bar{flex:1; height:1px; background:linear-gradient(90deg,var(--line),var(--accent),var(--line))}
+  .linkline .chip{border:1px solid var(--line); border-radius:100px; padding:3px 10px; background:var(--bg-soft)}
+
+  /* sections */
+  section{padding:54px 0; border-top:1px solid var(--line)}
+  .kicker{font-size:12px; letter-spacing:1.6px; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:10px}
+  h2{font-size:31px; margin:0 0 8px; letter-spacing:-.3px}
+  .sub{color:var(--muted); max-width:720px; margin:0 0 30px; font-size:15px}
+
+  /* capability grid */
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  .card{
+    background:var(--bg-soft); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 20px;
+  }
+  .card .n{font-size:12px; color:var(--accent-2); font-weight:700; letter-spacing:1px}
+  .card h3{font-size:17px; margin:9px 0 9px}
+  .card p{font-size:13.5px; color:var(--muted); margin:0}
+  .card ul{margin:12px 0 0; padding-left:18px; font-size:13px; color:var(--muted)}
+  .card ul li{margin:6px 0}
+
+  /* split feature */
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start}
+  .feature{padding:22px 0}
+  .feature h3{font-size:20px; margin:0 0 6px}
+  .feature .role{font-size:12px; color:var(--cyan); font-weight:700; letter-spacing:1px; margin-bottom:12px}
+  .feature ul{list-style:none; padding:0; margin:0}
+  .feature li{padding:10px 0 10px 26px; position:relative; font-size:14px; color:var(--muted); border-bottom:1px solid var(--line)}
+  .feature li:before{
+    content:""; position:absolute; left:2px; top:18px; width:8px; height:8px; border-radius:50%;
+    background:var(--accent); box-shadow:0 0 0 4px rgba(91,140,255,.12);
+  }
+  .feature li b{color:var(--text); font-weight:600}
+
+  /* flow */
+  .flow{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:8px}
+  .step{
+    background:var(--bg-soft); border:1px solid var(--line); border-radius:12px; padding:16px 12px; text-align:center;
+  }
+  .step .num{font-size:11px; color:var(--dim); font-family:ui-monospace,monospace}
+  .step .tt{font-size:13.5px; font-weight:600; margin:6px 0 4px}
+  .step .dd{font-size:11.5px; color:var(--muted)}
+  .step .arrow{color:var(--accent); margin-top:8px; font-size:12px}
+
+  /* stats */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+  .stat{background:var(--bg-soft); border:1px solid var(--line); border-radius:var(--radius); padding:22px 18px; text-align:center}
+  .stat .v{font-size:30px; font-weight:750; letter-spacing:-.5px; background:linear-gradient(90deg,var(--accent),var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .stat .l{font-size:13px; color:var(--muted); margin-top:6px}
+
+  /* isolation / code */
+  .tree{
+    background:var(--bg-soft); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 22px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; line-height:1.9;
+    overflow-x:auto;
+  }
+  .tree .d{color:var(--accent)} .tree .c{color:var(--muted)} .tree .g{color:var(--green)}
+  .iso{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px}
+  .iso .col{background:var(--bg-soft); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px}
+  .iso .col h4{margin:0 0 10px; font-size:15px}
+  .iso .col p{margin:0; font-size:13px; color:var(--muted)}
+  .iso .col .toolchain{font-size:12px; color:var(--cyan); margin-top:8px}
+
+  /* notes / limits */
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .note{border:1px solid var(--line); border-left:3px solid var(--amber); background:var(--bg-soft); border-radius:10px; padding:16px 18px}
+  .note.ok{border-left-color:var(--green)}
+  .note h4{margin:0 0 8px; font-size:14px}
+  .note ul{margin:0; padding-left:18px; font-size:13px; color:var(--muted)}
+  .note li{margin:5px 0}
+
+  /* install */
+  .steps{counter-reset:s; display:grid; gap:14px}
+  .step2{display:flex; gap:16px; align-items:flex-start; background:var(--bg-soft); border:1px solid var(--line); border-radius:12px; padding:18px}
+  .step2:before{
+    counter-increment:s; content:counter(s); flex:none; width:28px; height:28px; border-radius:8px;
+    display:grid; place-items:center; font-size:13px; font-weight:700; color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  }
+  .step2 b{font-size:14px}
+  .step2 p{margin:4px 0 0; font-size:13px; color:var(--muted)}
+
+  code{background:var(--panel); border:1px solid var(--line); padding:1px 6px; border-radius:5px; font-size:12.5px; color:var(--cyan)}
+
+  footer{border-top:1px solid var(--line); padding:34px 0 48px; color:var(--dim); font-size:12.5px}
+  footer .frow{display:flex; gap:18px; flex-wrap:wrap; margin-bottom:12px}
+  footer a{color:var(--muted)}
+
+  @media (max-width:860px){
+    h1{font-size:36px}
+    .hero-inner,.split,.iso,.two{grid-template-columns:1fr}
+    .grid{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .flow{grid-template-columns:1fr}
+    .step .arrow{transform:rotate(90deg)}
+    .nav a:not(.cta){display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="app_icon.png" alt=""><span>OpenDisplay · 鸿蒙扩展屏</span></a>
+    <div class="spacer"></div>
+    <a href="#what">能做什么</a>
+    <a href="#ability">能力</a>
+    <a href="#flow">原理</a>
+    <a href="#code">代码结构</a>
+    <a href="#install">开始使用</a>
+    <a class="cta" href="#install">获取安装包</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <span class="tag">macOS 发送端 + HarmonyOS 接收端 · 完整一套</span>
+        <h1>把鸿蒙手机 / 平板<br>变成 Mac 的<span class="grad">第二块屏</span></h1>
+        <p class="lede">
+          一套遵循 <b>OpenDisplay pv3 协议</b>的开源扩展屏方案：Mac 端把桌面编码成视频流推过来，
+          鸿蒙设备解码显示，触摸与滚动再回传成 Mac 上的操作。
+          <b>Wi-Fi 下 Mac 端无需改动</b>，USB 有线则由本项目增强的发送端提供插线即连。
+        </p>
+        <div class="btns">
+          <a class="btn primary" href="#install">下载 macOS + 鸿蒙安装包</a>
+          <a class="btn ghost" href="https://github.com/mengyuefeitian/opendisplay-harmony">查看 GitHub 源码 ↗</a>
+        </div>
+      </div>
+      <div class="combo">
+        <div class="device mac">
+          <div class="ic">▣</div>
+          <div><div class="t">Mac 发送端</div><div class="s">屏幕采集 · HEVC 编码 · TCP 推流</div></div>
+          <span class="pill">发送</span>
+        </div>
+        <div class="linkline"><span class="bar"></span><span class="chip">pv3 · HEVC · Wi-Fi / USB</span><span class="bar"></span></div>
+        <div class="device phone">
+          <div class="ic">▯</div>
+          <div><div class="t">鸿蒙接收端</div><div class="s">原生解码 · 上屏 · 触摸回传</div></div>
+          <span class="pill">接收</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHAT -->
+  <section id="what">
+    <div class="wrap">
+      <div class="kicker">What it does</div>
+      <h2>这套组合能干什么</h2>
+      <p class="sub">官方 OpenDisplay 支持 iOS / Android / macOS / Linux，但鸿蒙设备不在列表里。本项目补齐接收端，并配套增强的 macOS 发送端，形成完整闭环。</p>
+      <div class="grid">
+        <div class="card">
+          <div class="n">01 / 扩展屏</div>
+          <h3>多一块真正的显示器</h3>
+          <p>把窗口拖到鸿蒙设备上，像第二块 Mac 显示器那样用。键盘、鼠标、触控板由 macOS 原生路由到扩展屏窗口，本就不经过本协议——协议只负责画面和触摸/滚动。</p>
+        </div>
+        <div class="card">
+          <div class="n">02 / 无屏 Mac</div>
+          <h3>给无屏 Mac mini 当屏幕</h3>
+          <p>Mac 开机自启、手机主动打开 App，双方在线时插上 USB 线零点击自动连接；没有显示器也能用。拔线瞬间自动切到 Wi-Fi，画面不中断。</p>
+        </div>
+        <div class="card">
+          <div class="n">03 / 触摸回传</div>
+          <h3>在屏幕上直接操作 Mac</h3>
+          <p>单指点击 / 拖拽、双指滚动，坐标归一化回传成 Mac 上的点击与滚轮。手势状态机对齐官方实现，保证状态配对。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABILITY -->
+  <section id="ability">
+    <div class="wrap">
+      <div class="kicker">Capabilities</div>
+      <h2>两端各自的能力</h2>
+      <p class="sub">绿色的连接是官方 pv3 通用路径；下面列的是这套组合各自做到的事。所有改动都不改 wire format，兼容上游协议。</p>
+      <div class="split">
+        <div class="feature">
+          <div class="role">macOS · 发送端（本项目增强）</div>
+          <h3>采集、编码与连接</h3>
+          <ul>
+            <li><b>USB / hdc 有线通道</b>：插线自动连，拔线约 1 秒切 Wi-Fi，插回约 3 秒迁回 USB，杀进程重开自连</li>
+            <li><b>稳定设备身份</b>：以固定 <code>installId</code> 为准，改名不影响连接与布局；显示名只作展示</li>
+            <li><b>锁屏恢复</b>：锁屏后捕获流冻结时，解锁即自动重建画面，不再停在旧桌面</li>
+            <li><b>稳定性修复</b>：断开操作不再自递归崩溃、重连预算收敛、网络代理绕行、USB 隧道跳过 UDP 光标</li>
+            <li><b>自动更新</b>：自托管 Sparkle，自动检查、自动下载、点击安装，更新说明支持中/英/韩/日</li>
+            <li><b>本地化</b>：简体中文 / 韩文 / 日文，跟随系统语言，其余回落英文</li>
+          </ul>
+        </div>
+        <div class="feature">
+          <div class="role">HarmonyOS · 接收端（ArkTS + NDK）</div>
+          <h3>解码、显示与交互</h3>
+          <ul>
+            <li><b>pv3 协议</b>：4 字节长度分帧、<code>hello/welcome/streamConfig</code> 握手、<code>ping/pong</code> 保活与关键帧请求</li>
+            <li><b>原生 HEVC 解码</b>：<code>OH_VideoDecoder</code> → XComponent surface 直出，真机解码错误 0</li>
+            <li><b>Bonjour 发现</b>：mDNS 广播 <code>_opensidecar._tcp</code>，Wi-Fi / DHCP 变化 2.5 秒内重新注册</li>
+            <li><b>光标与输入</b>：光标 sprite overlay + UDP 9001 快通道；触摸/滚动坐标归一化回传</li>
+            <li><b>应用形态</b>：推流沉浸式全屏、横竖屏自适应、深浅双主题、设置页与性能浮层</li>
+            <li><b>四语界面</b>：中 / 英 / 日 / 韩，其余系统语言回落英文</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLOW -->
+  <section id="flow">
+    <div class="wrap">
+      <div class="kicker">How it works</div>
+      <h2>一条连接，双向工作</h2>
+      <p class="sub">接收端始终监听、发送端主动连接——这条 pv3 拓扑没有改。画面走一条 TCP 连接下行，触摸与滚动走同一条链路回传。</p>
+      <div class="flow">
+        <div class="step"><div class="num">01</div><div class="tt">采集</div><div class="dd">Mac ScreenCaptureKit 抓桌面</div><div class="arrow">→</div></div>
+        <div class="step"><div class="num">02</div><div class="tt">编码</div><div class="dd">VideoToolbox HEVC 硬件实时编码</div><div class="arrow">→</div></div>
+        <div class="step"><div class="num">03</div><div class="tt">传输</div><div class="dd">单条 TCP · Wi-Fi 或 USB 隧道</div><div class="arrow">→</div></div>
+        <div class="step"><div class="num">04</div><div class="tt">解码</div><div class="dd">鸿蒙 NDK 解码 → XComponent</div><div class="arrow">→</div></div>
+        <div class="step"><div class="num">05</div><div class="tt">回传</div><div class="dd">触摸 / 滚动 → Mac 点击与滚轮</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERIFY -->
+  <section>
+    <div class="wrap">
+      <div class="kicker">Verified</div>
+      <h2>真机验证结果</h2>
+      <p class="sub">以下数字来自真实 Mac 发送端与鸿蒙真机端到端联调，不是测试图或模拟数据。</p>
+      <div class="stats">
+        <div class="stat"><div class="v">1024×2288</div><div class="l">HEVC 分辨率，60 fps，解码错误 0</div></div>
+        <div class="stat"><div class="v">≈1 秒</div><div class="l">拔线后切 Wi-Fi 恢复耗时</div></div>
+        <div class="stat"><div class="v">2.5 秒</div><div class="l">Wi-Fi / DHCP 变化后重新注册</div></div>
+        <div class="stat"><div class="v">25 + 283</div><div class="l">鸿蒙单测 + macOS 单测全通过</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CODE / ISOLATION -->
+  <section id="code">
+    <div class="wrap">
+      <div class="kicker">Codebase</div>
+      <h2>单仓库、双目录，互不干扰</h2>
+      <p class="sub">macOS 源码已纳入本仓库主线（提交 <code>fc5c5a0</code>），不再是从前的独立外部 clone。两端按目录与工具链彻底分离，可以各自开发、互不影响。</p>
+      <div class="tree">
+<span class="c">opendisplay-harmony/</span>
+├── <span class="d">harmony/</span>        <span class="c">鸿蒙接收端 · 69 文件 · ArkTS + NDK</span>
+├── <span class="d">macos/</span>         <span class="c">macOS 发送端 · 648 文件 · Swift，no-Xcode 构建</span>
+├── <span class="d">tests/</span>         <span class="c">离线单测（生产源码编译后跑断言）</span>
+├── <span class="d">tools/</span>         <span class="c">pv3-probe 链路探针 / 更新发布脚本</span>
+├── <span class="d">docs/</span>          <span class="c">本页 + appcast.xml（Sparkle 更新源）</span>
+└── <span class="g">.gitignore</span>      <span class="c">按目录隔离密钥、签名档、构建产物</span>
+      </div>
+      <div class="iso">
+        <div class="col">
+          <h4>🧩 鸿蒙侧独立</h4>
+          <p><code>harmony/</code> 有独立的构建产物与签名配置忽略规则（<code>build/</code>、<code>build-profile.json5</code>、<code>*.hap</code> 等）。改鸿蒙代码不触碰 macOS 目录。</p>
+          <div class="toolchain">工具链：DevEco Studio / hvigor · HarmonyOS API 26+</div>
+        </div>
+        <div class="col">
+          <h4>🖥 macOS 侧独立</h4>
+          <p><code>macos/</code> 有独立的密钥、Sparkle 缓存与构建产物忽略规则（<code>.local-signing/</code>、<code>.sparkle/</code>、<code>build/</code>、<code>.venv/</code>）。密钥永不入库。</p>
+          <div class="toolchain">工具链：swiftc 脚本 · macOS 14+ · arm64</div>
+        </div>
+      </div>
+      <div class="note ok" style="margin-top:20px">
+        <h4>打包门禁：版本号不可覆盖</h4>
+        <ul>
+          <li>每次打包前检测版本号是否已被本地 DMG / appcast / Release 占用，占用即拒绝，必须先提升版本号（默认第三位 +1）。</li>
+          <li><code>--force</code> 不再能绕过；陈旧构建产物（版本落后于源码声明）也会被拒绝，避免版本号悄悄倒退。</li>
+          <li>每个版本保留独立安装包，出问题能精确定位到对应构建。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="install">
+    <div class="wrap">
+      <div class="kicker">Get started</div>
+      <h2>开始使用</h2>
+      <p class="sub">从 Releases 获取两端安装包。注意两端目前都是开发者自签版本，首次安装需手动授权。</p>
+      <div class="steps">
+        <div class="step2"><div><b>下载 macOS 发送端 DMG</b><p>Apple Silicon（arm64）、macOS 14+。当前带自动更新能力的版本为 <code>1.32.3</code>。ad-hoc / 本地自签，首次运行需在「系统设置 → 隐私与安全性 → 屏幕录制」勾选并重启 App；升级后 Sparkle 会自动检查与下载。</p></div></div>
+        <div class="step2"><div><b>下载鸿蒙接收端 HAP 并自签</b><p>API 26+ / arm64-v8a。发布的是未签名 HAP，需用绑定你设备 UDID 的调试签名档自签后安装；最省事的方式是克隆仓库用 DevEco「自动生成签名」构建。详见 README。</p></div></div>
+        <div class="step2"><div><b>连接</b><p>打开鸿蒙 App 即自动注册 mDNS 并监听 9000，无需点按钮。Wi-Fi 模式在官方 Mac 端菜单选一次设备即可；USB / hdc 有线通道用本项目增强的发送端可插线即连。把窗口拖到新出现的扩展屏。</p></div></div>
+        <div class="step2"><div><b>看不到设备？</b><p>确认两端同一 Wi-Fi、双方「本地网络」权限、Mac 代理旁路包含设备网段，并用 <code>dns-sd -B _opensidecar._tcp</code> 检查服务是否被发现。详细排错见 README。</p></div></div>
+      </div>
+      <div class="btns" style="margin-top:26px">
+        <a class="btn primary" href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/latest">前往 Releases 下载 ↗</a>
+        <a class="btn ghost" href="https://github.com/mengyuefeitian/opendisplay-harmony#readme">完整文档 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTES / LIMITS -->
+  <section>
+    <div class="wrap">
+      <div class="kicker">Status</div>
+      <h2>如实说明</h2>
+      <div class="two">
+        <div class="note ok">
+          <h4>✓ 已经做到</h4>
+          <ul>
+            <li>遵循上游 pv3 协议，未改 wire format，兼容官方格式</li>
+            <li>Wi-Fi 下 Mac 发送端无需任何改动，官方客户端即可发现鸿蒙设备</li>
+            <li>USB / hdc 有线通道由本项目发送端增强，插线即用</li>
+            <li>两端均开源，GPL-3.0，与上游同许可证</li>
+          </ul>
+        </div>
+        <div class="note">
+          <h4>! 已知限制</h4>
+          <ul>
+            <li>非官方项目，与上游作者无关联、未获背书</li>
+            <li>仅 HEVC（H.264 回退未实现）；仅 arm64-v8a + API 26+</li>
+            <li>安装包为开发者自签 / ad-hoc 版，未经应用市场分发与公证</li>
+            <li>未做：音频转发、手写笔、镜像模式、多设备；HAP 需自签</li>
+            <li>上游尚未合并 HDC 分支（提案见 #148），因此先在本项目独立迭代</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="frow">
+      <a href="https://github.com/mengyuefeitian/opendisplay-harmony">源码仓库</a>
+      <a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases">Releases</a>
+      <a href="appcast.xml">更新源 appcast.xml</a>
+      <a href="https://github.com/peetzweg/opendisplay">上游 OpenDisplay</a>
+      <a href="https://github.com/peetzweg/opendisplay/issues/148">pv3 / HDC 提案 #148</a>
+    </div>
+    <div>非官方项目 · 与上游 peetzweg/opendisplay 作者无关联、未获背书 · 遵循 OpenDisplay pv3 协议 · 整体以 GPL-3.0 发布。</div>
+    <div style="margin-top:6px">OpenDisplay 名称与商标仅用于说明兼容性。本软件按「现状」提供，不提供任何担保。</div>
+  </div>
+</footer>
+
+</body>
+</html>
