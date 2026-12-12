@@ -59,7 +59,7 @@
 "Screen Recording" = "屏幕录制";
 "Required to capture the display." = "截取屏幕内容所需。";
 "Accessibility" = "辅助功能";
-"Required for touch input from the device." = "接收设备触摸输入所需。";
+"Required for touch input from the device, and to share this Mac's mouse and keyboard with a receiving Mac." = "接收设备触摸输入，以及把本机鼠标键盘共享给接收 Mac 时所需。";
 "Local Network" = "本地网络";
 "Off for OpenDisplay on this Mac, so WiFi mode finds no devices. Allow OpenDisplay under Privacy & Security → Local Network." = "此 Mac 上 OpenDisplay 的本地网络权限已关闭，因此 WiFi 模式找不到任何设备。请在「隐私与安全性 → 本地网络」中允许 OpenDisplay。";
 "Required for WiFi mode. If no device appears in the Devices list, allow OpenDisplay under Privacy & Security → Local Network on this Mac AND on the device — and keep the OpenDisplay app open there." = "WiFi 模式所需。如果设备列表中没有出现设备，请在此 Mac 和该设备上分别于「隐私与安全性 → 本地网络」中允许 OpenDisplay，并在设备上保持 OpenDisplay 处于打开状态。";

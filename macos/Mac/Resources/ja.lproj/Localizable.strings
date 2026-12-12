@@ -59,7 +59,7 @@
 "Screen Recording" = "画面収録";
 "Required to capture the display." = "画面をキャプチャするために必要です。";
 "Accessibility" = "アクセシビリティ";
-"Required for touch input from the device." = "デバイスからのタッチ入力に必要です。";
+"Required for touch input from the device, and to share this Mac's mouse and keyboard with a receiving Mac." = "デバイスからのタッチ入力、および受信側 Mac にこの Mac のマウスとキーボードを共有するために必要です。";
 "Local Network" = "ローカルネットワーク";
 "Off for OpenDisplay on this Mac, so WiFi mode finds no devices. Allow OpenDisplay under Privacy & Security → Local Network." = "このMacでOpenDisplayのローカルネットワークがオフになっているため、Wi-Fiモードでデバイスが見つかりません。プライバシーとセキュリティ → ローカルネットワークでOpenDisplayを許可してください。";
 "Required for WiFi mode. If no device appears in the Devices list, allow OpenDisplay under Privacy & Security → Local Network on this Mac AND on the device — and keep the OpenDisplay app open there." = "Wi-Fiモードに必要です。デバイスリストにデバイスが表示されない場合は、このMacとそのデバイスの両方でプライバシーとセキュリティ → ローカルネットワークのOpenDisplayを許可し、デバイス側でOpenDisplayアプリを開いたままにしてください。";

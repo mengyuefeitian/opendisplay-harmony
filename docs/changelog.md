@@ -10,6 +10,32 @@
 
 ## macOS 发送端
 
+### 1.33.1 — 2026-12-12 · `MacOS-V1.33.1`
+
+**同步上游 v1.33.0**
+
+- 移植 Portal：把发送端的鼠标键盘经**直连线缆**借给另一台 Mac 的桌面，新增
+  `PortalCapture` / `PortalSender` / `PortalWire` / `PortalEdge`、接收端
+  `PortalInjector` / `PortalVisit`、`BackgroundCursor`，以及四组单测（对应上游 `f907a3f`）
+- 接收端菜单栏在共享指针进入时随指针滑出的修复（对应上游 `028979b`）
+- `Shared/Protocol.swift` 新增 `portal` / `portalMove` / `portalKey` 等 10 条消息，
+  `PROTOCOL.md` 新增 6.8 节；同步 `StreamReceiver`、`project.yml` 与 OpenDisplay 图标资源
+
+**本地适配（未照搬上游）**
+
+- 菜单栏仍走自管 `NSStatusItem` + `NSPanel`：上游把 `MenuBarExtra` 的 `Image` 换成
+  自有图标资源，我们这一侧早已不用 `MenuBarExtra`，冲突取我方
+- 辅助功能帮助文案跟随上游新语义（键鼠共享也需要该权限），补 ja / ko / zh-Hans 翻译
+- `run-tests.sh` 把 `MacReceiver/PortalVisit.swift` 纳入测试编译 —— 它是纯状态机，
+  只依赖 `PortalWire`，这样上游 4 组测试全跑，不必裁剪
+
+**兼容性**
+
+- 上游 Portal 只在会话满足 link-local 直连（`169.254.x` / `fe80::`）时才安装 event tap；
+  hdc 走 loopback 转发时既不满足 `DirectCable.carries`，鸿蒙端也不发 `portal` offer，
+  因此对鸿蒙链路零影响
+- 版本号 1.33.1 = 上游 1.33.0 的功能 + 本仓库的鸿蒙支持
+
 ### 1.32.6 — 2026-12-11 · `MacOS-V1.32.6`（tag `macos-1.32.6`）
 
 **修复**

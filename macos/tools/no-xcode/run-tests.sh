@@ -54,7 +54,8 @@ echo "==> 3/4 准备源码（去掉 @main，换成测试运行器）"
 rm -rf "$OUT/src" && mkdir -p "$OUT/src"
 # 上游的测试 target 是把被测源码直接编进来（hostless bundle），所以这里照做：
 #   Mac/ 全部（去掉带 @main 的入口，换成本地运行器）
-#   MacReceiver/FullscreenPreference.swift 与 iOS/ 两个 UIKit-free 文件（测试也要用）
+#   MacReceiver/FullscreenPreference.swift、PortalVisit.swift（接收端访问状态机，
+#   纯逻辑，只依赖 PortalWire）与 iOS/ 两个 UIKit-free 文件（测试也要用）
 # 用 sed 抹掉 @main 而不是改源文件，保持工作区干净、可随时 git diff 对照上游。
 copy_src() {
   target="$OUT/src/$1"
@@ -63,7 +64,7 @@ copy_src() {
 for f in "$MACOS_DIR"/Mac/*.swift; do
   copy_src "$(basename "$f")" "$f"
 done
-for f in "$MACOS_DIR"/MacReceiver/FullscreenPreference.swift "$MACOS_DIR"/iOS/ReceiverPanelGeometry.swift "$MACOS_DIR"/iOS/PanelRateHold.swift; do
+for f in "$MACOS_DIR"/MacReceiver/FullscreenPreference.swift "$MACOS_DIR"/MacReceiver/PortalVisit.swift "$MACOS_DIR"/iOS/ReceiverPanelGeometry.swift "$MACOS_DIR"/iOS/PanelRateHold.swift; do
   [ -f "$f" ] && copy_src "$(basename "$f" .swift)_$(basename "$(dirname "$f")").swift" "$f"
 done
 echo "    共 $(ls -1 "$OUT/src" | wc -l | tr -d ' ') 个源文件"

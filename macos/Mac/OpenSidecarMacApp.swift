@@ -1722,7 +1722,7 @@ struct ContentView: View {
                     permissionRow(
                         String(localized: "Accessibility"),
                         granted: permissions.accessibility,
-                        help: String(localized: "Required for touch input from the device."),
+                        help: String(localized: "Required for touch input from the device, and to share this Mac's mouse and keyboard with a receiving Mac."),
                         anchor: "Privacy_Accessibility",
                         request: { permissions.requestAccessibility() }
                     )

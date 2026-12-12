@@ -59,7 +59,7 @@
 "Screen Recording" = "화면 기록";
 "Required to capture the display." = "화면을 캡처하는 데 필요합니다.";
 "Accessibility" = "손쉬운 사용";
-"Required for touch input from the device." = "기기의 터치 입력을 받는 데 필요합니다.";
+"Required for touch input from the device, and to share this Mac's mouse and keyboard with a receiving Mac." = "기기의 터치 입력을 받고, 이 Mac의 마우스와 키보드를 수신 Mac과 공유하는 데 필요합니다.";
 "Local Network" = "로컬 네트워크";
 "Off for OpenDisplay on this Mac, so WiFi mode finds no devices. Allow OpenDisplay under Privacy & Security → Local Network." = "이 Mac에서 OpenDisplay의 로컬 네트워크 권한이 꺼져 있어 Wi-Fi 모드에서 기기를 찾지 못합니다. 개인정보 보호 및 보안 → 로컬 네트워크에서 OpenDisplay를 허용하십시오.";
 "Required for WiFi mode. If no device appears in the Devices list, allow OpenDisplay under Privacy & Security → Local Network on this Mac AND on the device — and keep the OpenDisplay app open there." = "Wi-Fi 모드에 필요합니다. 기기 목록에 기기가 나타나지 않으면 이 Mac과 해당 기기 모두에서 개인정보 보호 및 보안 → 로컬 네트워크의 OpenDisplay를 허용하고, 기기에서 OpenDisplay 앱을 열어 두십시오.";
