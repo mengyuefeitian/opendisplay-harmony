@@ -247,7 +247,7 @@ def main():
         dmg=mac["url"], hap_url=hap["url"], mac=mac["version"], hap_v=hap["version"])
 
     hero_block = """<a class="btn primary" href="{dmg}">下载 macOS Dev v{mac}</a>
-<a class="btn ghost" href="{hap_url}">下载鸿蒙 HAP v{hap_v}</a>
+<a class="btn primary" href="{hap_url}">下载鸿蒙 HAP v{hap_v}</a>
 <a class="btn ghost" href="https://github.com/{repo}">查看 GitHub 源码 \u2197</a>""".format(
         dmg=mac["url"], hap_url=hap["url"], mac=mac["version"], hap_v=hap["version"], repo=REPO)
 
