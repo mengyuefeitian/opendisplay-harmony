@@ -6,31 +6,31 @@
     <description>OpenDisplay macOS 客户端自托管更新源</description>
     <language>zh-Hans</language>
     <item>
-      <title>OpenDisplay Dev 1.32.6</title>
-      <sparkle:version>7</sparkle:version>
-      <sparkle:shortVersionString>1.32.6</sparkle:shortVersionString>
+      <title>OpenDisplay Dev 1.33.1</title>
+      <sparkle:version>8</sparkle:version>
+      <sparkle:shortVersionString>1.33.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <pubDate>Fri, 11 Dec 2026 12:37:09 +0000</pubDate>
+      <pubDate>Sat, 12 Dec 2026 13:22:25 +0000</pubDate>
       <description xml:lang="en"><![CDATA[
-        <h2>OpenDisplay Dev 1.32.6</h2>
+        <h2>OpenDisplay Dev 1.33.1</h2>
         <p>Update checks stay in front instead of hiding behind the menu bar, so the progress window and the "new version" alert can be clicked right away. The menu-bar icon keeps working after switching "Show app in" between Dock and menu bar, without adding a Dock icon or a duplicate window. The update feed's version marker is fixed, so a newer build is no longer reported as "you're up to date".</p>
       ]]></description>
       <description xml:lang="zh-Hans"><![CDATA[
-        <h2>OpenDisplay Dev 1.32.6</h2>
+        <h2>OpenDisplay Dev 1.33.1</h2>
         <p>检查更新的窗口不再被菜单栏面板遮挡，进度与「发现新版本」始终在最前，可直接点击安装。菜单栏图标在「App 显示于」切换后仍可正常打开，菜单栏模式下不会多出 Dock 图标或重复窗口。更新源的版本标识已修正，不再出现「有新版本却提示已是最新」。</p>
       ]]></description>
       <description xml:lang="ko"><![CDATA[
-        <h2>OpenDisplay Dev 1.32.6</h2>
+        <h2>OpenDisplay Dev 1.33.1</h2>
         <p>업데이트 확인 창이 메뉴 막대 패널 뒤에 가려지지 않아 진행 창과 "새 버전" 알림을 바로 클릭할 수 있습니다. "앱 표시 위치"를 Dock과 메뉴 막대 사이에서 바꾼 뒤에도 메뉴 막대 아이콘이 정상 동작하며, Dock 아이콘이나 중복 창이 생기지 않습니다. 업데이트 피드의 버전 표기도 고쳐, 새 빌드가 있는데도 "최신 버전"으로 표시되던 문제를 해결했습니다.</p>
       ]]></description>
       <description xml:lang="ja"><![CDATA[
-        <h2>OpenDisplay Dev 1.32.6</h2>
+        <h2>OpenDisplay Dev 1.33.1</h2>
         <p>アップデート確認のウィンドウがメニューバーパネルの後ろに隠れなくなり、進行状況と「新しいバージョン」の通知をそのままクリックできます。「アプリの表示先」を Dock とメニューバーで切り替えた後もメニューバーのアイコンが正常に動き、Dock アイコンや重複ウィンドウも増えません。更新フィードのバージョン表記も修正し、新しいビルドがあるのに「最新バージョンです」と表示される問題を解消しました。</p>
       ]]></description>
-      <enclosure url="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/macos-1.32.6/OpenDisplay-Dev-1.32.6-arm64.dmg"
-                 length="2281472"
+      <enclosure url="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/MacOS-V1.33.1/OpenDisplay-Dev-1.33.1-arm64.dmg"
+                 length="2349056"
                  type="application/octet-stream"
-                 sparkle:edSignature="rp0J5F39OMPRuYJhjD4WgwnKvJxLnZfB4GDqweNa0j1ArVMSGwMsxKf2TCt9WkBU3drjs4797yOQ5mTK4AeQBQ=="/>
+                 sparkle:edSignature="4jzEwgtQmr+32OW9gpMTJrtr6/wPIkml2vrbMnDIHpC55K8bEapDTg1n2N+oVyNbhOw3MfS+rvlxejGGxtj8DA=="/>
     </item>
   </channel>
 </rss>
