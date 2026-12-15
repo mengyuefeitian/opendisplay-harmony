@@ -36,9 +36,9 @@ DMG="$2"
 # build number, exactly as in Info.plist.
 BUILD="$(sed -n 's/.*CFBundleVersion<\/key><string>\([^<]*\)<\/string>.*/\1/p' "$ROOT/macos/tools/no-xcode/build.sh" | head -1)"
 [ -n "$BUILD" ] || { echo "无法从 build.sh 读取 CFBundleVersion" >&2; exit 3; }
-# Each macOS build gets its own release, so a DMG is never filed under a
-# release whose tag belongs to a HarmonyOS version. Override with
-# OD_RELEASE_TAG when re-publishing an older build.
+# Releases normally keep one platform each, but a macOS DMG can be filed into
+# an existing HarmonyOS release when explicitly requested (OD_RELEASE_TAG=v1.2.1);
+# the feed URL always follows the release that actually holds the asset.
 RELEASE_TAG="${OD_RELEASE_TAG:-MacOS-V$VERSION}"
 [ -f "$DMG" ] || { echo "DMG 不存在：$DMG" >&2; exit 3; }
 [ -f "$SIGN_DIR/ed25519_seed.b64" ] || { echo "缺少 EdDSA 私钥：$SIGN_DIR/ed25519_seed.b64" >&2; exit 3; }
@@ -73,19 +73,19 @@ cat > "$ROOT/docs/appcast.xml" <<XML
       <pubDate>$PUBDATE</pubDate>
       <description xml:lang="en"><![CDATA[
         <h2>OpenDisplay Dev $VERSION</h2>
-        <p>Update checks stay in front instead of hiding behind the menu bar, so the progress window and the "new version" alert can be clicked right away. The menu-bar icon keeps working after switching "Show app in" between Dock and menu bar, without adding a Dock icon or a duplicate window. The update feed's version marker is fixed, so a newer build is no longer reported as "you're up to date".</p>
+        <p>Bundled hdc: the DMG now ships hdc and libusb_shared.dylib, so HarmonyOS USB works without installing DevEco Studio. Also brings upstream v1.33.0's input portal, letting a Mac share its mouse and keyboard with a receiving Mac over the direct cable.</p>
       ]]></description>
       <description xml:lang="zh-Hans"><![CDATA[
         <h2>OpenDisplay Dev $VERSION</h2>
-        <p>检查更新的窗口不再被菜单栏面板遮挡，进度与「发现新版本」始终在最前，可直接点击安装。菜单栏图标在「App 显示于」切换后仍可正常打开，菜单栏模式下不会多出 Dock 图标或重复窗口。更新源的版本标识已修正，不再出现「有新版本却提示已是最新」。</p>
+        <p>内置 hdc：DMG 自带 hdc 与 libusb_shared.dylib，不装 DevEco Studio 也能直接使用 HarmonyOS USB；同时并入上游 v1.33.0 的输入网关，Mac 之间可通过直连线缆共享鼠标键盘。</p>
       ]]></description>
       <description xml:lang="ko"><![CDATA[
         <h2>OpenDisplay Dev $VERSION</h2>
-        <p>업데이트 확인 창이 메뉴 막대 패널 뒤에 가려지지 않아 진행 창과 "새 버전" 알림을 바로 클릭할 수 있습니다. "앱 표시 위치"를 Dock과 메뉴 막대 사이에서 바꾼 뒤에도 메뉴 막대 아이콘이 정상 동작하며, Dock 아이콘이나 중복 창이 생기지 않습니다. 업데이트 피드의 버전 표기도 고쳐, 새 빌드가 있는데도 "최신 버전"으로 표시되던 문제를 해결했습니다.</p>
+        <p>hdc 내장: DMG에 hdc와 libusb_shared.dylib가 포함되어 DevEco Studio 없이도 HarmonyOS USB를 사용할 수 있습니다. 또한 업스트림 v1.33.0의 입력 포털이 포함되어 직결 케이블로 Mac 간 마우스와 키보드를 공유할 수 있습니다.</p>
       ]]></description>
       <description xml:lang="ja"><![CDATA[
         <h2>OpenDisplay Dev $VERSION</h2>
-        <p>アップデート確認のウィンドウがメニューバーパネルの後ろに隠れなくなり、進行状況と「新しいバージョン」の通知をそのままクリックできます。「アプリの表示先」を Dock とメニューバーで切り替えた後もメニューバーのアイコンが正常に動き、Dock アイコンや重複ウィンドウも増えません。更新フィードのバージョン表記も修正し、新しいビルドがあるのに「最新バージョンです」と表示される問題を解消しました。</p>
+        <p>hdc 同梱：DMG に hdc と libusb_shared.dylib を含めたため、DevEco Studio をインストールしなくても HarmonyOS USB を利用できます。あわせて上流 v1.33.0 の入力ポータルを取り込み、直結ケーブルで Mac 間のマウスとキーボードを共有できます。</p>
       ]]></description>
       <enclosure url="$DOWNLOAD_URL"
                  length="$LENGTH"
