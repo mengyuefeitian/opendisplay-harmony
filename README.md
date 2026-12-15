@@ -12,7 +12,7 @@
 
 <!-- versions:start -->
 <a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/MacOS-V1.33.1/OpenDisplay-Dev-1.33.1-arm64.dmg"><img alt="macOS Dev v1.33.1" src="https://img.shields.io/badge/macOS_Dev-v1.33.1-2ea44f?style=for-the-badge&logo=apple&logoColor=white"></a>
-<a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/v1.2.0/OpenDisplay-1.2.0-100120-unsigned.hap"><img alt="HarmonyOS HAP v1.2.0" src="https://img.shields.io/badge/HarmonyOS_HAP-v1.2.0-0A59F7?style=for-the-badge"></a>
+<a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases/download/v1.2.1/OpenDisplay-1.2.1-100141-unsigned.hap"><img alt="HarmonyOS HAP v1.2.1" src="https://img.shields.io/badge/HarmonyOS_HAP-v1.2.1-0A59F7?style=for-the-badge"></a>
 <!-- versions:end -->
 
 <sub>点徽章直接下载对应安装包 · 全部版本见 <a href="https://github.com/mengyuefeitian/opendisplay-harmony/releases">Releases</a> · 逐版明细见 <a href="docs/changelog.md">更新日志</a></sub>
