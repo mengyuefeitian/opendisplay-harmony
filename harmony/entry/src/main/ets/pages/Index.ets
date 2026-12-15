@@ -323,7 +323,7 @@ struct Index {
   }
 
   /**
-   * `1.2.0 (100120)` for the About row. The code is shown next to the name on
+   * `1.2.1 (100141)` for the About row. The code is shown next to the name on
    * purpose: two builds can share a versionName while differing by versionCode,
    * and the code is what decides whether an install counts as an update.
    */
