@@ -256,4 +256,73 @@ final class HdcTests: XCTestCase {
         XCTAssertFalse(Hdc.cableOwnsDial(ready: true, hasForward: false, optedOut: false))
         XCTAssertFalse(Hdc.cableOwnsDial(ready: true, hasForward: true, optedOut: true))
     }
+
+    // MARK: - executableURL
+
+    private func makeExecutable(_ url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        XCTAssertTrue(FileManager.default.createFile(atPath: url.path, contents: Data()))
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+    }
+
+    /// The bundled copy must win over anything else on the machine, otherwise
+    /// a stale SDK hdc would silently override the one shipped in the DMG.
+    func testBundledHdcTakesPrecedenceOverPath() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("hdc-test-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let resources = root.appendingPathComponent("Resources")
+        let pathDir = root.appendingPathComponent("bin")
+        let bundled = resources.appendingPathComponent("hdc-tools/hdc")
+        let onPath = pathDir.appendingPathComponent("hdc")
+        try makeExecutable(bundled)
+        try makeExecutable(onPath)
+
+        let resolved = Hdc.executableURL(environment: ["PATH": pathDir.path],
+                                        homeDirectory: root,
+                                        bundleResourceURL: resources)
+        XCTAssertEqual(resolved?.standardizedFileURL.path, bundled.standardizedFileURL.path)
+    }
+
+    /// No bundled copy → fall back to the existing search (SDK env before
+    /// PATH, same order as before), so local builds without hdc-tools keep
+    /// working. Uses DEVECO_SDK_HOME so the fixed /Applications DevEco path on
+    /// a dev machine cannot shadow the fixture.
+    func testFallsBackToSDKWhenBundleHasNoHdc() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("hdc-test-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let resources = root.appendingPathComponent("Resources")
+        let sdk = root.appendingPathComponent("sdk")
+        let sdkHdc = sdk.appendingPathComponent("default/openharmony/toolchains/hdc")
+        try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+        try makeExecutable(sdkHdc)
+
+        let resolved = Hdc.executableURL(environment: ["DEVECO_SDK_HOME": sdk.path],
+                                        homeDirectory: root,
+                                        bundleResourceURL: resources)
+        XCTAssertEqual(resolved?.standardizedFileURL.path, sdkHdc.standardizedFileURL.path)
+    }
+
+    /// A plain file in hdc-tools/ without the executable bit is not a usable
+    /// hdc, and must not shadow a working one elsewhere.
+    func testNonExecutableBundleFileIsIgnored() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("hdc-test-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let resources = root.appendingPathComponent("Resources")
+        let bundled = resources.appendingPathComponent("hdc-tools/hdc")
+        try FileManager.default.createDirectory(at: bundled.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        XCTAssertTrue(FileManager.default.createFile(atPath: bundled.path, contents: Data()))
+        let sdk = root.appendingPathComponent("sdk")
+        let sdkHdc = sdk.appendingPathComponent("default/openharmony/toolchains/hdc")
+        try makeExecutable(sdkHdc)
+
+        let resolved = Hdc.executableURL(environment: ["DEVECO_SDK_HOME": sdk.path],
+                                        homeDirectory: root,
+                                        bundleResourceURL: resources)
+        XCTAssertEqual(resolved?.standardizedFileURL.path, sdkHdc.standardizedFileURL.path)
+    }
 }

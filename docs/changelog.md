@@ -10,6 +10,20 @@
 
 ## macOS 发送端
 
+### 1.33.2 — 2026-12-15
+
+**内置 hdc，DMG 开箱支持 HarmonyOS USB**
+
+- `build.sh` 组装 bundle 时，把 hdc 及它经 `@rpath` 依赖的 `libusb_shared.dylib`
+  拷进 `Contents/Resources/hdc-tools/`；搜索顺序同运行时的 SDK 环境变量 → DevEco
+  Studio → `~/Library/Huawei/Sdk` → PATH → Homebrew，可用 `OD_HDC_SRC` 覆盖，
+  找不到直接构建失败
+- `Hdc.executableURL()` 新增内置候选并排在最前（要求可执行位），外部查找作为回退，
+  因此本机没装 DevEco Studio 也能走 USB；没有内置副本的旧构建行为不变
+- 保留 hdc / libusb 原有的 Huawei Developer ID 签名，主 App 仍用本地自签；
+  `codesign --verify --deep --strict` 通过，实测内置 hdc 3.2.0f 可列出已连设备
+- `HdcTests` 新增 3 条：内置优先于其他位置、内置缺失回退 SDK、内置文件无执行位时忽略
+
 ### 1.33.1 — 2026-12-12 · `MacOS-V1.33.1`
 
 **同步上游 v1.33.0**

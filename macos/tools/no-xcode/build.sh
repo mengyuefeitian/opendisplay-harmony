@@ -101,8 +101,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>CFBundleName</key><string>OpenDisplay Dev</string>
 	<key>CFBundleDisplayName</key><string>OpenDisplay Dev</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>1.33.1</string>
-	<key>CFBundleVersion</key><string>8</string>
+	<key>CFBundleShortVersionString</key><string>1.33.2</string>
+	<key>CFBundleVersion</key><string>9</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
 	<key>CFBundleLocalizations</key>
@@ -160,6 +160,43 @@ fi
 cp "$OUT/Icon.icns" "$APP/Contents/Resources/Icon.icns"
 /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string Icon" "$APP/Contents/Info.plist" >/dev/null 2>&1 || \
   /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile Icon" "$APP/Contents/Info.plist" >/dev/null
+
+# 内置 hdc（连同它通过 @rpath 依赖的 libusb_shared.dylib），让下载的 DMG
+# 不装 DevEco Studio 也能走 HarmonyOS USB。Hdc.executableURL() 优先查
+# Contents/Resources/hdc-tools/hdc。可用 OD_HDC_SRC=/path/to/hdc 覆盖来源。
+HDC_SRC="${OD_HDC_SRC:-}"
+if [ -z "$HDC_SRC" ]; then
+  HDC_CANDIDATES=()
+  for root in "${DEVECO_SDK_HOME:-}" "${HOS_SDK_HOME:-}" "${OHOS_SDK_HOME:-}"; do
+    [ -n "$root" ] || continue
+    HDC_CANDIDATES+=("$root/default/openharmony/toolchains/hdc" "$root/openharmony/toolchains/hdc")
+  done
+  HDC_CANDIDATES+=(
+    "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc"
+    "$HOME/Library/Huawei/Sdk/openharmony/toolchains/hdc"
+  )
+  for dir in ${(s/:/)${PATH:-}}; do
+    [ -n "$dir" ] && HDC_CANDIDATES+=("$dir/hdc")
+  done
+  HDC_CANDIDATES+=(/opt/homebrew/bin/hdc /usr/local/bin/hdc)
+  for candidate in "${HDC_CANDIDATES[@]}"; do
+    if [ -x "$candidate" ]; then HDC_SRC="$candidate"; break; fi
+  done
+fi
+if [ -z "$HDC_SRC" ] || [ ! -x "$HDC_SRC" ]; then
+  echo "找不到 hdc。安装 DevEco Studio，或用 OD_HDC_SRC=/path/to/hdc 指定。" >&2
+  exit 3
+fi
+HDC_SRC="${HDC_SRC:A}"
+HDC_LIB="$(dirname "$HDC_SRC")/libusb_shared.dylib"
+[ -f "$HDC_LIB" ] || { echo "hdc 同目录缺少 libusb_shared.dylib：$(dirname "$HDC_SRC")" >&2; exit 3; }
+HDC_BUNDLE="$APP/Contents/Resources/hdc-tools"
+mkdir -p "$HDC_BUNDLE"
+cp "$HDC_SRC" "$HDC_BUNDLE/hdc"
+cp "$HDC_LIB" "$HDC_BUNDLE/libusb_shared.dylib"
+chmod 755 "$HDC_BUNDLE/hdc" "$HDC_BUNDLE/libusb_shared.dylib"
+echo "    内置 hdc：$HDC_SRC → Contents/Resources/hdc-tools/（$(du -sh "$HDC_BUNDLE" | cut -f1)）"
+
 
 # 嵌入真实 Sparkle 框架（含 XPC service 与 Updater.app）。必须放在 Contents/Frameworks，
 # 且先于签名：Sparkle 在运行时会校验自身 XPC 的签名与宿主一致。

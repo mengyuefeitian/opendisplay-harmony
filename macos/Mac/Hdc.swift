@@ -67,14 +67,19 @@ enum Hdc {
         }
     }
 
-    /// GUI apps do not inherit the interactive shell's PATH. Search DevEco
-    /// Studio's SDK (the usual install for HarmonyOS tooling) and the usual
-    /// Homebrew locations in addition to the environment supplied at launch.
+    /// GUI apps do not inherit the interactive shell's PATH. Prefer the copy
+    /// shipped inside the app bundle (build.sh puts hdc and its
+    /// libusb_shared.dylib in Contents/Resources/hdc-tools/), then fall back to
+    /// the DevEco Studio SDK and the usual Homebrew locations.
     static func executableURL(
         environment: [String: String] = ProcessInfo.processInfo.environment,
-        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
+        bundleResourceURL: URL? = Bundle.main.resourceURL
     ) -> URL? {
         var candidates: [URL] = []
+        if let bundleResourceURL {
+            candidates.append(bundleResourceURL.appendingPathComponent("hdc-tools/hdc"))
+        }
         for key in ["DEVECO_SDK_HOME", "HOS_SDK_HOME", "OHOS_SDK_HOME"] {
             if let root = environment[key], !root.isEmpty {
                 let base = URL(fileURLWithPath: root)

@@ -29,7 +29,7 @@ macos/tools/no-xcode/package-dmg.sh --build --stable-id
 | 文件 | 作用 |
 |---|---|
 | `env.sh` | 探测可用的 SDK / target。**不能看退出码**：swift 报 40 个 error 仍返回 0，要抓输出里的 `error:` |
-| `build.sh` | 编译 → 组 bundle → 图标 → 签名。产物 `macos/build/OpenDisplay Dev.app` |
+| `build.sh` | 编译 → 组 bundle → 图标 → 内置 hdc（`Contents/Resources/hdc-tools/`，连 `libusb_shared.dylib`，可用 `OD_HDC_SRC` 指定）→ 签名。产物 `macos/build/OpenDisplay Dev.app` |
 | `SparkleStub.swift` | Sparkle 的存根模块（上游用 SPM 拉 Sparkle，本地没法跑 SPM 解析） |
 | `XCTestShim.swift` | 模块名就叫 `XCTest`，顶替 SDK 里不存在的 `XCTest.framework` |
 | `gen-tests.py` | 静态扫 `MacTests/*.swift` 生成测试清单（没有反射可用） |
