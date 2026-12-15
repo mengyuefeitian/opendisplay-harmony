@@ -199,7 +199,6 @@
     <a href="#what">能做什么</a>
     <a href="#ability">能力</a>
     <a href="#flow">原理</a>
-    <a href="#code">代码结构</a>
     <a href="#install">开始使用</a>
     <a class="cta" href="#install">获取安装包</a>
   </div>
@@ -330,44 +329,6 @@
         <div class="stat"><div class="v">≈1 秒</div><div class="l">拔线后切 Wi-Fi 恢复耗时</div></div>
         <div class="stat"><div class="v">2.5 秒</div><div class="l">Wi-Fi / DHCP 变化后重新注册</div></div>
         <div class="stat"><div class="v">25 + 283</div><div class="l">鸿蒙单测 + macOS 单测全通过</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CODE / ISOLATION -->
-  <section id="code">
-    <div class="wrap">
-      <div class="kicker">Codebase</div>
-      <h2>单仓库、双目录，互不干扰</h2>
-      <p class="sub">macOS 源码已纳入本仓库主线（提交 <code>fc5c5a0</code>），不再是从前的独立外部 clone。两端按目录与工具链彻底分离，可以各自开发、互不影响。</p>
-      <div class="tree">
-<span class="c">opendisplay-harmony/</span>
-├── <span class="d">harmony/</span>        <span class="c">鸿蒙接收端 · 69 文件 · ArkTS + NDK</span>
-├── <span class="d">macos/</span>         <span class="c">macOS 发送端 · 648 文件 · Swift，no-Xcode 构建</span>
-├── <span class="d">tests/</span>         <span class="c">离线单测（生产源码编译后跑断言）</span>
-├── <span class="d">tools/</span>         <span class="c">pv3-probe 链路探针 / 更新发布脚本</span>
-├── <span class="d">docs/</span>          <span class="c">本页 + appcast.xml（Sparkle 更新源）</span>
-└── <span class="g">.gitignore</span>      <span class="c">按目录隔离密钥、签名档、构建产物</span>
-      </div>
-      <div class="iso">
-        <div class="col">
-          <h4>🧩 鸿蒙侧独立</h4>
-          <p><code>harmony/</code> 有独立的构建产物与签名配置忽略规则（<code>build/</code>、<code>build-profile.json5</code>、<code>*.hap</code> 等）。改鸿蒙代码不触碰 macOS 目录。</p>
-          <div class="toolchain">工具链：DevEco Studio / hvigor · HarmonyOS API 26+</div>
-        </div>
-        <div class="col">
-          <h4>🖥 macOS 侧独立</h4>
-          <p><code>macos/</code> 有独立的密钥、Sparkle 缓存与构建产物忽略规则（<code>.local-signing/</code>、<code>.sparkle/</code>、<code>build/</code>、<code>.venv/</code>）。密钥永不入库。</p>
-          <div class="toolchain">工具链：swiftc 脚本 · macOS 14+ · arm64</div>
-        </div>
-      </div>
-      <div class="note ok" style="margin-top:20px">
-        <h4>打包门禁：版本号不可覆盖</h4>
-        <ul>
-          <li>每次打包前检测版本号是否已被本地 DMG / appcast / Release 占用，占用即拒绝，必须先提升版本号（默认第三位 +1）。</li>
-          <li><code>--force</code> 不再能绕过；陈旧构建产物（版本落后于源码声明）也会被拒绝，避免版本号悄悄倒退。</li>
-          <li>每个版本保留独立安装包，出问题能精确定位到对应构建。</li>
-        </ul>
       </div>
     </div>
   </section>
