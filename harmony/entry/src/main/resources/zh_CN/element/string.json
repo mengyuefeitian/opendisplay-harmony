@@ -346,7 +346,7 @@
     },
     {
       "name": "help_usb_body",
-      "value": "用数据线把设备连到 Mac，并在 Mac 上打开 OpenDisplay。插上线后会自动通过数据线连接，延迟最低；USB 模式不需要本地网络权限。"
+      "value": "USB 模式用数据线直连 Mac，延迟最低，但需要先在手机上开启「开发者模式」和「USB 调试」。开启方法如下："
     },
     {
       "name": "help_wifi_body",
@@ -374,7 +374,7 @@
     },
     {
       "name": "idle_hint_wired",
-      "value": "用数据线连接电脑，或在电脑的 OpenDisplay 中选择本设备"
+      "value": "用数据线连接电脑（需开启 USB 调试），或在电脑的 OpenDisplay 中选择本设备"
     },
     {
       "name": "idle_state",
@@ -854,7 +854,7 @@
     },
     {
       "name": "usb_sub",
-      "value": "插上数据线并打开电脑端应用"
+      "value": "需开启开发者选项与 USB 调试"
     },
     {
       "name": "version",
@@ -871,6 +871,38 @@
     {
       "name": "wifi_sub",
       "value": "同一网络下由电脑端选择本设备"
+    },
+    {
+      "name": "help_usb_steps_title",
+      "value": "开启方法"
+    },
+    {
+      "name": "help_usb_step1",
+      "value": "开启开发者模式：打开「设置 > 关于本机」，连续快速点击「软件版本」7 次，按提示输入锁屏密码并等待设备重启。"
+    },
+    {
+      "name": "help_usb_step2",
+      "value": "开启 USB 调试：打开「设置 > 系统和更新 > 开发者选项」，打开「USB 调试」开关。"
+    },
+    {
+      "name": "help_usb_step3",
+      "value": "连接电脑：用数据线连接 Mac 并打开电脑端 OpenDisplay；手机弹出「允许 USB 调试」时选择允许，稍等片刻会自动连接。"
+    },
+    {
+      "name": "help_usb_open_dev",
+      "value": "前往开发者选项"
+    },
+    {
+      "name": "help_usb_dev_hint",
+      "value": "若设置里找不到「开发者选项」，请先按第 1 步开启开发者模式并等设备重启完成，再回到本页。"
+    },
+    {
+      "name": "help_usb_no_restart",
+      "value": "设置完成后无需重启本应用，返回即会继续连接。USB 模式不需要「本地网络」权限。"
+    },
+    {
+      "name": "help_usb_open_about",
+      "value": "去「关于本机」开启开发者模式"
     }
   ]
 }

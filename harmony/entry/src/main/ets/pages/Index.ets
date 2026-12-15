@@ -1,8 +1,8 @@
-import { bundleManager, common, Want } from '@kit.AbilityKit';
+import { bundleManager, common, ConfigurationConstant, Want } from '@kit.AbilityKit';
 import { t } from '../common/I18n';
 import { window } from '@kit.ArkUI';
 import { display } from '@kit.ArkUI';
-import { BusinessError } from '@kit.BasicServicesKit';
+import { BusinessError, settings } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { image } from '@kit.ImageKit';
 import { preferences } from '@kit.ArkData';
@@ -54,6 +54,7 @@ const DEST_METRICS: string = 'metrics';
 const DEST_DEBUG: string = 'debug';
 const DEST_DOC_PRIVACY: string = 'doc_privacy';
 const DEST_DOC_TERMS: string = 'doc_terms';
+const DEST_HELP_USB: string = 'help_usb';
 
 /**
  * 隐私政策的版次。政策改版时加一，老用户的同意记录随即失效并重新看到首启
@@ -161,6 +162,20 @@ struct Index {
   // visible status bar we must add its height back as top padding by hand.
   // Streaming hides the status bar and resets this to 0.
   @State private topInsetVp: number = 0;
+  /** 子页面（浅色/跟随主题）打开时，窗口最底层背景跟随页面底色，避免状态栏区域露出黑色底。 */
+  @State private panelBackdrop: boolean = false;
+  /** USB 说明页单按钮的路由依据：开发者模式是否已开启（读取系统设置项，失败按未开启处理）。 */
+  @State private devOptionsOn: boolean = false;
+  /** 最近一次读到的状态栏高度（vp），切回非沉浸时立即复用，避免异步回填导致的跳位。 */
+  private avoidTopVp: number = 0;
+  /** 当前系统栏是否处于隐藏（沉浸）状态。 */
+  private systemBarsImmersive: boolean = false;
+  /** 串行化 setImmersive，防止先后两次异步调用互相覆盖。 */
+  private chromeSeq: number = 0;
+  private win: window.Window | null = null;
+  private winHooked: boolean = false;
+  /** 是否有子页面在导航栈上（显式维护，不依赖 pathStack.size() 的更新时机）。 */
+  private panelOpen: boolean = false;
   @State private rootW: number = 360;
   @State private rootH: number = 780;
   @State private viewW: number = 1;            // XComponent box, vp
@@ -279,9 +294,9 @@ struct Index {
     // One probe at startup so 调试控制台 always reports a real answer
     // instead of "never asked".
     this.hevcSupported = this.decoder.probeHevcSupport();
-    // Set the idle chrome once on cold start; it is also restored whenever
-    // streaming ends.
-    this.setImmersive(false);
+    // 外观状态由 syncChrome 统一推导（是否首页 + 是否串流），冷启动与
+    // 进出设置页、串流切换都走同一条路径。
+    this.syncChrome();
   }
 
   /**
@@ -379,7 +394,14 @@ struct Index {
 
   private pushDestination(name: string): void {
     this.titleCollapsed = false;
+    if (name === DEST_HELP_USB) {
+      this.refreshDevOptions();
+    }
     this.pathStack.pushPathByName(name, null, true);
+    this.panelOpen = true;
+    // 设置/日志/帮助等页面是浅色（或跟随系统主题）的不透明页面，不能再让
+    // 后台串流把状态栏一起藏掉：立刻按「有页面打开」恢复系统栏与顶部避让。
+    this.syncChrome();
   }
 
   /** Hysteresis so the collapsed state flips once, not on every scroll frame. */
@@ -399,6 +421,8 @@ struct Index {
 
   private closeTopPanel(): void {
     this.pathStack.pop(true);
+    this.panelOpen = this.pathStack.size() > 0;
+    this.syncChrome();
   }
 
   /**
@@ -432,6 +456,12 @@ struct Index {
   private openSettings(): void {
     EventLog.append('nav', t($r('app.string.log_open_settings')));
     this.pushDestination(DEST_SETTINGS);
+  }
+
+  /** USB 连接说明页：开发者模式 / USB 调试前提 + 直达设置页的按钮。 */
+  private openUsbHelp(): void {
+    EventLog.append('nav', t($r('app.string.usb_connection')));
+    this.pushDestination(DEST_HELP_USB);
   }
 
   private openLog(): void {
@@ -496,6 +526,8 @@ struct Index {
         this.DocPanel(t($r('app.string.privacy_policy')), 'privacy')
       } else if (name === DEST_DOC_TERMS) {
         this.DocPanel(t($r('app.string.terms_of_service')), 'terms')
+      } else if (name === DEST_HELP_USB) {
+        this.UsbHelpPanel()
       } else {
         // Fail loud instead of a silent blank page: if a route name ever
         // drifts, show it so it can be read on-device.
@@ -522,6 +554,18 @@ struct Index {
     .onBackPressed(() => {
       EventLog.append('nav', t($r('app.string.log_back_event'), name));
       return false;
+    })
+    // 从系统设置返回后刷新 USB 说明页按钮状态（用户可能刚开启了开发者模式）。
+    .onShown(() => {
+      if (name === DEST_HELP_USB) {
+        this.refreshDevOptions();
+      }
+    })
+    // 系统返回手势 pop、以及「完成」clear(true) 都不经过 closeTopPanel；
+    // 页面藏起来后重新推导一次系统栏状态（回到首页串流时恢复沉浸）。
+    .onHidden(() => {
+      this.panelOpen = this.pathStack.size() > 0;
+      this.syncChrome();
     })
   }
 
@@ -556,44 +600,149 @@ struct Index {
     }
   }
 
+  /** 当前有 NavDestination 页面盖在首页之上（设置 / 日志 / 帮助 / 文档）。 */
+  private hasPanelOpen(): boolean {
+    return this.panelOpen;
+  }
+
+  /**
+   * 只有「首页在显示画面」时才隐藏系统栏。设置等页面是不透明浅色页，
+   * 若后台串流仍保持沉浸，状态栏会被隐藏且顶部内边距归零，标题就顶到
+   * 系统栏区域里（实测截图复现）。
+   */
+  private wantsImmersive(): boolean {
+    return (this.streaming || this.replaying) && !this.hasPanelOpen();
+  }
+
+  private syncChrome(): void {
+    const immersive: boolean = this.wantsImmersive();
+    if (!immersive && this.avoidTopVp > 0) {
+      this.topInsetVp = this.avoidTopVp;
+    }
+    this.setImmersive(immersive);
+  }
+
   /**
    * Immersive edge-to-edge in both states. The decisive detail (Huawei
    * architecture docs): navigationBarColor only tints the legacy 3-key bar —
    * the gesture strip is ALWAYS transparent and simply shows whatever the app
-   * painted underneath. A white strip therefore means the layout never reached
-   * that area. The fix is setWindowLayoutFullScreen(true) even when idle, and
-   * add the status-bar height back as manual top padding so the top still
-   * reads normally. Streaming hides the status bar and needs no such padding.
+   * painted underneath. The fix is setWindowLayoutFullScreen(true) even when
+   * idle, and add the status-bar height back as manual top padding.
+   *
+   * 维护「窗口全屏布局 + 系统栏显隐 + 顶部避让」这一组状态。
+   *
+   * - 布局两态都 setWindowLayoutFullScreen(true)，底部手势区透明透出页面底色；
+   * - 串流且首页可见时隐藏系统栏（topInset=0）；
+   * - 其它时候显示状态栏并从 avoidArea 读取其高度作为顶部内边距；
+   * - 状态栏图标颜色跟随前景页面（首页/深色页白色，浅色页深色），
+   *   否则浅色设置页上是白图标，等于看不见状态栏。
    */
   private async setImmersive(on: boolean): Promise<void> {
+    const seq: number = ++this.chromeSeq;
+    this.systemBarsImmersive = on;
+    if (on) {
+      this.topInsetVp = 0;
+      this.panelBackdrop = false;
+    }
     try {
       const context = getContext(this) as common.UIAbilityContext;
-      const win = await window.getLastWindow(context);
-      const bars: Array<'status' | 'navigation'> = on ? [] : ['status'];
-      // Full-screen layout in BOTH states. This is the switch that removes the
-      // bottom white gesture strip: the strip turns transparent and shows the
-      // page background painted underneath it.
+      let win: window.Window | null = this.win;
+      if (win === null) {
+        win = await window.getLastWindow(context);
+        this.win = win;
+        this.hookWindow(win);
+      }
+      if (seq !== this.chromeSeq) return;
       await win.setWindowLayoutFullScreen(true);
-      await win.setWindowSystemBarEnable(bars);
-      await win.setWindowKeepScreenOn(true);
+      if (seq !== this.chromeSeq) return;
+      const bars: Array<'status' | 'navigation'> = on ? [] : ['status'];
+      try {
+        await win.setWindowSystemBarEnable(bars);
+      } catch (error) {
+        hilog.error(0x4f44, 'ODWindow', 'systemBarEnable failed: %{public}s',
+          JSON.stringify(error));
+      }
+      if (seq !== this.chromeSeq) return;
+      try {
+        await win.setWindowKeepScreenOn(true);
+      } catch (error) {
+        // best effort
+      }
+      if (seq !== this.chromeSeq) return;
       if (on) {
         this.topInsetVp = 0;
       } else {
-        // Layout now starts at the physical top, under the (still visible)
-        // status bar. Read its height in vp so build() can pad the content
-        // down by exactly that much — top stays visually unchanged.
-        const avoid = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
-        this.topInsetVp = px2vp(avoid.topRect.height);
+        this.refreshTopInset(win);
+        const darkMode: boolean = context.config.colorMode ===
+          ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+        // 首页 idle 永远是深色底；子页面跟随系统深浅色。
+        const lightForeground: boolean = this.hasPanelOpen() && !darkMode;
+        const contentColor: string = lightForeground ? '#E6000000' : '#FFFFFF';
+        // 系统栏底色必须跟随当前页面：子页面是浅色/主题底色时，状态栏区域
+        // 若仍涂深色就是一截黑条（用户反馈「顶部又是黑的」）。
+        const backdrop: string = this.hasPanelOpen()
+          ? (darkMode ? '#FF0E1013' : '#FFF1F3F5')
+          : '#FF0A0A0D';
+        this.panelBackdrop = this.hasPanelOpen();
         const props: window.SystemBarProperties = {
-          statusBarColor: '#FF0A0A0D',
-          statusBarContentColor: '#FFFFFF',
-          navigationBarColor: '#FF0A0A0D',
-          navigationBarContentColor: '#FFFFFF'
+          statusBarColor: backdrop,
+          statusBarContentColor: contentColor,
+          navigationBarColor: backdrop,
+          navigationBarContentColor: contentColor
         };
-        await win.setWindowSystemBarProperties(props);
+        try {
+          await win.setWindowSystemBarProperties(props);
+        } catch (error) {
+          // best effort
+        }
       }
     } catch (error) {
-      // keep-screen-on / system bar control is best effort
+      hilog.error(0x4f44, 'ODWindow', 'setImmersive failed: %{public}s',
+        JSON.stringify(error));
+    }
+  }
+
+  private refreshTopInset(win: window.Window): void {
+    if (this.systemBarsImmersive) {
+      return;
+    }
+    try {
+      const avoid = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
+      const vp: number = px2vp(avoid.topRect.height);
+      this.avoidTopVp = vp;
+      this.topInsetVp = vp;
+      hilog.info(0x4f44, 'ODWindow', 'avoid top px=%{public}d -> vp=%{public}d',
+        avoid.topRect.height, vp);
+    } catch (error) {
+      hilog.error(0x4f44, 'ODWindow', 'getWindowAvoidArea failed: %{public}s',
+        JSON.stringify(error));
+    }
+  }
+
+  /** 监听避让区 / 窗口尺寸变化（转屏、状态栏显隐后保持内边距正确）。 */
+  private hookWindow(win: window.Window): void {
+    if (this.winHooked) {
+      return;
+    }
+    this.winHooked = true;
+    try {
+      win.on('avoidAreaChange', (data: window.AvoidAreaOptions) => {
+        if (data.type !== window.AvoidAreaType.TYPE_SYSTEM || this.systemBarsImmersive) {
+          return;
+        }
+        const vp: number = px2vp(data.area.topRect.height);
+        this.avoidTopVp = vp;
+        this.topInsetVp = vp;
+      });
+      win.on('windowSizeChange', (_size: window.Size) => {
+        if (this.systemBarsImmersive) {
+          return;
+        }
+        this.refreshTopInset(win);
+      });
+    } catch (error) {
+      hilog.error(0x4f44, 'ODWindow', 'hookWindow failed: %{public}s',
+        JSON.stringify(error));
     }
   }
 
@@ -698,7 +847,7 @@ struct Index {
     this.streaming = true;
     this.paused = false;
     this.hudDim = false;
-    this.setImmersive(true);
+    this.syncChrome();
     if (this.hudTimer >= 0) clearTimeout(this.hudTimer);
     // The info pill fades after a few seconds; the exit control stays.
     this.hudTimer = setTimeout(() => {
@@ -716,7 +865,7 @@ struct Index {
       clearTimeout(this.hudTimer);
       this.hudTimer = -1;
     }
-    this.setImmersive(false);
+    this.syncChrome();
   }
 
   // Decode a cursorImg PNG into a fresh PixelMap. Image only detects src
@@ -1139,6 +1288,88 @@ struct Index {
       context.startAbility(want).catch(() => {});
     } catch (error) {
       // no browser / not allowed: the URL stays visible as text
+    }
+  }
+
+  /**
+   * 读取「开发者模式」是否已开启（USB 说明页单按钮的路由依据）。
+   *
+   * 系统没有开放给第三方应用查询/开启开发者模式的 API，但系统设置数据库
+   * （DEVICE_SHARED 域）里的状态项普通应用可无权限读取（华为 FAQ 做法）：
+   * - HDC_STATUS：USB 调试（HDC）开关，'true' / 'false'；
+   * - DEVELOPMENT_SETTINGS_STATUS：开发者选项开关，'true' / 'false'。
+   * 真机（HarmonyOS API 26）实测：开发者模式已开启时 HDC_STATUS='true'，
+   * 而 DEVELOPMENT_SETTINGS_STATUS 读不到（返回 defValue 'NONE'）。
+   * 因此只要任一键有确定值（'true'/'false'）就说明开发者模式已开启；
+   * 两个都读不到，或读取抛错，按「未开启」处理，送去「关于本机」。
+   */
+  private readDevOptionsOn(): boolean {
+    try {
+      const context = getContext(this) as common.UIAbilityContext;
+      const dev: string = settings.getValueSync(context, 'DEVELOPMENT_SETTINGS_STATUS',
+        'NONE', settings.domainName.DEVICE_SHARED);
+      const hdc: string = settings.getValueSync(context, 'HDC_STATUS',
+        'NONE', settings.domainName.DEVICE_SHARED);
+      hilog.info(0x4f44, 'ODUsb', 'settings dev=%{public}s hdc=%{public}s', dev, hdc);
+      return dev === 'true' || hdc === 'true' || hdc === 'false';
+    } catch (error) {
+      hilog.error(0x4f44, 'ODUsb', 'read settings failed: %{public}s',
+        JSON.stringify(error));
+      return false;
+    }
+  }
+
+  private refreshDevOptions(): void {
+    this.devOptionsOn = this.readDevOptionsOn();
+  }
+
+  /**
+   * USB 说明页唯一按钮的跳转逻辑。
+   *
+   * - 开发者模式未开启：系统里还没有「开发者选项」页，直接进关于本机，
+   *   让用户按步骤连点「软件版本」7 次开启（需输密码并重启设备）；
+   * - 开发者模式已开启：直接进「开发者选项」页，USB 调试开关就在同页，
+   *   用户打开后返回即可自动连接，无需重启本应用。
+   */
+  private openUsbSetup(): void {
+    const devOn: boolean = this.readDevOptionsOn();
+    this.devOptionsOn = devOn;
+    if (devOn) {
+      EventLog.append('nav', t($r('app.string.help_usb_open_dev')));
+      this.openSettingPage('developer_options_settings');
+    } else {
+      EventLog.append('nav', t($r('app.string.help_usb_open_about')));
+      this.openSettingPage('about_device');
+    }
+  }
+
+  /**
+   * 拉起系统设置指定子页。子页不存在或 uri 不支持时：开发者选项页退回
+   * 「关于本机」（最常见原因就是开发者模式尚未开启，系统里没有该页），
+   * 其它情况退回设置首页。
+   */
+  private openSettingPage(uri: string): void {
+    try {
+      const context = getContext(this) as common.UIAbilityContext;
+      const want: Want = {
+        bundleName: 'com.huawei.hmos.settings',
+        abilityName: 'com.huawei.hmos.settings.MainAbility',
+        uri: uri
+      };
+      context.startAbility(want).catch(() => {
+        const fallback: Want = {
+          bundleName: 'com.huawei.hmos.settings',
+          abilityName: 'com.huawei.hmos.settings.MainAbility'
+        };
+        if (uri === 'developer_options_settings') {
+          fallback.uri = 'about_device';
+        }
+        context.startAbility(fallback).catch(() => {
+          // 系统设置完全不可用：说明页上仍保留手动路径
+        });
+      });
+    } catch (error) {
+      // 不阻塞页面，用户可手动按步骤进入
     }
   }
 
@@ -1598,10 +1829,7 @@ struct Index {
               icon: 'usb', tone: 'blue', title: t($r('app.string.usb_connection')),
               subtitle: t($r('app.string.usb_sub')),
               trailing: 'none',
-              onTap: () => {
-                this.showHelp(t($r('app.string.usb_connection')),
-                  t($r('app.string.help_usb_body')));
-              }
+              onTap: () => { this.openUsbHelp(); }
             })
             SettingItem({
               icon: 'wifi', tone: 'teal', title: t($r('app.string.wifi_connection')),
@@ -1710,6 +1938,115 @@ struct Index {
     .width('100%')
     .height('100%')
     .backgroundColor($r('app.color.od_page'))
+  }
+
+  /**
+   * USB 连接说明页。
+   *
+   * USB 模式在 Mac 端走 hdc 转发，手机上必须开启「开发者模式」并打开
+   * 「USB 调试」——这是用户自己必须做的前置操作，所以说明与入口都放在这里，
+   * 而不是一句"插上线自动连接"把门槛藏起来。底部只有一个按钮，按系统里的
+   * 开发者模式状态自动路由：未开启 → 关于本机；已开启 → 开发者选项。
+   */
+  @Builder
+  UsbHelpPanel() {
+    Column() {
+      this.PanelHeader(t($r('app.string.usb_connection')), true)
+      Scroll() {
+        Column() {
+          Text(t($r('app.string.help_usb_body')))
+            .fontSize(15)
+            .lineHeight(23)
+            .fontColor($r('app.color.od_text_1'))
+            .width('100%')
+            .padding({ left: 4, right: 4 })
+
+          Text(t($r('app.string.help_usb_steps_title')))
+            .fontSize(12.5)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.od_text_2'))
+            .width('100%')
+            .margin({ top: 22, bottom: 8 })
+            .padding({ left: 4 })
+
+          Column() {
+            this.UsbStep(1, t($r('app.string.help_usb_step1')))
+            this.UsbStep(2, t($r('app.string.help_usb_step2')))
+            this.UsbStep(3, t($r('app.string.help_usb_step3')))
+          }
+          .width('100%')
+          .padding({ left: 14, right: 14, top: 4, bottom: 4 })
+          .backgroundColor($r('app.color.od_card'))
+          .borderRadius(16)
+
+          // 只保留一个按钮：按系统里的开发者模式状态决定去「关于本机」
+          // 还是直达「开发者选项」，按钮文案同步说明将要去的地方。
+          Button(t(this.devOptionsOn ? $r('app.string.help_usb_open_dev') : $r('app.string.help_usb_open_about')))
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+            .backgroundColor($r('app.color.od_accent'))
+            .width('100%')
+            .height(46)
+            .margin({ top: 20 })
+            .onClick(() => { this.openUsbSetup(); })
+
+          Text(t($r('app.string.help_usb_dev_hint')))
+            .fontSize(12)
+            .lineHeight(18)
+            .fontColor($r('app.color.od_text_3'))
+            .width('100%')
+            .margin({ top: 10 })
+            .padding({ left: 4, right: 4 })
+
+          Text(t($r('app.string.help_usb_no_restart')))
+            .fontSize(12)
+            .lineHeight(18)
+            .fontColor($r('app.color.od_text_3'))
+            .width('100%')
+            .margin({ top: 6 })
+            .padding({ left: 4, right: 4 })
+        }
+        .width('100%')
+        .padding({ left: 16, right: 16, top: 8, bottom: 24 })
+        .alignItems(HorizontalAlign.Start)
+      }
+      .layoutWeight(1)
+      .scrollBar(BarState.Off)
+      .align(Alignment.Top)
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('app.color.od_page'))
+  }
+
+  /** 说明页里的一条编号步骤：圆形序号 + 自动换行的正文。 */
+  @Builder
+  UsbStep(index: number, text: string) {
+    Row() {
+      Row() {
+        Text(`${index}`)
+          .fontSize(12)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.od_accent'))
+      }
+      .width(22)
+      .height(22)
+      .borderRadius(11)
+      .backgroundColor($r('app.color.od_accent_soft'))
+      .justifyContent(FlexAlign.Center)
+      .alignItems(VerticalAlign.Center)
+      .margin({ right: 10, top: 1 })
+
+      Text(text)
+        .fontSize(14)
+        .lineHeight(20)
+        .fontColor($r('app.color.od_text_1'))
+        .layoutWeight(1)
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Top)
+    .padding({ top: 10, bottom: 10 })
   }
 
   /**
@@ -2203,7 +2540,7 @@ struct Index {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor('#000000')
+      .backgroundColor(this.panelBackdrop ? $r('app.color.od_page') : '#000000')
       // Stack, never Split. Auto flips to Split at >=600vp — which is any phone
       // held in landscape, not just tablets — and Split turns this page into the
       // nav-bar pane: the home Stack collapses into a 240vp column on the left

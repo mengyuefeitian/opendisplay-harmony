@@ -346,7 +346,7 @@
     },
     {
       "name": "help_usb_body",
-      "value": "Connect the device to your Mac with a cable and open OpenDisplay on the Mac. Once plugged in it connects over the cable automatically — the lowest latency. USB mode does not need the Local Network permission."
+      "value": "USB mode connects straight to your Mac over a cable with the lowest latency, but Developer mode and USB debugging must be enabled on the phone first. Here is how:"
     },
     {
       "name": "help_wifi_body",
@@ -374,7 +374,7 @@
     },
     {
       "name": "idle_hint_wired",
-      "value": "Connect with a cable, or pick this device in OpenDisplay on your computer"
+      "value": "Connect with a cable (USB debugging required), or pick this device in OpenDisplay on your computer"
     },
     {
       "name": "idle_state",
@@ -854,7 +854,7 @@
     },
     {
       "name": "usb_sub",
-      "value": "Plug in a cable and open the app on your computer"
+      "value": "Requires Developer options and USB debugging"
     },
     {
       "name": "version",
@@ -871,6 +871,38 @@
     {
       "name": "wifi_sub",
       "value": "Pick this device on your computer over the same network"
+    },
+    {
+      "name": "help_usb_steps_title",
+      "value": "How to enable"
+    },
+    {
+      "name": "help_usb_step1",
+      "value": "Enable Developer mode: open Settings > About phone and tap Software version 7 times in quick succession, then enter your lock screen password if asked and wait for the device to restart."
+    },
+    {
+      "name": "help_usb_step2",
+      "value": "Enable USB debugging: open Settings > System & updates > Developer options, then turn on USB debugging."
+    },
+    {
+      "name": "help_usb_step3",
+      "value": "Connect to your Mac: plug in the cable and open OpenDisplay on the Mac; choose Allow when the phone asks to allow USB debugging. It will connect automatically in a moment."
+    },
+    {
+      "name": "help_usb_open_dev",
+      "value": "Open Developer options"
+    },
+    {
+      "name": "help_usb_dev_hint",
+      "value": "If Developer options is not in Settings yet, complete step 1 and wait for the restart, then come back to this page."
+    },
+    {
+      "name": "help_usb_no_restart",
+      "value": "No need to restart this app after enabling it — just come back and it keeps connecting. USB mode does not need the Local Network permission."
+    },
+    {
+      "name": "help_usb_open_about",
+      "value": "Open About phone to enable Developer mode"
     }
   ]
 }
